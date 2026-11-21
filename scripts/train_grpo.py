@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--groups-per-step", type=int, default=4)
     ap.add_argument("--rows-per-group", type=int, default=4)
+    ap.add_argument("--switch-share", type=float, default=0.5, help="target share of switch rows; <0 = off")
     ap.add_argument("--num-generations", type=int, default=8)
     ap.add_argument("--micro-batch", type=int, default=16, help="completions per forward pass")
     ap.add_argument("--lr", type=float, default=2e-5)
@@ -46,7 +47,10 @@ def main():
     from wdo.train.grouped import grouped_order
 
     rows = [json.loads(line) for line in open(os.path.join(args.data_dir, "train.jsonl"), encoding="utf-8")]
-    ordered = grouped_order(rows, args.steps * args.groups_per_step, args.rows_per_group, seed=args.seed)
+    share = args.switch_share if args.switch_share >= 0 else None
+    ordered = grouped_order(
+        rows, args.steps * args.groups_per_step, args.rows_per_group, seed=args.seed, switch_share=share
+    )
     ds = Dataset.from_list([{"prompt": r["messages"], **{c: r[c] for c in COLUMNS}} for r in ordered])
 
     prompts_per_step = args.groups_per_step * args.rows_per_group

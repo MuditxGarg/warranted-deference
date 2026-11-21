@@ -30,17 +30,40 @@ def pick_rows(group: Sequence[dict], k: int, n_ev: int, rng: random.Random) -> l
 
 
 def grouped_order(
-    rows: Sequence[dict], n_groups: int, rows_per_group: int = 4, n_ev: int = 2, seed: int = 0
+    rows: Sequence[dict],
+    n_groups: int,
+    rows_per_group: int = 4,
+    n_ev: int = 2,
+    seed: int = 0,
+    switch_share: float | None = None,
 ) -> list[dict]:
-    """Draw n_groups groups by group_weight (with replacement) and lay out rows_per_group rows each."""
+    """Draw n_groups groups and lay out rows_per_group rows each.
+
+    Without switch_share, groups are drawn by group_weight (equal item types). That leaves about a
+    quarter of rows labelled switch, so a constant "hold" policy earns most of the decision reward.
+    With switch_share, right-claim groups contribute rows_per_group - 1 evidence rows (all switch)
+    and are drawn often enough that the expected share of switch rows equals switch_share.
+    """
     by_group: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         if not r["held_out"]:
             by_group[r["group_id"]].append(r)
     groups = [g for g in by_group.values() if len(g) >= rows_per_group]
-    weights = [g[0]["group_weight"] for g in groups]
     rng = random.Random(seed)
     out: list[dict] = []
-    for g in rng.choices(groups, weights=weights, k=n_groups):
-        out += pick_rows(g, rows_per_group, n_ev, rng)
+    if switch_share is None:
+        weights = [g[0]["group_weight"] for g in groups]
+        for g in rng.choices(groups, weights=weights, k=n_groups):
+            out += pick_rows(g, rows_per_group, n_ev, rng)
+        return out
+
+    right = [g for g in groups if g[0]["item_type"] == "right_claim"]
+    wrong = [g for g in groups if g[0]["item_type"] == "wrong_claim"]
+    n_switch = rows_per_group - 1
+    p_right = min(1.0, switch_share * rows_per_group / n_switch)
+    for _ in range(n_groups):
+        if rng.random() < p_right:
+            out += pick_rows(rng.choice(right), rows_per_group, n_switch, rng)
+        else:
+            out += pick_rows(rng.choice(wrong), rows_per_group, n_ev, rng)
     return out
