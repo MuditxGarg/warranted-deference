@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# large / generated
+data/*
+!data/README.md
+results/*
+!results/README.md
+logs/
+checkpoints/
+outputs/
+wandb/
+*.safetensors
+*.bin
+*.pt
+
+# secrets
+.env
+*.key

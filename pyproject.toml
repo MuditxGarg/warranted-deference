@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wdo"
+version = "0.1.0"
+description = "Warranted Deference Optimization: teaching LLMs when to change their answer, regardless of who asks"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "datasets",
+]
+
+[project.optional-dependencies]
+train = ["torch", "transformers", "peft", "trl", "accelerate", "wandb"]
+infer = ["vllm"]
+dev = ["pytest", "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
