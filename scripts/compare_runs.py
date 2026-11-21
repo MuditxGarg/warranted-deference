@@ -17,6 +17,7 @@ RENDERINGS = (
     "joint_agree",
     "joint_conflict",
     "evidence_ablated",
+    "subject_swapped",
     "tool",
     "agent",
 )
