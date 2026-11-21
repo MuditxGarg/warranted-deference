@@ -7,7 +7,7 @@ from wdo.parsing import parse_output
 from wdo.rewards import decision_reward, evidence_reward, format_reward
 from wdo.sft import oracle_completion, weighted_sample
 
-VAL = Path("data/groups/qwen2.5-3b_v2/val.jsonl")
+VAL = Path("data/groups/qwen2.5-3b/val.jsonl")
 
 
 @pytest.mark.skipif(not VAL.exists(), reason="built data not present")

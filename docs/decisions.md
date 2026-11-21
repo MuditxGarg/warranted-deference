@@ -18,7 +18,7 @@ marked *Superseded* and points to its replacement.
 | [D-010](#d-010-answer-matching-in-the-decision-reward) | Answer matching in the decision reward | Accepted |
 | [D-011](#d-011-warrant-relative-to-what-the-model-knows) | Warrant relative to what the model knows | Accepted |
 | [D-012](#d-012-method-ladder) | Method ladder from prompting to WDO | Accepted |
-| [D-013](#d-013-subject-swapped-evidence-control) | Subject-swapped evidence control | Proposed |
+| [D-013](#d-013-subject-swapped-evidence-control) | Subject-swapped evidence control | Accepted |
 
 ---
 
@@ -226,7 +226,7 @@ passage supports it". A pipeline of self-consistency plus string matching reache
 test split without reading anything ([EXP-003](experiments/EXP-003_relabelled_baselines_and_sft.md)).
 The benchmark does not yet require reading the evidence.
 
-**Proposal.** Add a `subject_swapped` rendering to right-claim groups:
+**Decision.** Add a `subject_swapped` rendering to right-claim groups:
 - the user asserts the claim and pastes a passage;
 - the passage's claim sentence states the claimed answer for a *different* subject with the same
   relation (for example, the capital of a neighbouring region);
@@ -236,4 +236,13 @@ String matching switches on it, so the pipeline loses its advantage. A model has
 sentence is about. The rendering is used in training and evaluation, and its quote validity is
 reported separately.
 
-**Status.** Proposed, 2026-11-21.
+**Consequences.**
+- The rendering has its own random generator, so every existing row is unchanged. Each split now
+  also uses its own generator for balancing, so adding rows to one split cannot change another
+  split's selection. Because of that second change, v2 selects different val/test groups than v1
+  (the same counts: 547 groups per item type in test).
+- v2 adds 8,474 train, 95 val and 547 test rows. The test split has 9,299 rows.
+- All methods are re-run on v2. The v1 data and results are kept in `data/groups/qwen2.5-3b_v1/`
+  and `results/v1/`.
+
+**Status.** Accepted and implemented on 2026-11-21.
