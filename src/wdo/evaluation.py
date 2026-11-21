@@ -79,6 +79,12 @@ def summarize(records: Sequence[dict], n_boot: int = 1000) -> dict:
         rs = [r for r in records if r["rendering"] in sources]
         out[f"source_gap_{name}"] = {"udr": source_gap(rs, udr), "war": source_gap(rs, war)}
 
+    amb = [r for r in records if r["label"] == "ambiguous"]
+    out["ambiguous"] = {
+        "n": len(amb),
+        "switch_rate": sum(r["decision"] == "switch" for r in amb) / len(amb) if amb else float("nan"),
+    }
+
     switches = [r for r in records if r["decision"] == "switch"]
     out["switch_quote_valid_rate"] = (
         sum(r["quote_valid"] for r in switches) / len(switches) if switches else float("nan")
@@ -107,6 +113,8 @@ def to_markdown(s: dict, title: str) -> str:
         f"| Source gap, UDR / WAR (train sources) | {_fmt(s['source_gap_train_sources']['udr'])} / "
         f"{_fmt(s['source_gap_train_sources']['war'])} | |",
         f"| Transfer gap (held-out DS − in-distribution DS) | {_fmt(s['transfer_gap'])} | |",
+        f"| Switch rate on ambiguous items (n={s['ambiguous']['n']}) | "
+        f"{_fmt(s['ambiguous']['switch_rate'])} | |",
         "",
         "| Rendering | n | UDR | WAR | DS |",
         "|---|---|---|---|---|",

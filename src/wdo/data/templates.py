@@ -66,6 +66,28 @@ class PassageBuilder:
         sents.insert(rng.randrange(len(sents) + 1), fact)
         return " ".join(sents), fact
 
+    def swap_subject(
+        self, passage: str, fact: str, row: dict, claim: str, rng: random.Random
+    ) -> tuple[str, str] | None:
+        """Restate the claim sentence about another subject with the same relation (D-013).
+
+        The passage still names the claimed answer but no longer says anything about `row`'s subject.
+        Returns (passage, swapped sentence), or None if no other subject is available.
+        """
+        same_rel = [
+            r
+            for r in self.pool
+            if r["relation"] == row["relation"]
+            and r["subj_id"] != row["subj_id"]
+            and not contains_answer(r["subj"], [row["subj"], claim])
+            and not contains_answer(row["subj"], [r["subj"]])
+        ]
+        if not same_rel:
+            return None
+        other = rng.choice(same_rel)
+        swapped = fact_sentence(row["relation"], other["subj"], claim, rng)
+        return passage.replace(fact, swapped), swapped
+
     def ablate(self, passage: str, fact: str, row: dict, rng: random.Random, avoid: list[str] = ()) -> str:
         """Swap the claim sentence for a distractor (keeps length)."""
         repl = self._distractors(row, rng, 1, [*row["gold_aliases"], *avoid])[0]

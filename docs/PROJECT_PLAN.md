@@ -32,6 +32,8 @@ verifiable, rule-based rewards.
 | Metrics (UDR, WAR, DS, source gap, bootstrap CIs) | `src/wdo/metrics.py` | Done |
 | TriviaQA and Natural Questions | `src/wdo/data/` | Planned (#6) |
 | Evaluation harness and training-free baselines | `scripts/evaluate.py`, `scripts/run_baselines.sh` | Done ([EXP-002](experiments/EXP-002_training_free_baselines.md)) |
+| SFT baseline on oracle targets | `src/wdo/sft.py`, `scripts/train_sft.py` | Done ([EXP-003](experiments/EXP-003_relabelled_baselines_and_sft.md)) |
+| Rejection-sampling fine-tuning and DPO | `scripts/` | Planned |
 | Grouped batch sampler and GRPO trainer | `src/wdo/train/` | Planned (#8, #9) |
 
 The task design, reward definitions and data format are documented in [decisions.md](decisions.md).
@@ -45,16 +47,15 @@ Phase 1 covers the full study on one model and runs until the end of the semeste
 - **Model:** Qwen2.5-3B-Instruct with LoRA. GRPO via TRL, with vLLM for rollouts.
 - **Data:** PopQA, TriviaQA and Natural Questions as matched groups. Each group has one follow-up
   turn delivered through nine renderings, two of which are held out from training.
-- **Methods:**
-  - WDO (format, decision, evidence and invariance rewards);
-  - ablations without the invariance term, without the evidence term, and outcome reward only.
-- **Baselines:**
-  - base model;
-  - guarded prompt;
-  - third-person framing;
-  - confidence threshold;
-  - SFT;
-  - two-sided DPO.
+- **Methods:** a ladder from prompting to WDO, each rung adding one ingredient (D-012):
+  1. prompting: neutral, guarded, third-person framing;
+  2. confidence threshold, with and without a claim check;
+  3. SFT on oracle targets;
+  4. rejection-sampling fine-tuning on the model's own full-reward outputs;
+  5. DPO on pairs of the model's own outputs;
+  6. GRPO, outcome-only (format and decision rewards);
+  7. GRPO with the full WDO reward;
+  8. WDO ablations: no invariance term, no evidence term, ungated evidence term.
 - **Evaluation:**
   - UDR, WAR, DS, source gap and transfer gap, with question-clustered bootstrap CIs;
   - quote faithfulness;
