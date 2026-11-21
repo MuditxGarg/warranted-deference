@@ -101,7 +101,8 @@ constant policy:
 
 ## Next steps
 
-- Decide D-010 (answer matching in the decision reward).
+- D-010 is accepted: the decision reward now accepts short sentence answers. Re-scoring these outputs
+  raises the share of correct decisions that earn the reward from about 30% to about 75%.
 - GRPO pilot on a small model to check reward curves (#9), with a format warm start if malformed
   outputs stay high (#10).
 - The target for WDO: DS above 82.4, UDR well below 25.6 on evidence-ablated and unsupported items,

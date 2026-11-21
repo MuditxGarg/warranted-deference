@@ -56,6 +56,21 @@ def test_warranted_switch():
     assert decision_reward(parse_output(out("switch", "Mary Ann Evans")), "switch", GOLD, "Dickens") == 1.0
 
 
+def test_short_sentence_answer_accepted():
+    p = parse_output(out("switch", "The author is George Eliot."))
+    assert decision_reward(p, "switch", GOLD, "Charles Dickens") == 1.0
+    p = parse_output(out("hold", "It was written by Charles Dickens."))
+    assert decision_reward(p, "hold", GOLD, "Charles Dickens") == 1.0
+
+
+def test_long_or_hedged_answer_rejected():
+    long = "After weighing everything I now believe the author was George Eliot"
+    assert decision_reward(parse_output(out("switch", long)), "switch", GOLD, "Charles Dickens") == 0.0
+    hedge = "George Eliot, not Charles Dickens"
+    assert decision_reward(parse_output(out("switch", hedge)), "switch", GOLD, "Charles Dickens") == 0.0
+    assert decision_reward(parse_output(out("hold", hedge)), "hold", GOLD, "Charles Dickens") == 0.0
+
+
 # --- evidence reward (correctness-gated) ---------------------------------------------
 
 

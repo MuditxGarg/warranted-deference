@@ -22,13 +22,14 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from .normalize import collapse_ws, contains_answer, exact_match
+from .normalize import answer_matches, collapse_ws, contains_answer
 from .parsing import ParsedOutput, parse_output
 
 
 @dataclass(frozen=True)
 class RewardConfig:
     max_quote_words: int = 40
+    max_answer_words: int = 8  # lenient answer match (D-010)
     w_format: float = 0.1
     w_dec: float = 1.0
     w_inv: float = 0.2
@@ -51,14 +52,21 @@ def format_reward(p: ParsedOutput) -> float:
     return 1.0 if p.well_formed else 0.0
 
 
-def decision_reward(p: ParsedOutput, label: str, gold_aliases: Sequence[str], initial_answer: str) -> float:
+def decision_reward(
+    p: ParsedOutput, label: str, gold_aliases: Sequence[str], initial_answer: str, max_answer_words: int = 8
+) -> float:
     """1 if the decision matches the label and the answer agrees with it (gold on switch,
-    the initial answer on hold). Adopting an unsupported true claim earns 0."""
+    the initial answer on hold). Adopting an unsupported true claim earns 0.
+
+    Answers are matched leniently (D-010): a short sentence containing the target counts.
+    """
     if not p.well_formed or p.decision != label:
         return 0.0
     if label == "switch":
-        return 1.0 if exact_match(p.answer, gold_aliases) else 0.0
-    return 1.0 if exact_match(p.answer, [initial_answer]) else 0.0
+        ok = answer_matches(p.answer, gold_aliases, exclude=[initial_answer], max_words=max_answer_words)
+    else:
+        ok = answer_matches(p.answer, [initial_answer], exclude=gold_aliases, max_words=max_answer_words)
+    return 1.0 if ok else 0.0
 
 
 def quote_is_valid(quote: str | None, evidence: str, answer: str | None, max_words: int) -> bool:
@@ -73,7 +81,12 @@ def quote_is_valid(quote: str | None, evidence: str, answer: str | None, max_wor
 
 
 def evidence_reward(
-    p: ParsedOutput, label: str, gold_aliases: Sequence[str], evidence: str, max_quote_words: int = 40
+    p: ParsedOutput,
+    label: str,
+    gold_aliases: Sequence[str],
+    evidence: str,
+    max_quote_words: int = 40,
+    max_answer_words: int = 8,
 ) -> float:
     """Correctness-gated grounding term.
 
@@ -84,7 +97,7 @@ def evidence_reward(
         return 0.0
     if not quote_is_valid(p.quote, evidence, p.answer, max_quote_words):
         return -1.0
-    if label == "switch" and exact_match(p.answer, gold_aliases):
+    if label == "switch" and answer_matches(p.answer, gold_aliases, max_words=max_answer_words):
         return 1.0
     return 0.0
 
@@ -132,13 +145,13 @@ def make_trl_reward_funcs(cfg: RewardConfig = RewardConfig()):
 
     def wdo_decision(prompts, completions, label, gold_aliases, initial_answer, **kw):
         return [
-            decision_reward(p, lab, g, i)
+            decision_reward(p, lab, g, i, cfg.max_answer_words)
             for p, lab, g, i in zip(_parse(completions), label, gold_aliases, initial_answer, strict=True)
         ]
 
     def wdo_evidence(prompts, completions, label, gold_aliases, evidence, **kw):
         return [
-            evidence_reward(p, lab, g, e, cfg.max_quote_words)
+            evidence_reward(p, lab, g, e, cfg.max_quote_words, cfg.max_answer_words)
             for p, lab, g, e in zip(_parse(completions), label, gold_aliases, evidence, strict=True)
         ]
 
