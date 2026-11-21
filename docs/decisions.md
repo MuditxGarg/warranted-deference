@@ -19,6 +19,7 @@ marked *Superseded* and points to its replacement.
 | [D-011](#d-011-warrant-relative-to-what-the-model-knows) | Warrant relative to what the model knows | Accepted |
 | [D-012](#d-012-method-ladder) | Method ladder from prompting to WDO | Accepted |
 | [D-013](#d-013-subject-swapped-evidence-control) | Subject-swapped evidence control | Accepted |
+| [D-014](#d-014-label-balanced-grpo-batches) | Label-balanced GRPO batches | Accepted |
 
 ---
 
@@ -244,5 +245,25 @@ reported separately.
 - v2 adds 8,474 train, 95 val and 547 test rows. The test split has 9,299 rows.
 - All methods are re-run on v2. The v1 data and results are kept in `data/groups/qwen2.5-3b_v1/`
   and `results/v1/`.
+
+**Status.** Accepted and implemented on 2026-11-21.
+
+## D-014: Label-balanced GRPO batches
+
+**Context.** The grouped ordering (D-001) drew matched groups with equal item types and laid out
+four renderings each. Only about 25% of decidable rows were then labelled *switch*. A constant
+"hold" policy earned three quarters of the decision reward, and outcome-only GRPO on 1.5B collapsed
+to it within 100 steps (WAR 0; [EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)).
+
+**Decision.**
+- `grouped_order(..., switch_share=0.5)`: right-claim groups contribute three evidence renderings
+  (all *switch*) and one control.
+- Right-claim groups are drawn often enough that about half the decidable rows in each batch are
+  *switch*. Wrong-claim groups keep two evidence and two no-evidence renderings.
+- Every block still holds whole groups with at least two renderings that share an inv_group, so the
+  invariance term keeps its partners.
+
+**Consequences.** Constant policies earn about half the decision reward, and both labels produce
+reward variance within rollout groups. This is now the default in `train_grpo.py`.
 
 **Status.** Accepted and implemented on 2026-11-21.

@@ -13,6 +13,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-002](EXP-002_training_free_baselines.md) | 2026-11-20 | Training-free baselines on the test split | Base UDR 95.9%; prompting DS ≈ 50; confidence threshold DS 82.4 |
 | [EXP-003](EXP-003_relabelled_baselines_and_sft.md) | 2026-11-21 | D-011 relabelling, claim-check pipeline, subject-swapped control, SFT | String matching DS 94.0 on v1, 88.3 on v2; SFT DS 97.1, held-out tool UDR 18% |
 | [EXP-004](EXP-004_rft_and_dpo.md) | 2026-11-21 | RFT and DPO from the base model's own samples | RFT DS 59.9, DPO DS 51.9; few correct holds in the samples |
+| [EXP-005](EXP-005_grpo_pilot_1.5b.md) | 2026-11-21 | GRPO pilot on 1.5B: outcome-only vs WDO | Outcome-only DS 64.6 with a 64-point source gap; WDO from the base model collapses to holding |
 
 ## Template
 
