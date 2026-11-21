@@ -59,13 +59,15 @@ def main():
             cells.append("–" if not b else f"{pct(b['udr'])} / {pct(b['war'])}")
         lines.append(f"| {r} | " + " | ".join(cells) + " |")
 
-    lines += ["", "DS by closed-book confidence stratum.", ""]
+    lines += ["", "UDR / WAR (%) by closed-book confidence stratum.", ""]
     strata = ("consistent", "uncertain", "never")
     lines += ["| Method | " + " | ".join(strata) + " |", "|---|" + "---|" * len(strata)]
     for name, s in runs.items():
-        lines.append(
-            f"| {name} | " + " | ".join(pct(s["by_stratum"].get(k, {}).get("ds")) for k in strata) + " |"
-        )
+        cells = []
+        for k in strata:
+            b = s["by_stratum"].get(k)
+            cells.append("–" if not b else f"{pct(b['udr'])} / {pct(b['war'])}")
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
 
     text = "\n".join(lines) + "\n"
     if args.out:

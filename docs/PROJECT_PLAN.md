@@ -31,7 +31,7 @@ verifiable, rule-based rewards.
 | Output parser and reward functions | `src/wdo/parsing.py`, `src/wdo/rewards.py` | Done |
 | Metrics (UDR, WAR, DS, source gap, bootstrap CIs) | `src/wdo/metrics.py` | Done |
 | TriviaQA and Natural Questions | `src/wdo/data/` | Planned (#6) |
-| Evaluation harness | `scripts/evaluate.py` | Planned (#2) |
+| Evaluation harness and training-free baselines | `scripts/evaluate.py`, `scripts/run_baselines.sh` | Done ([EXP-002](experiments/EXP-002_training_free_baselines.md)) |
 | Grouped batch sampler and GRPO trainer | `src/wdo/train/` | Planned (#8, #9) |
 
 The task design, reward definitions and data format are documented in [decisions.md](decisions.md).

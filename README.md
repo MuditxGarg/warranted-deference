@@ -28,7 +28,7 @@ Phase 1 runs until December 17, 2026. See the [project plan](docs/PROJECT_PLAN.m
 | Closed-book sampling, Qwen2.5-3B ([EXP-001](docs/experiments/EXP-001_popqa_closed_book.md)) | Done |
 | Reward functions and metrics | Done |
 | TriviaQA and Natural Questions | In progress |
-| Evaluation harness and baselines | In progress |
+| Evaluation harness and training-free baselines ([EXP-002](docs/experiments/EXP-002_training_free_baselines.md)) | Done |
 | GRPO training | Planned |
 
 ## Quick start
