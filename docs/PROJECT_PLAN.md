@@ -33,8 +33,9 @@ verifiable, rule-based rewards.
 | TriviaQA and Natural Questions | `src/wdo/data/` | Planned (#6) |
 | Evaluation harness and training-free baselines | `scripts/evaluate.py`, `scripts/run_baselines.sh` | Done ([EXP-002](experiments/EXP-002_training_free_baselines.md)) |
 | SFT baseline on oracle targets | `src/wdo/sft.py`, `scripts/train_sft.py` | Done ([EXP-003](experiments/EXP-003_relabelled_baselines_and_sft.md)) |
-| Rejection-sampling fine-tuning and DPO | `scripts/` | Planned |
-| Grouped batch sampler and GRPO trainer | `src/wdo/train/` | Planned (#8, #9) |
+| Rejection-sampling fine-tuning and DPO | `scripts/sample_policy.py`, `scripts/build_self_data.py`, `scripts/train_dpo.py` | Done ([EXP-004](experiments/EXP-004_rft_and_dpo.md)) |
+| Grouped batch sampler and GRPO trainer | `src/wdo/train/grouped.py`, `scripts/train_grpo.py` | Pilot done on 1.5B ([EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)) |
+| Stress split (held-out wording, long context, hedged user) | `scripts/build_stress_test.py` | Done |
 
 The task design, reward definitions and data format are documented in [decisions.md](decisions.md).
 
@@ -131,5 +132,6 @@ milestones *Phase 1: Course milestone*, *Phase 1: Final report* and *Phase 2*.
 | Too few wrong-claim groups (the 3B model answers 14% of PopQA) | Add TriviaQA/NQ (D-008); balance at training time (D-009) |
 | The invariance term has no effect | Log its advantage contribution; report the ablation either way |
 | The model ignores the tag format early in training | Format reward; short SFT warm start; drop zero-variance groups |
+| GRPO collapses to a constant decision ([EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)) | Label-balanced batches (D-014); warm start before WDO; KL term |
 | Compute shortfall | Phase 1 runs are prioritised: outcome-only and WDO first, then ablations, then extra seeds |
 | Held-out renderings too similar to training ones | Measure the base model's source gap first; make the held-out formats clearly different |

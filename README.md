@@ -29,7 +29,11 @@ Phase 1 runs until December 17, 2026. See the [project plan](docs/PROJECT_PLAN.m
 | Reward functions and metrics | Done |
 | TriviaQA and Natural Questions | In progress |
 | Evaluation harness and training-free baselines ([EXP-002](docs/experiments/EXP-002_training_free_baselines.md)) | Done |
-| GRPO training | Planned |
+| Relabelled warrant, subject-swapped control, SFT ([EXP-003](docs/experiments/EXP-003_relabelled_baselines_and_sft.md)) | Done |
+| RFT and DPO from the model's own samples ([EXP-004](docs/experiments/EXP-004_rft_and_dpo.md)) | Done |
+| GRPO pilot on 1.5B, outcome-only vs WDO ([EXP-005](docs/experiments/EXP-005_grpo_pilot_1.5b.md)) | Done |
+| Stress split (held-out wording, long context) | Done |
+| WDO from a warm start; 3B GRPO runs | Next |
 
 ## Quick start
 
