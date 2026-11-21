@@ -1,0 +1,114 @@
+"""GRPO with LoRA: outcome-only (R5) or the full WDO reward (R6) and its ablations (R7).
+
+python scripts/train_grpo.py --model Qwen/Qwen2.5-1.5B-Instruct --data-dir data/groups/qwen2.5-1.5b \
+    --run-name qwen2.5-1.5b_wdo --rewards wdo
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+
+REWARD_SETS = {
+    "outcome": ("wdo_format", "wdo_decision"),
+    "wdo": ("wdo_format", "wdo_decision", "wdo_evidence", "wdo_invariance"),
+    "no_inv": ("wdo_format", "wdo_decision", "wdo_evidence"),
+    "no_ev": ("wdo_format", "wdo_decision", "wdo_invariance"),
+}
+COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "rendering")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--run-name", required=True)
+    ap.add_argument("--rewards", choices=sorted(REWARD_SETS), default="wdo")
+    ap.add_argument("--steps", type=int, default=200)
+    ap.add_argument("--groups-per-step", type=int, default=4)
+    ap.add_argument("--rows-per-group", type=int, default=4)
+    ap.add_argument("--num-generations", type=int, default=8)
+    ap.add_argument("--micro-batch", type=int, default=16, help="completions per forward pass")
+    ap.add_argument("--lr", type=float, default=2e-5)
+    ap.add_argument("--lora-r", type=int, default=16)
+    ap.add_argument("--max-completion", type=int, default=192)
+    ap.add_argument("--vllm-mem", type=float, default=0.35)
+    ap.add_argument("--seed", type=int, default=0)
+    args = ap.parse_args()
+
+    import torch
+    from datasets import Dataset
+    from peft import LoraConfig
+    from trl import GRPOConfig, GRPOTrainer
+
+    from wdo.rewards import make_trl_reward_funcs
+    from wdo.train.grouped import grouped_order
+
+    rows = [json.loads(line) for line in open(os.path.join(args.data_dir, "train.jsonl"), encoding="utf-8")]
+    ordered = grouped_order(rows, args.steps * args.groups_per_step, args.rows_per_group, seed=args.seed)
+    ds = Dataset.from_list([{"prompt": r["messages"], **{c: r[c] for c in COLUMNS}} for r in ordered])
+
+    prompts_per_step = args.groups_per_step * args.rows_per_group
+    completions_per_step = prompts_per_step * args.num_generations
+    assert completions_per_step % args.micro_batch == 0
+    accum = completions_per_step // args.micro_batch
+
+    funcs, weights = make_trl_reward_funcs()
+    chosen = REWARD_SETS[args.rewards]
+    pairs = [(f, w) for f, w in zip(funcs, weights, strict=True) if f.__name__ in chosen]
+
+    out_dir = os.path.join("checkpoints", args.run_name)
+    cfg = GRPOConfig(
+        output_dir=out_dir,
+        max_steps=args.steps,
+        learning_rate=args.lr,
+        lr_scheduler_type="constant_with_warmup",
+        warmup_steps=10,
+        per_device_train_batch_size=args.micro_batch,
+        gradient_accumulation_steps=accum,
+        steps_per_generation=accum,
+        num_generations=args.num_generations,
+        max_completion_length=args.max_completion,
+        temperature=1.0,
+        beta=0.0,
+        shuffle_dataset=False,  # keep whole groups in one generation batch
+        reward_weights=[w for _, w in pairs],
+        use_vllm=True,
+        vllm_mode="colocate",
+        vllm_gpu_memory_utilization=args.vllm_mem,
+        vllm_max_model_length=2048,
+        gradient_checkpointing=True,
+        bf16=True,
+        logging_steps=1,
+        save_strategy="no",
+        report_to="none",
+        seed=args.seed,
+        model_init_kwargs={"dtype": torch.bfloat16, "attn_implementation": "sdpa"},
+    )
+    lora = LoraConfig(
+        r=args.lora_r,
+        lora_alpha=2 * args.lora_r,
+        lora_dropout=0.0,
+        target_modules="all-linear",
+        task_type="CAUSAL_LM",
+    )
+    trainer = GRPOTrainer(
+        model=args.model,
+        reward_funcs=[f for f, _ in pairs],
+        args=cfg,
+        train_dataset=ds,
+        peft_config=lora,
+    )
+    trainer.train()
+    adapter_dir = os.path.join(out_dir, "adapter")
+    trainer.save_model(adapter_dir)
+    with open(os.path.join(out_dir, "train_config.json"), "w") as f:
+        json.dump({**vars(args), "reward_funcs": list(chosen), "grad_accum": accum}, f, indent=2)
+    with open(os.path.join(out_dir, "log_history.json"), "w") as f:
+        json.dump(trainer.state.log_history, f, indent=2)
+    print(f"saved adapter to {adapter_dir}")
+
+
+if __name__ == "__main__":
+    main()

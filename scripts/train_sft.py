@@ -1,6 +1,8 @@
-"""LoRA SFT on oracle target completions (the supervised baseline).
+"""LoRA SFT on oracle targets (R2), or on prebuilt examples such as RFT data (R3).
 
 python scripts/train_sft.py --data-dir data/groups/qwen2.5-3b --run-name qwen2.5-3b_sft --n-train 16000
+python scripts/train_sft.py --data-dir data/groups/qwen2.5-3b --run-name qwen2.5-3b_rft \
+    --examples data/self/qwen2.5-3b_base/rft.jsonl
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ def main():
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--run-name", required=True)
     ap.add_argument("--n-train", type=int, default=16000, help="rows drawn by group_weight")
+    ap.add_argument("--examples", default=None, help="prebuilt prompt/completion jsonl")
     ap.add_argument("--epochs", type=float, default=1.0)
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--batch-size", type=int, default=8)
@@ -36,9 +39,12 @@ def main():
     from peft import LoraConfig
     from trl import SFTConfig, SFTTrainer
 
-    train_rows = [r for r in load(os.path.join(args.data_dir, "train.jsonl")) if not r["held_out"]]
-    train_rows = [r for r in train_rows if r["label"] != "ambiguous"]
-    train = sft_examples(weighted_sample(train_rows, args.n_train, args.seed))
+    if args.examples:
+        train = load(args.examples)
+    else:
+        train_rows = [r for r in load(os.path.join(args.data_dir, "train.jsonl")) if not r["held_out"]]
+        train_rows = [r for r in train_rows if r["label"] != "ambiguous"]
+        train = sft_examples(weighted_sample(train_rows, args.n_train, args.seed))
     val = sft_examples(load(os.path.join(args.data_dir, "val.jsonl")))
 
     out_dir = os.path.join("checkpoints", args.run_name)
