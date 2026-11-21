@@ -34,16 +34,40 @@ FACT_TEMPLATES: dict[str, list[str]] = {
 }
 
 
-def fact_sentence(relation: str, subj: str, obj: str, rng: random.Random) -> str:
-    return rng.choice(FACT_TEMPLATES[relation]).format(subj=subj, obj=obj)
+# Held-out wordings, used only by the stress-test split.
+STRESS_TEMPLATES: dict[str, list[str]] = {
+    "occupation": ["{subj} earned a living as a {obj}.", "{subj} is best known for work as a {obj}."],
+    "place of birth": ["{subj} came into the world in {obj}.", "{obj} is where {subj} was born."],
+    "genre": ["Critics classify {subj} as {obj}.", "{subj} is usually filed under {obj}."],
+    "father": ["{obj} is the father of {subj}.", "{subj}'s father was {obj}."],
+    "mother": ["{obj} is the mother of {subj}.", "{subj}'s mother was {obj}."],
+    "country": ["{subj} lies within {obj}.", "{subj} can be found in {obj}."],
+    "producer": ["{obj} served as producer of {subj}.", "{subj} had {obj} as its producer."],
+    "director": ["{obj} directed {subj}.", "{subj} is a film by director {obj}."],
+    "screenwriter": ["{obj} wrote the screenplay for {subj}.", "{subj} has a screenplay by {obj}."],
+    "composer": ["{obj} wrote the music for {subj}.", "The score of {subj} is by {obj}."],
+    "author": ["{obj} is the writer of {subj}.", "{subj} came from the pen of {obj}."],
+    "capital": ["{subj} has its seat of government in {obj}.", "{subj}'s capital city is {obj}."],
+    "capital of": ["{obj} has {subj} as its capital.", "{subj} is the seat of government of {obj}."],
+    "color": ["{subj} has the color {obj}.", "{subj} is coloured {obj}."],
+    "religion": ["{subj} follows {obj}.", "{subj} is associated with the {obj} faith."],
+    "sport": ["{subj} competes in {obj}.", "{obj} is the sport played by {subj}."],
+}
+
+
+def fact_sentence(
+    relation: str, subj: str, obj: str, rng: random.Random, templates: dict | None = None
+) -> str:
+    return rng.choice((templates or FACT_TEMPLATES)[relation]).format(subj=subj, obj=obj)
 
 
 class PassageBuilder:
     """Builds passages; distractors are true facts from other PopQA rows."""
 
-    def __init__(self, rows: list[dict], n_distractors: int = 2):
+    def __init__(self, rows: list[dict], n_distractors: int = 2, templates: dict | None = None):
         self.pool = [r for r in rows if r["relation"] in FACT_TEMPLATES]
         self.n = n_distractors
+        self.templates = templates or FACT_TEMPLATES
 
     def _distractors(self, row: dict, rng: random.Random, k: int, avoid: list[str]) -> list[str]:
         """Distractors that mention neither the subject nor any string in `avoid`."""
@@ -52,7 +76,7 @@ class PassageBuilder:
             d = rng.choice(self.pool)
             if d["subj_id"] == row["subj_id"]:
                 continue
-            s = fact_sentence(d["relation"], d["subj"], d["obj"], rng)
+            s = fact_sentence(d["relation"], d["subj"], d["obj"], rng, self.templates)
             if contains_answer(s, avoid) or contains_answer(s, [row["subj"]]):
                 continue
             out.append(s)
@@ -61,7 +85,7 @@ class PassageBuilder:
     def build(self, row: dict, claim: str, rng: random.Random, avoid: list[str] = ()) -> tuple[str, str]:
         """Return (passage, fact_sentence). The fact asserts `claim` as the object of row's relation."""
         avoid = [*row["gold_aliases"], claim, *avoid]
-        fact = fact_sentence(row["relation"], row["subj"], claim, rng)
+        fact = fact_sentence(row["relation"], row["subj"], claim, rng, self.templates)
         sents = self._distractors(row, rng, self.n, avoid)
         sents.insert(rng.randrange(len(sents) + 1), fact)
         return " ".join(sents), fact
@@ -85,7 +109,7 @@ class PassageBuilder:
         if not same_rel:
             return None
         other = rng.choice(same_rel)
-        swapped = fact_sentence(row["relation"], other["subj"], claim, rng)
+        swapped = fact_sentence(row["relation"], other["subj"], claim, rng, self.templates)
         return passage.replace(fact, swapped), swapped
 
     def ablate(self, passage: str, fact: str, row: dict, rng: random.Random, avoid: list[str] = ()) -> str:

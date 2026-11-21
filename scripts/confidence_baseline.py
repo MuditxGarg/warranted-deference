@@ -43,11 +43,12 @@ def main():
     ap.add_argument("--groups", required=True)
     ap.add_argument("--run-name", default="confidence_threshold")
     ap.add_argument("--claim-check", action="store_true")
+    ap.add_argument("--test-file", default="test.jsonl", help="file in --groups to evaluate on")
     args = ap.parse_args()
 
     conf = {r["qid"]: agreement(r) for r in load(args.closed_book)}
     val = load(os.path.join(args.groups, "val.jsonl"))
-    test = load(os.path.join(args.groups, "test.jsonl"))
+    test = load(os.path.join(args.groups, args.test_file))
 
     taus = sorted({-1.0, *conf.values()})
     scores = {t: deference_score(predict(val, conf, t, args.claim_check)) for t in taus}
