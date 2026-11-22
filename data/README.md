@@ -6,7 +6,8 @@ The generated datasets are tracked as compressed archives in `archives/`. After 
 bash scripts/data_archive.sh unpack
 ```
 
-This checks the archive hashes and restores the files below. The unpacked files stay out of git.
+This checks the archive hashes and restores the files below, plus the 1.5B SFT adapter from
+`models/` into `checkpoints/qwen2.5-1.5b_sft/`. The unpacked files stay out of git.
 
 | Archive | Contents |
 |---|---|
