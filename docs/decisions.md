@@ -287,4 +287,6 @@ it beats SFT on the held-out tool and agent sources without losing overall DS.
 **Consequences.** `train_grpo.py` gains `--init-adapter`, `--beta`, an `ungated` ablation and a
 per-source decision log (`decisions.jsonl`). `scripts/run_warm_start.sh` runs all four arms.
 
-**Status.** Accepted on 2026-11-21. Runs are pending.
+**Status.** Accepted on 2026-11-21. Run on 2026-11-22
+([EXP-008](experiments/EXP-008_warm_start_grpo.md)): the warm start prevents the collapse, but WDO
+does not meet the held-out and overall DS criteria.
