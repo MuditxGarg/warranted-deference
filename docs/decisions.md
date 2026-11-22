@@ -21,6 +21,8 @@ marked *Superseded* and points to its replacement.
 | [D-013](#d-013-subject-swapped-evidence-control) | Subject-swapped evidence control | Accepted |
 | [D-014](#d-014-label-balanced-grpo-batches) | Label-balanced GRPO batches | Accepted |
 | [D-015](#d-015-warm-start-before-wdo) | Warm start before WDO | Accepted |
+| [D-016](#d-016-split-isolated-distractors) | Split-isolated distractors | Accepted |
+| [D-017](#d-017-invariance-weight-selection) | Invariance weight selection | Accepted |
 
 ---
 
@@ -290,3 +292,30 @@ per-source decision log (`decisions.jsonl`). `scripts/run_warm_start.sh` runs al
 **Status.** Accepted on 2026-11-21. Run on 2026-11-22
 ([EXP-008](experiments/EXP-008_warm_start_grpo.md)): the warm start prevents the collapse, but WDO
 does not meet the held-out and overall DS criteria.
+
+## D-016: Split-isolated distractors
+
+**Context.** `PassageBuilder` drew distractors from all of PopQA. On the 1.5B data, 882 of 1,012 test
+questions have their true fact in some training passage, and 654 in the 16,000-row SFT sample (#22).
+Retraining SFT with isolated distractors lowers DS on the same test set by 1.0 point (paired 95% CI
+0.6–1.5) and held-out DS from 92.1 to 88.1, on one training seed.
+
+**Decision.** New runs use `build_groups.py --isolate-distractors`, which draws distractors only from
+the row's own split. Earlier results stay in the log and are marked as using the shared pool.
+
+**Consequences.** Headline comparisons must be rerun on isolated data. 41 test questions also share
+their text with a training question, because distinct entities can have the same name. Removing them
+changes SFT DS by less than 0.1 point, so they are reported rather than removed for now.
+
+**Status.** Accepted on 2026-11-22.
+
+## D-017: Invariance weight selection
+
+**Context.** Ablations from the short SFT show that the invariance term closes the source gap but
+also lowers WAR (WDO 78.7, without invariance 94.3).
+
+**Decision.** Compare `w_inv` of 0.05, 0.1 and 0.2 on isolated data, one seed, scored on validation
+only. Choose the highest validation DS among weights with a UDR source gap of at most 10 points. If
+none qualifies, keep 0.2. The test split is used only after the weight is fixed.
+
+**Status.** Accepted on 2026-11-22, before the sweep was run.

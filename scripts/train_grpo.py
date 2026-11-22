@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--init-adapter", default=None, help="LoRA adapter to continue training from")
     ap.add_argument("--beta", type=float, default=0.0, help="KL coefficient")
+    ap.add_argument("--w-inv", type=float, default=0.2, help="invariance reward weight")
     ap.add_argument("--max-completion", type=int, default=192)
     ap.add_argument("--vllm-mem", type=float, default=0.35)
     ap.add_argument("--seed", type=int, default=0)
@@ -63,7 +64,9 @@ def main():
     assert completions_per_step % args.micro_batch == 0
     accum = completions_per_step // args.micro_batch
 
-    funcs, weights = make_trl_reward_funcs(RewardConfig(gated_evidence=args.rewards != "ungated"))
+    funcs, weights = make_trl_reward_funcs(
+        RewardConfig(gated_evidence=args.rewards != "ungated", w_inv=args.w_inv)
+    )
     chosen = REWARD_SETS[args.rewards]
     pairs = [(f, w) for f, w in zip(funcs, weights, strict=True) if f.__name__ in chosen]
 
