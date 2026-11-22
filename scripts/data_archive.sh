@@ -20,7 +20,9 @@ case "${1:-}" in
     (cd archives && sha256sum *.tar.gz > SHA256SUMS)
     # Weights, tokenizer and logs only; training_args.bin is a pickle and is not shared.
     mkdir -p ../models
-    tar -C .. --sort=name --mtime="2026-11-21 00:00:00Z" --owner=0 --group=0 --numeric-owner \n      --exclude=training_args.bin --exclude=README.md -cf - checkpoints/qwen2.5-1.5b_sft \n      | gzip -9n > ../models/qwen2.5-1.5b_sft.tar.gz
+    tar -C .. --sort=name --mtime="2026-11-21 00:00:00Z" --owner=0 --group=0 --numeric-owner \
+      --exclude=training_args.bin --exclude=README.md -cf - checkpoints/qwen2.5-1.5b_sft \
+      | gzip -9n > ../models/qwen2.5-1.5b_sft.tar.gz
     (cd ../models && sha256sum *.tar.gz > SHA256SUMS)
     ;;
   unpack)
