@@ -9,6 +9,7 @@ venv/
 # large / generated
 data/*
 !data/README.md
+!data/archives/
 results/*
 !results/README.md
 logs/
