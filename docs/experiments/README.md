@@ -15,6 +15,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-004](EXP-004_rft_and_dpo.md) | 2026-11-21 | RFT and DPO from the base model's own samples | RFT DS 59.9, DPO DS 51.9; few correct holds in the samples |
 | [EXP-005](EXP-005_grpo_pilot_1.5b.md) | 2026-11-21 | GRPO pilot on 1.5B: outcome-only vs WDO | Outcome-only DS 64.6 with a 64-point source gap; WDO from the base model collapses to holding |
 | [EXP-006](EXP-006_stress_split.md) | 2026-11-21 | Stress split: unseen wording, long context, hedged user | SFT keeps DS ≈ 96; the string-matching pipeline drops 12–14 points |
+| [EXP-007](EXP-007_common_questions.md) | 2026-11-21 | 1.5B vs 3B on the 525 common questions | Base and SFT scores overlap across the two sizes |
 
 ## Template
 

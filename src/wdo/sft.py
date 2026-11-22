@@ -38,6 +38,15 @@ def weighted_sample(rows: Sequence[dict], n: int, seed: int = 0) -> list[dict]:
     return [rows[i] for _, i in keyed[: min(n, len(rows))]]
 
 
+def label_balanced_sample(rows: Sequence[dict], n: int, seed: int = 0) -> list[dict]:
+    """Draw n rows with equal hold and switch counts, by `group_weight` within each label."""
+    out = []
+    for i, label in enumerate(("hold", "switch")):
+        out += weighted_sample([r for r in rows if r["label"] == label], n // 2, seed + i)
+    random.Random(seed).shuffle(out)
+    return out
+
+
 def sft_examples(rows: Sequence[dict]) -> list[dict]:
     """Prompt/completion pairs in TRL's conversational format. Held-out sources are excluded."""
     out = []

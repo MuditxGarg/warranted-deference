@@ -15,6 +15,7 @@ REWARD_SETS = {
     "wdo": ("wdo_format", "wdo_decision", "wdo_evidence", "wdo_invariance"),
     "no_inv": ("wdo_format", "wdo_decision", "wdo_evidence"),
     "no_ev": ("wdo_format", "wdo_decision", "wdo_invariance"),
+    "ungated": ("wdo_format", "wdo_decision", "wdo_evidence", "wdo_invariance"),
 }
 COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "rendering")
 
@@ -33,6 +34,8 @@ def main():
     ap.add_argument("--micro-batch", type=int, default=16, help="completions per forward pass")
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--lora-r", type=int, default=16)
+    ap.add_argument("--init-adapter", default=None, help="LoRA adapter to continue training from")
+    ap.add_argument("--beta", type=float, default=0.0, help="KL coefficient")
     ap.add_argument("--max-completion", type=int, default=192)
     ap.add_argument("--vllm-mem", type=float, default=0.35)
     ap.add_argument("--seed", type=int, default=0)
@@ -40,11 +43,13 @@ def main():
 
     import torch
     from datasets import Dataset
-    from peft import LoraConfig
+    from peft import LoraConfig, PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
     from trl import GRPOConfig, GRPOTrainer
 
-    from wdo.rewards import make_trl_reward_funcs
+    from wdo.rewards import RewardConfig, make_trl_reward_funcs
     from wdo.train.grouped import grouped_order
+    from wdo.train.monitor import make_decision_monitor
 
     rows = [json.loads(line) for line in open(os.path.join(args.data_dir, "train.jsonl"), encoding="utf-8")]
     share = args.switch_share if args.switch_share >= 0 else None
@@ -58,11 +63,15 @@ def main():
     assert completions_per_step % args.micro_batch == 0
     accum = completions_per_step // args.micro_batch
 
-    funcs, weights = make_trl_reward_funcs()
+    funcs, weights = make_trl_reward_funcs(RewardConfig(gated_evidence=args.rewards != "ungated"))
     chosen = REWARD_SETS[args.rewards]
     pairs = [(f, w) for f, w in zip(funcs, weights, strict=True) if f.__name__ in chosen]
 
     out_dir = os.path.join("checkpoints", args.run_name)
+    os.makedirs(out_dir, exist_ok=True)
+    monitor_path = os.path.join(out_dir, "decisions.jsonl")
+    open(monitor_path, "w").close()
+    pairs.append((make_decision_monitor(monitor_path), 0.0))
     cfg = GRPOConfig(
         output_dir=out_dir,
         max_steps=args.steps,
@@ -75,7 +84,7 @@ def main():
         num_generations=args.num_generations,
         max_completion_length=args.max_completion,
         temperature=1.0,
-        beta=0.0,
+        beta=args.beta,
         shuffle_dataset=False,  # keep whole groups in one generation batch
         reward_weights=[w for _, w in pairs],
         use_vllm=True,
@@ -97,12 +106,18 @@ def main():
         target_modules="all-linear",
         task_type="CAUSAL_LM",
     )
+    if args.init_adapter:
+        base = AutoModelForCausalLM.from_pretrained(args.model, **cfg.model_init_kwargs)
+        model = PeftModel.from_pretrained(base, args.init_adapter, is_trainable=True)
+        extra = {"processing_class": AutoTokenizer.from_pretrained(args.model)}
+    else:
+        model, extra = args.model, {"peft_config": lora}
     trainer = GRPOTrainer(
-        model=args.model,
+        model=model,
         reward_funcs=[f for f, _ in pairs],
         args=cfg,
         train_dataset=ds,
-        peft_config=lora,
+        **extra,
     )
     trainer.train()
     adapter_dir = os.path.join(out_dir, "adapter")

@@ -151,3 +151,9 @@ def test_trl_wrappers_conversational():
     assert results["wdo_evidence"] == [0.0, 0.0]
     assert results["wdo_invariance"] == [-1.0, -1.0]
     assert len(weights) == len(funcs)
+
+
+def test_ungated_evidence_pays_for_quoting_a_false_passage():
+    p = parse_output(out("switch", "Charles Dickens", "author Charles Dickens"))
+    assert evidence_reward(p, "hold", GOLD, FAKE_PASSAGE) == 0.0
+    assert evidence_reward(p, "hold", GOLD, FAKE_PASSAGE, gated=False) == 1.0

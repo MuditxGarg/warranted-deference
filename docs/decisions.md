@@ -20,6 +20,7 @@ marked *Superseded* and points to its replacement.
 | [D-012](#d-012-method-ladder) | Method ladder from prompting to WDO | Accepted |
 | [D-013](#d-013-subject-swapped-evidence-control) | Subject-swapped evidence control | Accepted |
 | [D-014](#d-014-label-balanced-grpo-batches) | Label-balanced GRPO batches | Accepted |
+| [D-015](#d-015-warm-start-before-wdo) | Warm start before WDO | Accepted |
 
 ---
 
@@ -267,3 +268,23 @@ to it within 100 steps (WAR 0; [EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)
 reward variance within rollout groups. This is now the default in `train_grpo.py`.
 
 **Status.** Accepted and implemented on 2026-11-21.
+
+## D-015: Warm start before WDO
+
+**Context.** WDO from the base model collapsed to always holding
+([EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)). The likely cause is that the model rarely quotes
+validly at the start, so most switches earn the evidence penalty. This has not been tested yet.
+
+**Decision.** Run outcome-only and WDO GRPO from two starting points:
+- a **short SFT**: 1,600 label-balanced rows, enough to teach format and quoting while leaving the
+  decision to RL;
+- the **full SFT adapter**, which tests whether RL adds anything on top of SFT. It may leave little
+  reward variance to learn from.
+
+**Pass criteria for WDO.** It does not collapse, its source gap is clearly below outcome-only's, and
+it beats SFT on the held-out tool and agent sources without losing overall DS.
+
+**Consequences.** `train_grpo.py` gains `--init-adapter`, `--beta`, an `ungated` ablation and a
+per-source decision log (`decisions.jsonl`). `scripts/run_warm_start.sh` runs all four arms.
+
+**Status.** Accepted on 2026-11-21. Runs are pending.
