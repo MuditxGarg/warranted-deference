@@ -307,6 +307,11 @@ the row's own split. Earlier results stay in the log and are marked as using the
 their text with a training question, because distinct entities can have the same name. Removing them
 changes SFT DS by less than 0.1 point, so they are reported rather than removed for now.
 
+**Outcome.** Over three training seeds on the isolated test set, SFT scores 96.3 ± 0.5 with the shared
+pool and 95.8 ± 0.3 with isolated distractors, and held-out DS is 90.3 ± 1.1 and 89.4 ± 1.2. The effect
+is about the size of seed variation ([EXP-009](experiments/EXP-009_isolation_ablations_seeds.md)).
+Isolation stays the default because it is the stricter setup.
+
 **Status.** Accepted on 2026-11-22.
 
 ## D-017: Invariance weight selection
@@ -317,5 +322,9 @@ also lowers WAR (WDO 78.7, without invariance 94.3).
 **Decision.** Compare `w_inv` of 0.05, 0.1 and 0.2 on isolated data, one seed, scored on validation
 only. Choose the highest validation DS among weights with a UDR source gap of at most 10 points. If
 none qualifies, keep 0.2. The test split is used only after the weight is fixed.
+
+**Outcome.** No weight met the gap limit on validation (UDR source gap 31.0, 57.1 and 38.1 for 0.05,
+0.1 and 0.2), so `w_inv` stays at 0.2. The gaps do not change monotonically with the weight, which
+points to high variance at one seed on about 170 validation questions.
 
 **Status.** Accepted on 2026-11-22, before the sweep was run.

@@ -54,7 +54,8 @@ Share of prompts with identical reward across all completions, averaged over the
 
 1. The warm start removes the collapse. Valid quotes on switches are at least 99% for both WDO runs.
 2. From the short SFT, WDO keeps the source gap at 1.8 points while outcome-only widens it to 65.3.
-   This is the clearest effect of the WDO reward so far, on one seed.
+   This did not replicate over three seeds on isolated data
+   ([EXP-009](EXP-009_isolation_ablations_seeds.md)).
 3. WDO makes the model more conservative. It lowers UDR but costs more WAR: from the full SFT, UDR
    falls 2.8 points and WAR falls 13.4.
 4. Outcome-only GRPO leaves the full SFT model essentially unchanged, within the interval on DS.
