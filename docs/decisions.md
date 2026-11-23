@@ -24,7 +24,7 @@ marked *Superseded* and points to its replacement.
 | [D-016](#d-016-split-isolated-distractors) | Split-isolated distractors | Accepted |
 | [D-017](#d-017-invariance-weight-selection) | Invariance weight selection | Accepted |
 | [D-018](#d-018-reward-variance-screening) | Reward-variance screening | Accepted |
-| [D-019](#d-019-re-screening-during-training) | Re-screening during training | Proposed |
+| [D-019](#d-019-re-screening-during-training) | Re-screening during training | Accepted |
 
 ---
 
@@ -377,4 +377,4 @@ order. The screening score stays the same as in D-018, so outcome-only and WDO s
 - WDO beats outcome-only under the D-018 test: UDR source gap at least 10 points lower, DS no more than
   1 point lower, and held-out DS not lower.
 
-**Status.** Proposed on 2026-11-23, before any re-screened run.
+**Status.** Accepted on 2026-11-23, before any full re-screened run.
