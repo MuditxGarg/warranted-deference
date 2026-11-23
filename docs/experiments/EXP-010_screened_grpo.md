@@ -6,8 +6,8 @@
 | Model | Qwen2.5-1.5B-Instruct, LoRA |
 | Hardware | RTX 4080 Laptop, 12 GB |
 | Commit | `a273d1e` |
-| Command | `bash scripts/run_screened.sh` |
-| Outputs | `results/qwen2.5-1.5b_isolated_screened{90,180}_{outcome,wdo}_s{0,1,2}` |
+| Command | `bash scripts/run_screened.sh`, control: `bash scripts/run_unscreened.sh` |
+| Outputs | `results/qwen2.5-1.5b_isolated_{screened90,screened180,unscreened180}_{outcome,wdo}_s{0,1,2}` |
 
 ## Purpose
 
@@ -72,12 +72,40 @@ Share of prompts with zero reward variance, first third to last third of trainin
 5. Full SFT remains best on DS and held-out DS. The best GRPO result, WDO at 180 steps, trails it by
    2.9 DS and 5.7 held-out DS.
 
+## Unscreened 180-step control
+
+Same start adapter, seeds and step count as the screened 180-step runs, without the screen. All six
+runs completed.
+
+| Method | Data | DS | UDR | WAR | UDR source gap | Held-out DS |
+|---|---|---|---|---|---|---|
+| Outcome-only | Unscreened | 90.3 ± 4.1 | 14.3 ± 9.8 | 94.9 ± 2.7 | 18.5 ± 16.4 | 77.2 ± 3.3 |
+| Outcome-only | Screened | 92.3 ± 0.8 | 12.5 ± 2.2 | 97.1 ± 0.6 | 12.5 ± 8.4 | 81.7 ± 4.3 |
+| WDO | Unscreened | 90.1 ± 2.1 | 11.4 ± 3.9 | 91.7 ± 7.0 | 14.3 ± 7.5 | 77.8 ± 1.6 |
+| WDO | Screened | 92.9 ± 0.5 | 7.4 ± 3.3 | 93.1 ± 2.3 | 5.7 ± 2.4 | 83.7 ± 2.4 |
+
+Held-out DS change from screening, by seed:
+
+| Method | Seed 0 | Seed 1 | Seed 2 | Mean | One control SD |
+|---|---|---|---|---|---|
+| Outcome-only | +13.1 | −0.3 | +0.6 | +4.5 | 3.3 |
+| WDO | +3.6 | +8.2 | +5.6 | +5.8 | 1.6 |
+
+1. With step count matched, screening clears the D-018 margin for both methods. This comparison was
+   added after D-018, which named the 90-step baseline.
+2. The WDO gain appears in all three seeds. The outcome-only gain comes from seed 0 alone, where the
+   unscreened run was unusually weak.
+3. Doubling steps without screening adds 2.6 (outcome-only) and 3.2 (WDO) held-out DS.
+4. Without screening, WDO does not beat outcome-only at 180 steps: the gap is 4.2 lower, DS 0.1 lower
+   and held-out DS 0.6 higher. The gap difference by seed is +24.7, −20.3 and +8.1.
+
 ## Limitations
 
-- There is no unscreened 180-step control, so the 180-step gains cannot be attributed to screening.
 - Three seeds from one short SFT adapter. SDs on the source gap are large relative to the differences.
 - The screen was computed once, on the starting adapter, and does not track the policy during training.
+- Screened runs are still below full SFT on DS and held-out DS.
 
 ## Next steps
 
-Run the unscreened 180-step control before drawing conclusions about screening or step count.
+Re-screen during training so groups keep reward variance, then test on a harder transfer set where
+full SFT is not already near its ceiling.

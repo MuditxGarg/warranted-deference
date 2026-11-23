@@ -353,3 +353,8 @@ with [EXP-009](experiments/EXP-009_isolation_ablations_seeds.md)) and then at 18
 **Outcome.** In [EXP-010](experiments/EXP-010_screened_grpo.md), screening passed for outcome-only at
 90 steps and failed for WDO at 90 steps. The 180-step passes are confounded with longer training. WDO
 did not beat outcome-only at either step count; its best source-gap reduction was 6.9 points.
+
+A later unscreened 180-step control separated the two effects. Against it, screening raised held-out
+DS by 4.5 for outcome-only and 5.8 for WDO, both above one control SD. The WDO gain held in all three
+seeds; the outcome-only gain came from one seed. This matched-step test was added after the criteria
+were fixed, so it is reported as supporting evidence.

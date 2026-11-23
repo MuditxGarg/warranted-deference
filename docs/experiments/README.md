@@ -18,7 +18,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-007](EXP-007_common_questions.md) | 2026-11-21 | 1.5B vs 3B on the 525 common questions | Base and SFT scores overlap across the two sizes |
 | [EXP-008](EXP-008_warm_start_grpo.md) | 2026-11-22 | Warm-start GRPO from short and full SFT | No collapse, but WDO (DS 87.1–91.2) stays below SFT (96.6) |
 | [EXP-009](EXP-009_isolation_ablations_seeds.md) | 2026-11-22 | Distractor isolation, WDO ablations, three-seed comparison | Exposure barely affects SFT (96.3 vs 95.8); WDO shows no advantage over outcome-only GRPO (87.0 vs 88.0) |
-| [EXP-010](EXP-010_screened_grpo.md) | 2026-11-23 | Reward-variance screening, GRPO at 90 and 180 steps, three seeds | Screening helps outcome-only at 90 steps; WDO misses its source-gap criterion (6.9 of 10 points at 180 steps) |
+| [EXP-010](EXP-010_screened_grpo.md) | 2026-11-23 | Reward-variance screening, GRPO at 90 and 180 steps with unscreened control, three seeds | Screening raises held-out DS at 180 steps (+4.5 outcome-only, +5.8 WDO); WDO misses its source-gap criterion (6.9 of 10 points) |
 
 ## Template
 
