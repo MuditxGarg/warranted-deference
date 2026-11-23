@@ -349,3 +349,7 @@ with [EXP-009](experiments/EXP-009_isolation_ablations_seeds.md)) and then at 18
   DS is no more than 1 point lower, and its held-out DS is not lower.
 
 **Status.** Accepted on 2026-11-22, before the screened runs.
+
+**Outcome.** In [EXP-010](experiments/EXP-010_screened_grpo.md), screening passed for outcome-only at
+90 steps and failed for WDO at 90 steps. The 180-step passes are confounded with longer training. WDO
+did not beat outcome-only at either step count; its best source-gap reduction was 6.9 points.
