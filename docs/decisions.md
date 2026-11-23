@@ -23,6 +23,7 @@ marked *Superseded* and points to its replacement.
 | [D-015](#d-015-warm-start-before-wdo) | Warm start before WDO | Accepted |
 | [D-016](#d-016-split-isolated-distractors) | Split-isolated distractors | Accepted |
 | [D-017](#d-017-invariance-weight-selection) | Invariance weight selection | Accepted |
+| [D-018](#d-018-reward-variance-screening) | Reward-variance screening | Accepted |
 
 ---
 
@@ -328,3 +329,23 @@ none qualifies, keep 0.2. The test split is used only after the weight is fixed.
 points to high variance at one seed on about 170 validation questions.
 
 **Status.** Accepted on 2026-11-22, before the sweep was run.
+
+## D-018: Reward-variance screening
+
+**Context.** GRPO's advantage is zero on a prompt whose completions all earn the same reward. In the
+short-SFT runs of [EXP-008](experiments/EXP-008_warm_start_grpo.md), 84–94% of prompts were in this
+state by the end of training. Removing them after sampling would not change the gradient, so the
+screen has to happen before training.
+
+**Decision.** Sample 8 completions from the short SFT adapter on 20,000 training rows. Train only on
+groups containing a row whose rewards vary, and pick those rows first. 6,503 rows in 4,713 groups
+qualify. Run outcome-only and WDO on isolated data over seeds 0–2, at 90 steps (directly comparable
+with [EXP-009](experiments/EXP-009_isolation_ablations_seeds.md)) and then at 180 steps.
+
+**Pass criteria, on three-seed means on the isolated test set.**
+- Screening helps if held-out DS rises by more than one seed SD over the matching unscreened 90-step
+  run, with overall DS no more than 1 point lower.
+- WDO beats outcome-only at the same setting if its UDR source gap is at least 10 points lower, its
+  DS is no more than 1 point lower, and its held-out DS is not lower.
+
+**Status.** Accepted on 2026-11-22, before the screened runs.

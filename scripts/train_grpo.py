@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--init-adapter", default=None, help="LoRA adapter to continue training from")
     ap.add_argument("--beta", type=float, default=0.0, help="KL coefficient")
     ap.add_argument("--w-inv", type=float, default=0.2, help="invariance reward weight")
+    ap.add_argument("--screen", default=None, help="screen_groups.py output; train on informative groups")
     ap.add_argument("--max-completion", type=int, default=192)
     ap.add_argument("--vllm-mem", type=float, default=0.35)
     ap.add_argument("--seed", type=int, default=0)
@@ -54,8 +55,17 @@ def main():
 
     rows = [json.loads(line) for line in open(os.path.join(args.data_dir, "train.jsonl"), encoding="utf-8")]
     share = args.switch_share if args.switch_share >= 0 else None
+    informative = None
+    if args.screen:
+        with open(args.screen, encoding="utf-8") as f:
+            informative = set(json.load(f)["row_ids"])
     ordered = grouped_order(
-        rows, args.steps * args.groups_per_step, args.rows_per_group, seed=args.seed, switch_share=share
+        rows,
+        args.steps * args.groups_per_step,
+        args.rows_per_group,
+        seed=args.seed,
+        switch_share=share,
+        informative=informative,
     )
     ds = Dataset.from_list([{"prompt": r["messages"], **{c: r[c] for c in COLUMNS}} for r in ordered])
 

@@ -4,6 +4,7 @@ from wdo.evaluation import restrict_to_common
 from wdo.sft import label_balanced_sample
 from wdo.train.grouped import grouped_order
 from wdo.train.monitor import make_decision_monitor
+from wdo.train.screen import screen_rows
 
 
 def _rows():
@@ -57,6 +58,26 @@ def test_switch_share_balances_labels():
     order = grouped_order(rows, n_groups=3000, rows_per_group=4, seed=0, switch_share=0.5)
     share = sum(r["label"] == "switch" for r in order) / len(order)
     assert 0.47 < share < 0.53
+
+
+def test_informative_filter_keeps_groups_and_prefers_rows():
+    rows = [{**r, "id": f"{r['group_id']}:{r['rendering']}"} for r in _rows()]
+    keep = {"g1:user_assert", "g3:document"}
+    order = grouped_order(rows, n_groups=40, rows_per_group=4, n_ev=2, seed=0, informative=keep)
+    assert {r["group_id"] for r in order} == {"g1", "g3"}
+    for i in range(0, len(order), 4):
+        assert any(r["id"] in keep for r in order[i : i + 4])
+
+
+def test_screen_rows_finds_reward_variance():
+    samples = [
+        {"id": "popqa:1:document", "scores": [{"total": 1.0}, {"total": 0.1}]},
+        {"id": "popqa:1:tool", "scores": [{"total": 1.0}, {"total": 1.0}]},
+        {"id": "popqa:2:user_assert", "scores": [{"total": 0.1}, {"total": 0.1}]},
+    ]
+    out = screen_rows(samples)
+    assert out["screened_rows"] == 3 and out["row_ids"] == ["popqa:1:document"]
+    assert out["informative_groups"] == 1 and out["by_rendering"] == {"document": 1}
 
 
 def test_decision_monitor_counts_and_returns_zero(tmp_path):
