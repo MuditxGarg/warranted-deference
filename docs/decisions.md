@@ -24,6 +24,7 @@ marked *Superseded* and points to its replacement.
 | [D-016](#d-016-split-isolated-distractors) | Split-isolated distractors | Accepted |
 | [D-017](#d-017-invariance-weight-selection) | Invariance weight selection | Accepted |
 | [D-018](#d-018-reward-variance-screening) | Reward-variance screening | Accepted |
+| [D-019](#d-019-re-screening-during-training) | Re-screening during training | Proposed |
 
 ---
 
@@ -358,3 +359,22 @@ A later unscreened 180-step control separated the two effects. Against it, scree
 DS by 4.5 for outcome-only and 5.8 for WDO, both above one control SD. The WDO gain held in all three
 seeds; the outcome-only gain came from one seed. This matched-step test was added after the criteria
 were fixed, so it is reported as supporting evidence.
+
+## D-019: Re-screening during training
+
+**Context.** The D-018 screen is computed once, on the starting adapter. In
+[EXP-010](experiments/EXP-010_screened_grpo.md), 87–93% of prompts again had zero reward variance by
+the last third of training.
+
+**Decision.** Every 30 steps, sample 8 completions from the current policy on 2,000 training rows and
+fill the next 30 steps with groups whose rewards vary. If too few groups qualify, keep the existing
+order. The screening score stays the same as in D-018, so outcome-only and WDO select rows the same way.
+
+**Pass criteria, on three-seed means at 180 steps, against the matching screened run.**
+- The signal improves if the last-third zero-variance share is at least 10 points lower.
+- Re-screening helps if held-out DS rises by more than one screened-run seed SD, with overall DS no more
+  than 1 point lower.
+- WDO beats outcome-only under the D-018 test: UDR source gap at least 10 points lower, DS no more than
+  1 point lower, and held-out DS not lower.
+
+**Status.** Proposed on 2026-11-23, before any re-screened run.

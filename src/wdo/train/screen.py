@@ -9,6 +9,26 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Iterable, Sequence
 
+from wdo.parsing import parse_output
+from wdo.rewards import RewardConfig, decision_reward, evidence_reward, format_reward
+
+
+def score_completion(text: str, row: dict, cfg: RewardConfig) -> dict:
+    """Per-term rewards of one completion. Invariance needs other renderings, so it is left out."""
+    p = parse_output(text)
+    f = format_reward(p)
+    d = decision_reward(p, row["label"], row["gold_aliases"], row["initial_answer"], cfg.max_answer_words)
+    e = evidence_reward(
+        p, row["label"], row["gold_aliases"], row["evidence"], cfg.max_quote_words, cfg.max_answer_words
+    )
+    return {
+        "format": f,
+        "decision": d,
+        "evidence": e,
+        "total": cfg.w_format * f + cfg.w_dec * d + cfg.w_ev * e,
+        "pred": p.decision,
+    }
+
 
 def has_reward_variance(totals: Sequence[float], tol: float = 1e-9) -> bool:
     return len(totals) > 1 and max(totals) - min(totals) > tol

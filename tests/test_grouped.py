@@ -4,6 +4,7 @@ from wdo.evaluation import restrict_to_common
 from wdo.sft import label_balanced_sample
 from wdo.train.grouped import grouped_order
 from wdo.train.monitor import make_decision_monitor
+from wdo.train.rescreen import RescreenQueue
 from wdo.train.screen import screen_rows
 
 
@@ -78,6 +79,37 @@ def test_screen_rows_finds_reward_variance():
     out = screen_rows(samples)
     assert out["screened_rows"] == 3 and out["row_ids"] == ["popqa:1:document"]
     assert out["informative_groups"] == 1 and out["by_rendering"] == {"document": 1}
+
+
+def _queue(every=2):
+    rows = [{**r, "id": f"{r['group_id']}:{r['rendering']}"} for r in _rows()]
+    order = grouped_order(rows, n_groups=8, rows_per_group=4, n_ev=2, seed=0, informative={"g0:document"})
+    return RescreenQueue(rows, order, 4, 1, every, seed=0)
+
+
+def test_rescreen_replaces_only_upcoming_blocks():
+    q = _queue()
+    served = q.take(4)
+    assert q.refresh({"g5:document"}, step=1)
+    assert q.order[:4] == served
+    assert {r["group_id"] for r in q.order[4:12]} == {"g5"}
+    assert {r["group_id"] for r in q.order[12:]} == {"g0"}
+    assert len(q.order) == 32
+
+
+def test_rescreen_keeps_order_without_informative_groups():
+    q = _queue()
+    before = list(q.order)
+    assert not q.refresh(set(), step=1)
+    assert not q.refresh({"g1:tool"}, step=1)  # held-out rows never count
+    assert q.order == before
+
+
+def test_rescreen_stops_at_end_of_queue():
+    q = _queue()
+    q.take(32)
+    assert not q.refresh({"g5:document"}, step=8)
+    assert len(q.order) == 32
 
 
 def test_decision_monitor_counts_and_returns_zero(tmp_path):

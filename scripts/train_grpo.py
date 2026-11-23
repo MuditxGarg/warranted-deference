@@ -38,10 +38,14 @@ def main():
     ap.add_argument("--beta", type=float, default=0.0, help="KL coefficient")
     ap.add_argument("--w-inv", type=float, default=0.2, help="invariance reward weight")
     ap.add_argument("--screen", default=None, help="screen_groups.py output; train on informative groups")
+    ap.add_argument("--rescreen-every", type=int, default=0, help="steps between screens; 0 = off")
+    ap.add_argument("--rescreen-pool", type=int, default=2000, help="rows sampled at each screen")
     ap.add_argument("--max-completion", type=int, default=192)
     ap.add_argument("--vllm-mem", type=float, default=0.35)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
+    if args.rescreen_every and not args.screen:
+        ap.error("--rescreen-every needs --screen for the first interval")
 
     import torch
     from datasets import Dataset
@@ -67,7 +71,11 @@ def main():
         switch_share=share,
         informative=informative,
     )
-    ds = Dataset.from_list([{"prompt": r["messages"], **{c: r[c] for c in COLUMNS}} for r in ordered])
+
+    def to_example(r: dict) -> dict:
+        return {"prompt": r["messages"], **{c: r[c] for c in COLUMNS}}
+
+    ds = Dataset.from_list([to_example(r) for r in ordered])
 
     prompts_per_step = args.groups_per_step * args.rows_per_group
     completions_per_step = prompts_per_step * args.num_generations
@@ -125,7 +133,27 @@ def main():
         extra = {"processing_class": AutoTokenizer.from_pretrained(args.model)}
     else:
         model, extra = args.model, {"peft_config": lora}
-    trainer = GRPOTrainer(
+    trainer_cls = GRPOTrainer
+    if args.rescreen_every:
+        from wdo.train.rescreen import RescreenQueue
+        from wdo.train.rescreen_trainer import RescreenGRPOTrainer
+
+        trainer_cls = RescreenGRPOTrainer
+        extra |= {
+            "queue": RescreenQueue(
+                rows,
+                ordered,
+                args.rows_per_group,
+                args.groups_per_step,
+                args.rescreen_every,
+                share,
+                args.seed,
+            ),
+            "to_example": to_example,
+            "pool_rows": args.rescreen_pool,
+            "log_path": os.path.join(out_dir, "rescreen.jsonl"),
+        }
+    trainer = trainer_cls(
         model=model,
         reward_funcs=[f for f, _ in pairs],
         args=cfg,
