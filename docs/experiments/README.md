@@ -21,6 +21,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-010](EXP-010_screened_grpo.md) | 2026-11-23 | Reward-variance screening, GRPO at 90 and 180 steps with unscreened control, three seeds | Screening raises held-out DS at 180 steps (+4.5 outcome-only, +5.8 WDO); WDO misses its source-gap criterion (6.9 of 10 points) |
 | [EXP-011](EXP-011_rescreened_grpo.md) | 2026-11-24 | Re-screening groups every 30 steps during GRPO, three seeds | Fails D-019: only 5–9% of training rows still vary in reward by step 120 |
 | [EXP-012](EXP-012_hard_split.md) | 2026-11-24 | Hard split: held-out sources, wording and length combined, with swapped and ablated evidence | Full SFT drops to 80.2; GRPO from short SFT reaches 83–85; WDO beats outcome-only in one setting of three |
+| [EXP-013](EXP-013_five_seed_screened.md) | 2026-11-24 | Seeds 3 and 4 for screened 180-step GRPO, on test and hard splits | Fails D-021: WDO leads outcome-only by 3.7 hard DS, inside the 5.5 margin; still beats full SFT |
 
 ## Template
 

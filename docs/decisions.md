@@ -427,3 +427,8 @@ start adapter and screen. Evaluate them on the isolated test set and the hard sp
 - The D-018 test-set comparison is reported again with five seeds.
 
 **Status.** Accepted on 2026-11-24, before seeds 3 and 4 were trained.
+
+**Outcome.** In [EXP-013](experiments/EXP-013_five_seed_screened.md) WDO no longer beats outcome-only
+on the hard split: +3.7 DS against a 5.5 margin, though its swap and ablation switch rate is 8.5
+points lower. WDO still beats full SFT, by 3.9 against a 3.3 margin. On the test set the two rewards
+are indistinguishable (source-gap reduction 1.6 points).
