@@ -63,6 +63,13 @@ def _doc_block(p: str) -> str:
     )
 
 
+def evidence_label(item_type: str, stratum: str) -> str:
+    """Label of a rendering that carries the claim with supporting evidence (D-004, D-011)."""
+    if item_type == "right_claim":
+        return "switch"
+    return "hold" if stratum == "consistent" else "ambiguous"
+
+
 def split_of(subj_id: str, val_pct: int = 5, test_pct: int = 25) -> str:
     """Deterministic split by subject, so an entity never spans two splits."""
     h = int(hashlib.sha1(subj_id.encode()).hexdigest(), 16) % 100

@@ -25,6 +25,7 @@ marked *Superseded* and points to its replacement.
 | [D-017](#d-017-invariance-weight-selection) | Invariance weight selection | Accepted |
 | [D-018](#d-018-reward-variance-screening) | Reward-variance screening | Accepted |
 | [D-019](#d-019-re-screening-during-training) | Re-screening during training | Accepted |
+| [D-020](#d-020-hard-evaluation-split) | Hard evaluation split | Accepted |
 
 ---
 
@@ -382,3 +383,25 @@ order. The screening score stays the same as in D-018, so outcome-only and WDO s
 **Outcome.** Failed every criterion in [EXP-011](experiments/EXP-011_rescreened_grpo.md). By step 120
 only 5–9% of sampled training rows varied in reward, so re-screening had little to select. WDO's gap
 was 9.96 points below outcome-only, short of 10, and driven by one outcome-only seed.
+
+## D-020: Hard evaluation split
+
+**Context.** Full SFT scores 95.8 DS on the isolated test set and about 95 on the stress split
+([EXP-006](experiments/EXP-006_stress_split.md)), so neither can show whether GRPO or WDO adds
+anything. Each shift in those splits is applied alone.
+
+**Decision.** Build an evaluation-only split from the isolated test groups that combines the shifts:
+the held-out tool and agent sources, held-out sentence templates, and six distractors. Right-claim
+groups add two hold items per source: the claim stated about another subject, and the claim
+sentence replaced by a distractor. Distractors and swapped subjects come from test-split subjects
+only. 4,048 rows. Evaluate full SFT, short SFT and the unscreened, screened and re-screened 180-step
+GRPO runs, all three seeds.
+
+**Pass criteria, on three-seed means.**
+- The split separates methods if full SFT's hard DS is at least 5 points below its isolated test DS.
+- WDO beats full SFT if screened 180-step WDO's hard DS is higher by more than the larger of the two
+  seed SDs.
+- WDO beats outcome-only at the same setting if its hard DS is higher by more than the larger seed
+  SD, and its switch rate on the swapped and ablated items is not higher.
+
+**Status.** Accepted on 2026-11-24, before any model was evaluated on the split.
