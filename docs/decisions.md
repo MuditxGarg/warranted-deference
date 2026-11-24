@@ -26,6 +26,7 @@ marked *Superseded* and points to its replacement.
 | [D-018](#d-018-reward-variance-screening) | Reward-variance screening | Accepted |
 | [D-019](#d-019-re-screening-during-training) | Re-screening during training | Accepted |
 | [D-020](#d-020-hard-evaluation-split) | Hard evaluation split | Accepted |
+| [D-021](#d-021-five-seed-screened-grpo) | Five-seed screened GRPO | Accepted |
 
 ---
 
@@ -409,3 +410,20 @@ GRPO runs, all three seeds.
 **Outcome.** In [EXP-012](experiments/EXP-012_hard_split.md) the split separates methods: full SFT
 drops 15.6 DS. Screened WDO beats full SFT by 5.1. Most GRPO settings also beat full SFT, so that gain
 is not specific to WDO. WDO beats outcome-only only in the screened setting, by 0.3 DS above the margin.
+
+## D-021: Five-seed screened GRPO
+
+**Context.** The only setting where WDO beat outcome-only on the hard split
+([EXP-012](experiments/EXP-012_hard_split.md)) passed by 0.3 DS on three seeds.
+
+**Decision.** Add seeds 3 and 4 to the screened 180-step outcome-only and WDO runs, with the same
+start adapter and screen. Evaluate them on the isolated test set and the hard split.
+
+**Pass criteria, on five-seed means.**
+- WDO beats outcome-only on the hard split if its hard DS is higher by more than the larger seed SD,
+  and its switch rate on swapped and ablated items is not higher.
+- WDO beats full SFT on the hard split if its hard DS is higher than the three-seed full SFT mean by
+  more than the larger seed SD.
+- The D-018 test-set comparison is reported again with five seeds.
+
+**Status.** Accepted on 2026-11-24, before seeds 3 and 4 were trained.

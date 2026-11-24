@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Screened GRPO (D-018): outcome-only and WDO over three seeds, at each step count.
-# Usage: bash scripts/run_screened.sh [hf-model-id] [tag] [latest-start-HHMM] [steps...]
+# Usage: [SEEDS="0 1 2"] bash scripts/run_screened.sh [hf-model-id] [tag] [latest-start-HHMM] [steps...]
 set -uo pipefail
 MODEL=${1:-Qwen/Qwen2.5-1.5B-Instruct}
 TAG=${2:-qwen2.5-1.5b_isolated}
@@ -21,7 +21,7 @@ past_limit() {
 }
 
 for STEPS in "${STEP_COUNTS[@]}"; do
-  for SEED in 0 1 2; do
+  for SEED in ${SEEDS:-0 1 2}; do
     for REWARDS in outcome wdo; do
       if past_limit; then
         echo "stopped before ${REWARDS} s${SEED} at ${STEPS} steps: time limit"
