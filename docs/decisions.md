@@ -378,3 +378,7 @@ order. The screening score stays the same as in D-018, so outcome-only and WDO s
   1 point lower, and held-out DS not lower.
 
 **Status.** Accepted on 2026-11-23, before any full re-screened run.
+
+**Outcome.** Failed every criterion in [EXP-011](experiments/EXP-011_rescreened_grpo.md). By step 120
+only 5–9% of sampled training rows varied in reward, so re-screening had little to select. WDO's gap
+was 9.96 points below outcome-only, short of 10, and driven by one outcome-only seed.
