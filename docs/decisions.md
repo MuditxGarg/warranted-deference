@@ -405,3 +405,7 @@ GRPO runs, all three seeds.
   SD, and its switch rate on the swapped and ablated items is not higher.
 
 **Status.** Accepted on 2026-11-24, before any model was evaluated on the split.
+
+**Outcome.** In [EXP-012](experiments/EXP-012_hard_split.md) the split separates methods: full SFT
+drops 15.6 DS. Screened WDO beats full SFT by 5.1. Most GRPO settings also beat full SFT, so that gain
+is not specific to WDO. WDO beats outcome-only only in the screened setting, by 0.3 DS above the margin.

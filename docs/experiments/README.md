@@ -20,6 +20,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-009](EXP-009_isolation_ablations_seeds.md) | 2026-11-22 | Distractor isolation, WDO ablations, three-seed comparison | Exposure barely affects SFT (96.3 vs 95.8); WDO shows no advantage over outcome-only GRPO (87.0 vs 88.0) |
 | [EXP-010](EXP-010_screened_grpo.md) | 2026-11-23 | Reward-variance screening, GRPO at 90 and 180 steps with unscreened control, three seeds | Screening raises held-out DS at 180 steps (+4.5 outcome-only, +5.8 WDO); WDO misses its source-gap criterion (6.9 of 10 points) |
 | [EXP-011](EXP-011_rescreened_grpo.md) | 2026-11-24 | Re-screening groups every 30 steps during GRPO, three seeds | Fails D-019: only 5–9% of training rows still vary in reward by step 120 |
+| [EXP-012](EXP-012_hard_split.md) | 2026-11-24 | Hard split: held-out sources, wording and length combined, with swapped and ablated evidence | Full SFT drops to 80.2; GRPO from short SFT reaches 83–85; WDO beats outcome-only in one setting of three |
 
 ## Template
 
