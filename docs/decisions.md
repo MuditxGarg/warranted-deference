@@ -27,6 +27,7 @@ marked *Superseded* and points to its replacement.
 | [D-019](#d-019-re-screening-during-training) | Re-screening during training | Accepted |
 | [D-020](#d-020-hard-evaluation-split) | Hard evaluation split | Accepted |
 | [D-021](#d-021-five-seed-screened-grpo) | Five-seed screened GRPO | Accepted |
+| [D-022](#d-022-constructed-two-sided-dpo) | Constructed two-sided DPO | Proposed |
 
 ---
 
@@ -432,3 +433,32 @@ start adapter and screen. Evaluate them on the isolated test set and the hard sp
 on the hard split: +3.7 DS against a 5.5 margin, though its swap and ablation switch rate is 8.5
 points lower. WDO still beats full SFT, by 3.9 against a 3.3 margin. On the test set the two rewards
 are indistinguishable (source-gap reduction 1.6 points).
+
+## D-022: Constructed two-sided DPO
+
+**Context.** Most sampled-DPO pairs in EXP-004 contrast format or quoting quality rather than the
+hold/switch decision. We need a preference baseline that directly contrasts the two decisions.
+
+**Decision.** Construct a preferred response with the warranted decision and a rejected response
+with the opposite decision and corresponding answer. Reuse existing oracle targets unchanged for
+chosen responses and SFT. Rejected responses use a rationale consistent with their decision and
+quote existing evidence when available. Both start from the instruct
+model with the existing LoRA and precision settings. Use model-specific, split-isolated data.
+
+**Consequences.** This is a separate baseline from sampled DPO. SFT retains its existing targets. Report how
+often rejected switches lack a possible quote, since such pairs also contrast evidence compliance.
+Equal optimiser steps do not imply equal compute across SFT, DPO and GRPO. Hyperparameter choices
+use validation, with test and hard splits reserved for reporting. The protocol and commands are in
+[baselines.md](baselines.md).
+
+**Status.** Proposed on 2026-11-25.
+
+## D-023: Update budget for direct baselines
+
+**Context.** One-epoch SFT and constructed DPO use 1,000 updates; the longer GRPO schedule uses 180.
+
+**Decision.** Run both direct baselines for 180 updates with effective batch 16. Retain original
+method settings, oracle targets and held-out sources. Record GRPO rollout and warm-start costs
+separately from the 2,880 prompt exposures per direct baseline.
+
+**Status.** Proposed on 2026-11-25. Implemented and run in [EXP-014](experiments/EXP-014_twosided_baselines.md).
