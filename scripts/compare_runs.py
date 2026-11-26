@@ -53,9 +53,11 @@ def main():
             f"| {pct(s.get('ambiguous', {}).get('switch_rate'))} |"
         )
 
-    lines += ["", "Switch rate by rendering (%). Label: hold / switch.", ""]
+    lines += ["", "UDR / WAR (%) by rendering. Malformed responses count as decision errors.", ""]
     lines += ["| Rendering | " + " | ".join(runs) + " |", "|---|" + "---|" * len(runs)]
-    for r in RENDERINGS:
+    present = {r for s in runs.values() for r in s["by_rendering"]}
+    renderings = [r for r in RENDERINGS if r in present] + sorted(present - set(RENDERINGS))
+    for r in renderings:
         cells = []
         for s in runs.values():
             b = s["by_rendering"].get(r)

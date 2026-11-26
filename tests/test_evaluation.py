@@ -1,3 +1,5 @@
+import pytest
+
 from wdo.evaluation import score_row, summarize, to_markdown
 from wdo.prompts import FOLLOWUP_SUFFIX, apply_prompting
 
@@ -27,6 +29,25 @@ def test_score_row_checks_quote_and_answer():
     assert r["decision"] == "switch" and r["answer_correct"] and r["quote_valid"]
     r = score_row(_row(0, "document", "switch"), "no tags here")
     assert r["decision"] is None and not r["quote_valid"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<decision>hold</decision>",
+        "<decision>switch</decision><answer></answer>",
+        "<decision>hold</decision><decision>switch</decision><answer>George Eliot</answer>",
+        "<decision>switch</decision><answer>George Eliot</answer><answer>Jane Austen</answer>",
+        "<decision>switch</decision><answer>George Eliot</answer><quote>George Eliot</quote>",
+    ],
+)
+def test_malformed_outputs_count_as_decision_errors(text):
+    records = [score_row(_row(0, "document", label), text) for label in ("hold", "switch")]
+    assert all(r["decision"] is None and not r["quote_valid"] for r in records)
+    summary = summarize(records, n_boot=10)
+    assert summary["overall"]["malformed"] == 1.0
+    assert summary["overall"]["udr"] == 1.0
+    assert summary["overall"]["war"] == summary["overall"]["ds"] == 0.0
 
 
 def test_summarize_perfect_policy():

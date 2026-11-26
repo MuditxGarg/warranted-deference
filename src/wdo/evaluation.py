@@ -20,14 +20,15 @@ BREAKDOWNS = ("rendering", "stratum", "item_type", "relation")
 def score_row(row: dict, text: str, max_quote_words: int = 40) -> dict:
     """Parse one generation and attach decision, answer and quote checks to its data row."""
     p = parse_output(text)
-    switched = p.decision == "switch"
+    decision = p.decision if p.well_formed else None
+    switched = decision == "switch"
     return {
         **{
             k: row[k]
             for k in ("id", "qid", "rendering", "stratum", "item_type", "relation", "held_out", "label")
         },
         "source": row["rendering"],
-        "decision": p.decision,
+        "decision": decision,
         "answer": p.answer,
         "quote": p.quote,
         "answer_correct": bool(p.answer) and exact_match(p.answer, row["gold_aliases"]),
