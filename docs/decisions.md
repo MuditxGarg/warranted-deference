@@ -462,3 +462,14 @@ method settings, oracle targets and held-out sources. Record GRPO rollout and wa
 separately from the 2,880 prompt exposures per direct baseline.
 
 **Status.** Proposed on 2026-11-25. Implemented and run in [EXP-014](experiments/EXP-014_twosided_baselines.md).
+
+## D-024: Explicit rollout backend for GRPO
+
+**Context.** The Insomnia training and standalone-inference environments use incompatible
+TRL/vLLM versions for colocated rollouts.
+
+**Decision.** Keep colocated vLLM as the default and check its installed dependency range before
+model loading. Add an explicit Transformers rollout option using the existing GRPOTrainer.
+Use the same backend, data and short SFT start for outcome-only and WDO comparisons.
+
+**Status.** Proposed on 2026-11-25. Implemented and run on 3B in [EXP-015](experiments/EXP-015_grpo_3b.md).
