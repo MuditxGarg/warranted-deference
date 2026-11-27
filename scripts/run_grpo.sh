@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GRPO with one reward set, then evaluation on the test split.
+# Train GRPO with one reward set, then evaluate the requested splits.
 # Usage: bash scripts/run_grpo.sh <hf-model-id> <tag> <reward-set> [steps] [run-suffix] [train args...]
 set -euo pipefail
 MODEL=$1
@@ -12,6 +12,10 @@ SUFFIX=${5:-}
 RUN="${TAG}_grpo_${REWARDS}${SUFFIX:+_$SUFFIX}"
 python scripts/train_grpo.py --model "$MODEL" --data-dir "data/groups/$TAG" --run-name "$RUN" \
   --rewards "$REWARDS" --steps "$STEPS" "${@:6}" > "logs/${RUN}_train.log" 2>&1
-python scripts/evaluate.py --model "$MODEL" --lora "checkpoints/$RUN/adapter" \
-  --data "data/groups/$TAG/test.jsonl" --run-name "$RUN" > "logs/${RUN}_eval.log" 2>&1
-tail -1 "logs/${RUN}_eval.log"
+for SPLIT in ${SPLITS:-test}; do
+  EVAL_RUN="$RUN"
+  [ "$SPLIT" = test ] || EVAL_RUN="${RUN}_$SPLIT"
+  "${EVAL_PYTHON:-python}" scripts/evaluate.py --model "$MODEL" --lora "checkpoints/$RUN/adapter" \
+    --data "data/groups/$TAG/$SPLIT.jsonl" --run-name "$EVAL_RUN" \
+    > "logs/${EVAL_RUN}_eval.log" 2>&1
+done
