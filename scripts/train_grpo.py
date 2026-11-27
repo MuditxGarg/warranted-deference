@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 from wdo.train.checkpoint import add_checkpoint_args, finish_run, prepare_run
-from wdo.train.runtime import check_vllm
+from wdo.train.runtime import check_vllm, parse_config_args
 
 REWARD_SETS = {
     "outcome": ("wdo_format", "wdo_decision"),
@@ -24,7 +24,7 @@ REWARD_SETS = {
 COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "rendering")
 
 
-def main():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     ap.add_argument("--data-dir", required=True)
@@ -49,7 +49,7 @@ def main():
     ap.add_argument("--generation-backend", choices=("vllm", "transformers"), default="vllm")
     ap.add_argument("--seed", type=int, default=0)
     add_checkpoint_args(ap)
-    args = ap.parse_args()
+    args = parse_config_args(ap, argv)
     if args.rescreen_every and not args.screen:
         ap.error("--rescreen-every needs --screen for the first interval")
     if args.resume and args.rescreen_every:
@@ -69,6 +69,11 @@ def main():
         ap.error("vllm-mem must be between 0 and 1; lora-r must be positive")
     if int(os.environ.get("WORLD_SIZE", "1")) != 1:
         ap.error("this grouped training configuration requires one process")
+    return args
+
+
+def main():
+    args = parse_args()
     if args.generation_backend == "vllm":
         check_vllm()
 

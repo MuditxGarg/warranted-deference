@@ -36,6 +36,14 @@ Set `EVAL_PYTHON` to the vLLM environment's Python when training and evaluation 
 environments. Completed training is verified and skipped; interrupted training resumes from
 saved checkpoints. Use a new prefix when changing training settings.
 
+The tested settings are also saved in `configs/grpo_3b_outcome.json` and `configs/grpo_3b_wdo.json`:
+
+```bash
+python scripts/train_grpo.py --config configs/grpo_3b_wdo.json --run-name grpo_3b_wdo_reproduction
+```
+
+Prepare the short SFT adapter with the runner first. Explicit CLI arguments override JSON settings.
+
 ## Results
 
 DS (%), one seed. SFT/DPO rows are from EXP-014; GRPO additionally uses the short SFT start
