@@ -1,0 +1,14 @@
+# Tested Linux/CUDA 12.9 runtime for EXP-016. Full freezes remain with the run artifacts.
+--extra-index-url https://download.pytorch.org/whl/cu129
+accelerate==1.16.0
+datasets==5.2.0
+ninja==1.13.2
+numpy==2.3.5
+peft==0.22.0
+requests==2.34.2
+torch==2.11.0+cu129
+torchaudio==2.11.0+cu129
+torchvision==0.26.0+cu129
+transformers==5.24.1
+trl==1.14.0
+vllm @ https://github.com/vllm-project/vllm/releases/download/v0.21.0/vllm-0.21.0%2Bcu129-cp38-abi3-manylinux_2_34_x86_64.whl#sha256=920777691e340df7a8328adfb1e57b9996dbb537edfb654dd32f70844f5f423d

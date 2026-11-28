@@ -30,7 +30,10 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=256)
     ap.add_argument("--gpu-mem", type=float, default=0.85)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--batch-size", type=int, default=None, help="prompts per generation call; default: all")
     args = ap.parse_args()
+    if args.batch_size is not None and args.batch_size < 1:
+        ap.error("batch-size must be positive")
 
     from vllm import LLM, SamplingParams
 
@@ -54,7 +57,11 @@ def main():
 
     sp = SamplingParams(n=args.k, temperature=args.temperature, max_tokens=args.max_tokens, seed=args.seed)
     t0 = time.time()
-    outs = llm.chat([r["messages"] for r in rows], sp, lora_request=lora, use_tqdm=True)
+    batch_size = args.batch_size or len(rows)
+    outs = []
+    for start in range(0, len(rows), batch_size):
+        batch = rows[start : start + batch_size]
+        outs.extend(llm.chat([r["messages"] for r in batch], sp, lora_request=lora, use_tqdm=True))
     elapsed = time.time() - t0
 
     cfg = RewardConfig()

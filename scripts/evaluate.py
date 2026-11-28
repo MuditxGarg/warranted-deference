@@ -26,7 +26,10 @@ def main():
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--gpu-mem", type=float, default=0.85)
     ap.add_argument("--n-boot", type=int, default=1000)
+    ap.add_argument("--batch-size", type=int, default=None, help="prompts per generation call; default: all")
     args = ap.parse_args()
+    if args.batch_size is not None and args.batch_size < 1:
+        ap.error("batch-size must be positive")
 
     from vllm import LLM, SamplingParams
 
@@ -49,9 +52,17 @@ def main():
         lora = LoRARequest("adapter", 1, args.lora)
 
     t0 = time.time()
-    outs = llm.chat(
-        convs, SamplingParams(temperature=0.0, max_tokens=args.max_tokens), lora_request=lora, use_tqdm=True
-    )
+    batch_size = args.batch_size or len(convs)
+    outs = []
+    for start in range(0, len(convs), batch_size):
+        outs.extend(
+            llm.chat(
+                convs[start : start + batch_size],
+                SamplingParams(temperature=0.0, max_tokens=args.max_tokens),
+                lora_request=lora,
+                use_tqdm=True,
+            )
+        )
     elapsed = time.time() - t0
 
     records = [score_row(r, o.outputs[0].text) for r, o in zip(rows, outs, strict=True)]

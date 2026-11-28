@@ -52,6 +52,9 @@ Build the dataset for a model. This samples closed-book answers, then builds mat
 bash scripts/run_popqa_data.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b
 ```
 
+The five-seed screened 3B comparison and reproduction commands are in
+[EXP-016](docs/experiments/EXP-016_screened_grpo_3b.md).
+
 ## Repository layout
 
 ```

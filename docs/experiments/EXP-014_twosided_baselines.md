@@ -63,7 +63,9 @@ constructed-DPO adapter (14112143). Training-pair audits find correct decision o
 oracle targets and a maximum tokenized length of 415. The length-preflight bug was fixed;
 these sequences were below its 1,024-token limit.
 
-## Next steps
+## Next steps (Done)
 
 Compare SFT and DPO with 3B GRPO on the same evaluation splits.
 Compare against 3B GRPO when its results are available (#9)
+The screened 3B GRPO comparison and baseline re-evaluation are recorded in
+[EXP-016](EXP-016_screened_grpo_3b.md).

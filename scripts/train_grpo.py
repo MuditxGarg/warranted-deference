@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from wdo.train.checkpoint import add_checkpoint_args, finish_run, prepare_run
+from wdo.train.checkpoint import add_checkpoint_args, finish_run, prepare_run, write_json
 from wdo.train.runtime import check_vllm, parse_config_args
 
 REWARD_SETS = {
@@ -209,6 +209,7 @@ def main():
         train_dataset=ds,
         **extra,
     )
+    write_json(out_dir / "resolved_config.json", cfg.to_dict())
     trainer.train(resume_from_checkpoint=resume)
     finish_run(trainer, out_dir, vars(args), {"reward_funcs": list(chosen), "grad_accum": accum})
     print(f"saved adapter to {out_dir / 'adapter'}")
