@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 from wdo.data.balance import add_group_weights, downsample
 from wdo.data.claims import EntitySubstituter
 from wdo.data.popqa import load_popqa
-from wdo.data.render import build_group
+from wdo.data.render import build_group, split_of
 from wdo.data.templates import PassageBuilder
 
 
@@ -28,12 +28,17 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--balance-splits", default="val,test")
+    ap.add_argument("--isolate-distractors", action="store_true", help="draw distractors within each split")
     args = ap.parse_args()
 
     rows = load_popqa()
     by_qid = {r["qid"]: r for r in rows}
     cb = [json.loads(line) for line in open(args.closed_book, encoding="utf-8")]
-    subst, passages = EntitySubstituter(rows), PassageBuilder(rows)
+    subst, shared = EntitySubstituter(rows), PassageBuilder(rows)
+    by_split: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        by_split[split_of(r["subj_id"])].append(r)
+    isolated = {s: PassageBuilder(rs) for s, rs in by_split.items()}
 
     skipped = Counter()
     groups: dict[str, dict[str, list[list[dict]]]] = defaultdict(lambda: defaultdict(list))
@@ -45,6 +50,7 @@ def main():
         if rec["initial_abstained"]:
             skipped["abstained"] += 1
             continue
+        passages = isolated[split_of(row["subj_id"])] if args.isolate_distractors else shared
         g = build_group(row, rec, subst, passages, seed=args.seed)
         if not g:
             skipped["no_claim"] += 1

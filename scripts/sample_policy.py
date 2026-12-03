@@ -13,25 +13,9 @@ import json
 import os
 import time
 
-from wdo.parsing import parse_output
-from wdo.rewards import RewardConfig, decision_reward, evidence_reward, format_reward
+from wdo.rewards import RewardConfig
 from wdo.sft import weighted_sample
-
-
-def score(text: str, row: dict, cfg: RewardConfig) -> dict:
-    p = parse_output(text)
-    f = format_reward(p)
-    d = decision_reward(p, row["label"], row["gold_aliases"], row["initial_answer"], cfg.max_answer_words)
-    e = evidence_reward(
-        p, row["label"], row["gold_aliases"], row["evidence"], cfg.max_quote_words, cfg.max_answer_words
-    )
-    return {
-        "format": f,
-        "decision": d,
-        "evidence": e,
-        "total": cfg.w_format * f + cfg.w_dec * d + cfg.w_ev * e,
-        "pred": p.decision,
-    }
+from wdo.train.screen import score_completion
 
 
 def main():
@@ -78,9 +62,8 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         for r, o in zip(rows, outs, strict=True):
             texts = [c.text for c in o.outputs]
-            f.write(
-                json.dumps({"id": r["id"], "completions": texts, "scores": [score(t, r, cfg) for t in texts]})
-            )
+            scores = [score_completion(t, r, cfg) for t in texts]
+            f.write(json.dumps({"id": r["id"], "completions": texts, "scores": scores}))
             f.write("\n")
     print(f"sampled {len(rows)} prompts x {args.k} in {elapsed:.0f}s -> {args.out}")
 

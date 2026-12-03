@@ -15,6 +15,13 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-004](EXP-004_rft_and_dpo.md) | 2026-11-21 | RFT and DPO from the base model's own samples | RFT DS 59.9, DPO DS 51.9; few correct holds in the samples |
 | [EXP-005](EXP-005_grpo_pilot_1.5b.md) | 2026-11-21 | GRPO pilot on 1.5B: outcome-only vs WDO | Outcome-only DS 64.6 with a 64-point source gap; WDO from the base model collapses to holding |
 | [EXP-006](EXP-006_stress_split.md) | 2026-11-21 | Stress split: unseen wording, long context, hedged user | SFT keeps DS ≈ 96; the string-matching pipeline drops 12–14 points |
+| [EXP-007](EXP-007_common_questions.md) | 2026-11-21 | 1.5B vs 3B on the 525 common questions | Base and SFT scores overlap across the two sizes |
+| [EXP-008](EXP-008_warm_start_grpo.md) | 2026-11-22 | Warm-start GRPO from short and full SFT | No collapse, but WDO (DS 87.1–91.2) stays below SFT (96.6) |
+| [EXP-009](EXP-009_isolation_ablations_seeds.md) | 2026-11-22 | Distractor isolation, WDO ablations, three-seed comparison | Exposure barely affects SFT (96.3 vs 95.8); WDO shows no advantage over outcome-only GRPO (87.0 vs 88.0) |
+| [EXP-010](EXP-010_screened_grpo.md) | 2026-11-23 | Reward-variance screening, GRPO at 90 and 180 steps with unscreened control, three seeds | Screening raises held-out DS at 180 steps (+4.5 outcome-only, +5.8 WDO); WDO misses its source-gap criterion (6.9 of 10 points) |
+| [EXP-011](EXP-011_rescreened_grpo.md) | 2026-11-24 | Re-screening groups every 30 steps during GRPO, three seeds | Fails D-019: only 5–9% of training rows still vary in reward by step 120 |
+| [EXP-012](EXP-012_hard_split.md) | 2026-11-24 | Hard split: held-out sources, wording and length combined, with swapped and ablated evidence | Full SFT drops to 80.2; GRPO from short SFT reaches 83–85; WDO beats outcome-only in one setting of three |
+| [EXP-013](EXP-013_five_seed_screened.md) | 2026-11-24 | Seeds 3 and 4 for screened 180-step GRPO, on test and hard splits | Fails D-021: WDO leads outcome-only by 3.7 hard DS, inside the 5.5 margin; still beats full SFT |
 
 ## Template
 

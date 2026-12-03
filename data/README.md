@@ -20,6 +20,7 @@ This checks the archive hashes and restores the files below, plus the 1.5B SFT a
 | `closed_book/<model>.jsonl` | Greedy answer, samples and correctness per question | `scripts/sample_closed_book.py` |
 | `groups/<model>/{train,val,test}.jsonl` | Matched-group rows, one per rendering | `scripts/build_groups.py` |
 | `groups/<model>/stress.jsonl` | Evaluation-only stress split | `scripts/build_stress_test.py` |
+| `groups/<model>/hard.jsonl` | Evaluation-only hard split (D-020) | `scripts/build_hard_test.py` |
 | `groups/<model>/stats.json` | Group, label, stratum and rendering counts | `scripts/build_groups.py` |
 | `samples/<model>_base.jsonl` | Scored base-model samples | `scripts/sample_policy.py` |
 | `self/<model>_base/` | RFT examples and DPO pairs | `scripts/build_self_data.py` |

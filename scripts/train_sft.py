@@ -11,7 +11,7 @@ import argparse
 import json
 import os
 
-from wdo.sft import sft_examples, weighted_sample
+from wdo.sft import label_balanced_sample, sft_examples, weighted_sample
 
 
 def load(path):
@@ -24,6 +24,7 @@ def main():
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--run-name", required=True)
     ap.add_argument("--n-train", type=int, default=16000, help="rows drawn by group_weight")
+    ap.add_argument("--balance-labels", action="store_true", help="equal hold and switch rows")
     ap.add_argument("--examples", default=None, help="prebuilt prompt/completion jsonl")
     ap.add_argument("--epochs", type=float, default=1.0)
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -44,7 +45,8 @@ def main():
     else:
         train_rows = [r for r in load(os.path.join(args.data_dir, "train.jsonl")) if not r["held_out"]]
         train_rows = [r for r in train_rows if r["label"] != "ambiguous"]
-        train = sft_examples(weighted_sample(train_rows, args.n_train, args.seed))
+        sampler = label_balanced_sample if args.balance_labels else weighted_sample
+        train = sft_examples(sampler(train_rows, args.n_train, args.seed))
     val = sft_examples(load(os.path.join(args.data_dir, "val.jsonl")))
 
     out_dir = os.path.join("checkpoints", args.run_name)

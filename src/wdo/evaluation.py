@@ -92,6 +92,12 @@ def summarize(records: Sequence[dict], n_boot: int = 1000) -> dict:
     return _clean(out)
 
 
+def restrict_to_common(runs: dict[str, list[dict]]) -> tuple[dict[str, list[dict]], set[str]]:
+    """Keep only the records whose question appears in every run."""
+    qids = set.intersection(*({r["qid"] for r in rs} for rs in runs.values()))
+    return {name: [r for r in rs if r["qid"] in qids] for name, rs in runs.items()}, qids
+
+
 def _fmt(x, pct: bool = True) -> str:
     if x is None:
         return "–"

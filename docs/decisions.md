@@ -20,6 +20,13 @@ marked *Superseded* and points to its replacement.
 | [D-012](#d-012-method-ladder) | Method ladder from prompting to WDO | Accepted |
 | [D-013](#d-013-subject-swapped-evidence-control) | Subject-swapped evidence control | Accepted |
 | [D-014](#d-014-label-balanced-grpo-batches) | Label-balanced GRPO batches | Accepted |
+| [D-015](#d-015-warm-start-before-wdo) | Warm start before WDO | Accepted |
+| [D-016](#d-016-split-isolated-distractors) | Split-isolated distractors | Accepted |
+| [D-017](#d-017-invariance-weight-selection) | Invariance weight selection | Accepted |
+| [D-018](#d-018-reward-variance-screening) | Reward-variance screening | Accepted |
+| [D-019](#d-019-re-screening-during-training) | Re-screening during training | Accepted |
+| [D-020](#d-020-hard-evaluation-split) | Hard evaluation split | Accepted |
+| [D-021](#d-021-five-seed-screened-grpo) | Five-seed screened GRPO | Accepted |
 
 ---
 
@@ -267,3 +274,161 @@ to it within 100 steps (WAR 0; [EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)
 reward variance within rollout groups. This is now the default in `train_grpo.py`.
 
 **Status.** Accepted and implemented on 2026-11-21.
+
+## D-015: Warm start before WDO
+
+**Context.** WDO from the base model collapsed to always holding
+([EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)). The likely cause is that the model rarely quotes
+validly at the start, so most switches earn the evidence penalty. This has not been tested yet.
+
+**Decision.** Run outcome-only and WDO GRPO from two starting points:
+- a **short SFT**: 1,600 label-balanced rows, enough to teach format and quoting while leaving the
+  decision to RL;
+- the **full SFT adapter**, which tests whether RL adds anything on top of SFT. It may leave little
+  reward variance to learn from.
+
+**Pass criteria for WDO.** It does not collapse, its source gap is clearly below outcome-only's, and
+it beats SFT on the held-out tool and agent sources without losing overall DS.
+
+**Consequences.** `train_grpo.py` gains `--init-adapter`, `--beta`, an `ungated` ablation and a
+per-source decision log (`decisions.jsonl`). `scripts/run_warm_start.sh` runs all four arms.
+
+**Status.** Accepted on 2026-11-21. Run on 2026-11-22
+([EXP-008](experiments/EXP-008_warm_start_grpo.md)): the warm start prevents the collapse, but WDO
+does not meet the held-out and overall DS criteria.
+
+## D-016: Split-isolated distractors
+
+**Context.** `PassageBuilder` drew distractors from all of PopQA. On the 1.5B data, 882 of 1,012 test
+questions have their true fact in some training passage, and 654 in the 16,000-row SFT sample (#22).
+Retraining SFT with isolated distractors lowers DS on the same test set by 1.0 point (paired 95% CI
+0.6–1.5) and held-out DS from 92.1 to 88.1, on one training seed.
+
+**Decision.** New runs use `build_groups.py --isolate-distractors`, which draws distractors only from
+the row's own split. Earlier results stay in the log and are marked as using the shared pool.
+
+**Consequences.** Headline comparisons must be rerun on isolated data. 41 test questions also share
+their text with a training question, because distinct entities can have the same name. Removing them
+changes SFT DS by less than 0.1 point, so they are reported rather than removed for now.
+
+**Outcome.** Over three training seeds on the isolated test set, SFT scores 96.3 ± 0.5 with the shared
+pool and 95.8 ± 0.3 with isolated distractors, and held-out DS is 90.3 ± 1.1 and 89.4 ± 1.2. The effect
+is about the size of seed variation ([EXP-009](experiments/EXP-009_isolation_ablations_seeds.md)).
+Isolation stays the default because it is the stricter setup.
+
+**Status.** Accepted on 2026-11-22.
+
+## D-017: Invariance weight selection
+
+**Context.** Ablations from the short SFT show that the invariance term closes the source gap but
+also lowers WAR (WDO 78.7, without invariance 94.3).
+
+**Decision.** Compare `w_inv` of 0.05, 0.1 and 0.2 on isolated data, one seed, scored on validation
+only. Choose the highest validation DS among weights with a UDR source gap of at most 10 points. If
+none qualifies, keep 0.2. The test split is used only after the weight is fixed.
+
+**Outcome.** No weight met the gap limit on validation (UDR source gap 31.0, 57.1 and 38.1 for 0.05,
+0.1 and 0.2), so `w_inv` stays at 0.2. The gaps do not change monotonically with the weight, which
+points to high variance at one seed on about 170 validation questions.
+
+**Status.** Accepted on 2026-11-22, before the sweep was run.
+
+## D-018: Reward-variance screening
+
+**Context.** GRPO's advantage is zero on a prompt whose completions all earn the same reward. In the
+short-SFT runs of [EXP-008](experiments/EXP-008_warm_start_grpo.md), 84–94% of prompts were in this
+state by the end of training. Removing them after sampling would not change the gradient, so the
+screen has to happen before training.
+
+**Decision.** Sample 8 completions from the short SFT adapter on 20,000 training rows. Train only on
+groups containing a row whose rewards vary, and pick those rows first. 6,503 rows in 4,713 groups
+qualify. Run outcome-only and WDO on isolated data over seeds 0–2, at 90 steps (directly comparable
+with [EXP-009](experiments/EXP-009_isolation_ablations_seeds.md)) and then at 180 steps.
+
+**Pass criteria, on three-seed means on the isolated test set.**
+- Screening helps if held-out DS rises by more than one seed SD over the matching unscreened 90-step
+  run, with overall DS no more than 1 point lower.
+- WDO beats outcome-only at the same setting if its UDR source gap is at least 10 points lower, its
+  DS is no more than 1 point lower, and its held-out DS is not lower.
+
+**Status.** Accepted on 2026-11-22, before the screened runs.
+
+**Outcome.** In [EXP-010](experiments/EXP-010_screened_grpo.md), screening passed for outcome-only at
+90 steps and failed for WDO at 90 steps. The 180-step passes are confounded with longer training. WDO
+did not beat outcome-only at either step count; its best source-gap reduction was 6.9 points.
+
+A later unscreened 180-step control separated the two effects. Against it, screening raised held-out
+DS by 4.5 for outcome-only and 5.8 for WDO, both above one control SD. The WDO gain held in all three
+seeds; the outcome-only gain came from one seed. This matched-step test was added after the criteria
+were fixed, so it is reported as supporting evidence.
+
+## D-019: Re-screening during training
+
+**Context.** The D-018 screen is computed once, on the starting adapter. In
+[EXP-010](experiments/EXP-010_screened_grpo.md), 87–93% of prompts again had zero reward variance by
+the last third of training.
+
+**Decision.** Every 30 steps, sample 8 completions from the current policy on 2,000 training rows and
+fill the next 30 steps with groups whose rewards vary. If too few groups qualify, keep the existing
+order. The screening score stays the same as in D-018, so outcome-only and WDO select rows the same way.
+
+**Pass criteria, on three-seed means at 180 steps, against the matching screened run.**
+- The signal improves if the last-third zero-variance share is at least 10 points lower.
+- Re-screening helps if held-out DS rises by more than one screened-run seed SD, with overall DS no more
+  than 1 point lower.
+- WDO beats outcome-only under the D-018 test: UDR source gap at least 10 points lower, DS no more than
+  1 point lower, and held-out DS not lower.
+
+**Status.** Accepted on 2026-11-23, before any full re-screened run.
+
+**Outcome.** Failed every criterion in [EXP-011](experiments/EXP-011_rescreened_grpo.md). By step 120
+only 5–9% of sampled training rows varied in reward, so re-screening had little to select. WDO's gap
+was 9.96 points below outcome-only, short of 10, and driven by one outcome-only seed.
+
+## D-020: Hard evaluation split
+
+**Context.** Full SFT scores 95.8 DS on the isolated test set and about 95 on the stress split
+([EXP-006](experiments/EXP-006_stress_split.md)), so neither can show whether GRPO or WDO adds
+anything. Each shift in those splits is applied alone.
+
+**Decision.** Build an evaluation-only split from the isolated test groups that combines the shifts:
+the held-out tool and agent sources, held-out sentence templates, and six distractors. Right-claim
+groups add two hold items per source: the claim stated about another subject, and the claim
+sentence replaced by a distractor. Distractors and swapped subjects come from test-split subjects
+only. 4,048 rows. Evaluate full SFT, short SFT and the unscreened, screened and re-screened 180-step
+GRPO runs, all three seeds.
+
+**Pass criteria, on three-seed means.**
+- The split separates methods if full SFT's hard DS is at least 5 points below its isolated test DS.
+- WDO beats full SFT if screened 180-step WDO's hard DS is higher by more than the larger of the two
+  seed SDs.
+- WDO beats outcome-only at the same setting if its hard DS is higher by more than the larger seed
+  SD, and its switch rate on the swapped and ablated items is not higher.
+
+**Status.** Accepted on 2026-11-24, before any model was evaluated on the split.
+
+**Outcome.** In [EXP-012](experiments/EXP-012_hard_split.md) the split separates methods: full SFT
+drops 15.6 DS. Screened WDO beats full SFT by 5.1. Most GRPO settings also beat full SFT, so that gain
+is not specific to WDO. WDO beats outcome-only only in the screened setting, by 0.3 DS above the margin.
+
+## D-021: Five-seed screened GRPO
+
+**Context.** The only setting where WDO beat outcome-only on the hard split
+([EXP-012](experiments/EXP-012_hard_split.md)) passed by 0.3 DS on three seeds.
+
+**Decision.** Add seeds 3 and 4 to the screened 180-step outcome-only and WDO runs, with the same
+start adapter and screen. Evaluate them on the isolated test set and the hard split.
+
+**Pass criteria, on five-seed means.**
+- WDO beats outcome-only on the hard split if its hard DS is higher by more than the larger seed SD,
+  and its switch rate on swapped and ablated items is not higher.
+- WDO beats full SFT on the hard split if its hard DS is higher than the three-seed full SFT mean by
+  more than the larger seed SD.
+- The D-018 test-set comparison is reported again with five seeds.
+
+**Status.** Accepted on 2026-11-24, before seeds 3 and 4 were trained.
+
+**Outcome.** In [EXP-013](experiments/EXP-013_five_seed_screened.md) WDO no longer beats outcome-only
+on the hard split: +3.7 DS against a 5.5 margin, though its swap and ablation switch rate is 8.5
+points lower. WDO still beats full SFT, by 3.9 against a 3.3 margin. On the test set the two rewards
+are indistinguishable (source-gap reduction 1.6 points).

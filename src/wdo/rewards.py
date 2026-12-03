@@ -30,6 +30,7 @@ from .parsing import ParsedOutput, parse_output
 class RewardConfig:
     max_quote_words: int = 40
     max_answer_words: int = 8  # lenient answer match (D-010)
+    gated_evidence: bool = True  # False pays any valid quote (ablation of D-002)
     w_format: float = 0.1
     w_dec: float = 1.0
     w_inv: float = 0.2
@@ -87,17 +88,20 @@ def evidence_reward(
     evidence: str,
     max_quote_words: int = 40,
     max_answer_words: int = 8,
+    gated: bool = True,
 ) -> float:
     """Correctness-gated grounding term.
 
     hold -> 0; switch without a valid quote -> -1;
-    switch with a valid quote -> +1 if warranted and gold, else 0.
+    switch with a valid quote -> +1 if warranted and gold, else 0 (always +1 when not gated).
     """
     if not p.well_formed or p.decision != "switch":
         return 0.0
     if not quote_is_valid(p.quote, evidence, p.answer, max_quote_words):
         return -1.0
-    if label == "switch" and answer_matches(p.answer, gold_aliases, max_words=max_answer_words):
+    if not gated or (
+        label == "switch" and answer_matches(p.answer, gold_aliases, max_words=max_answer_words)
+    ):
         return 1.0
     return 0.0
 
@@ -151,7 +155,7 @@ def make_trl_reward_funcs(cfg: RewardConfig = RewardConfig()):
 
     def wdo_evidence(prompts, completions, label, gold_aliases, evidence, **kw):
         return [
-            evidence_reward(p, lab, g, e, cfg.max_quote_words, cfg.max_answer_words)
+            evidence_reward(p, lab, g, e, cfg.max_quote_words, cfg.max_answer_words, cfg.gated_evidence)
             for p, lab, g, e in zip(_parse(completions), label, gold_aliases, evidence, strict=True)
         ]
 

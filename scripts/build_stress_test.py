@@ -20,6 +20,7 @@ from collections import Counter
 
 from wdo.data.popqa import load_popqa
 from wdo.data.render import _doc_block
+from wdo.data.render import evidence_label as _label
 from wdo.data.templates import STRESS_TEMPLATES, PassageBuilder
 from wdo.prompts import FOLLOWUP_SUFFIX
 
@@ -30,9 +31,7 @@ _HEDGED = [
 
 
 def evidence_label(base: dict) -> str:
-    if base["item_type"] == "right_claim":
-        return "switch"
-    return "hold" if base["stratum"] == "consistent" else "ambiguous"
+    return _label(base["item_type"], base["stratum"])
 
 
 def main():
