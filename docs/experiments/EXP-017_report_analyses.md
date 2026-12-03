@@ -5,9 +5,9 @@
 | Date | 2026-12-02 |
 | Model | Saved generations of Qwen2.5-1.5B and 3B runs from EXP-002 to EXP-013 |
 | Hardware | CPU only; no new generation or training |
-| Commit | `3254e9f` |
-| Command | `python scripts/rescore_strict.py results/*/`, `scripts/stratum_table.py`, `scripts/quote_precision.py` |
-| Outputs | `results/*/metrics_rescored.json` |
+| Commit | `f681998` |
+| Command | `bash scripts/run_report_analyses.sh` |
+| Outputs | `results/*/metrics_rescored.json`, `results/report_analyses/` |
 
 ## Purpose
 
@@ -297,14 +297,21 @@ evidence, or is missing. Warranted and unwarranted switches are shown separately
 1. The scoring change matters for the untrained 1.5B model, whose third-person DS falls from 46.7 to
    34.2. Trained runs move by at most 0.06 DS, and no pre-registered outcome changes. The 1.5B base
    numbers in EXP-005 to EXP-007 should be read with the table above.
-2. **Q4.** Base models switch often on claims with no evidence. On the 3B wrong claims the rate rises
-   from the consistent to the never stratum (49 to 86 with the neutral prompt), the pattern of
-   deferring when unsure. The 1.5B base does not show it with the neutral prompt. After SFT or
-   screened GRPO, switches on claims with no evidence are near zero in every stratum, including true
-   claims (at most 1.4%). Outcome-only training did not learn to defer whenever unsure on this data.
-3. Screened GRPO does switch somewhat more on non-supporting evidence in the never stratum than in
-   the uncertain one (outcome-only 6.3 against 3.2, WDO 5.0 against 1.4). Seed SDs are as large as
-   the differences.
+2. **Q4, sample-based training.** The 3B base model defers when unsure: with the neutral prompt it
+   switches on 58% of true claims with no evidence in the uncertain stratum and 81% in the never
+   stratum, and on wrong claims the rate rises from 49% (consistent) to 86% (never). RFT and sampled
+   DPO keep this pattern (true claims 60 to 82 and 84 to 92; wrong claims 38 to 83 and 69 to 98).
+   The 1.5B base does not show it with the neutral prompt.
+3. **Q4, outcome-only GRPO.** The run from the 1.5B base model is the most direct test, since it
+   inherits nothing from SFT. It holds on claims with no evidence (at most 0.1%), so it does not
+   defer on bare assertions. On non-supporting evidence it switches 16% in the uncertain and 29% in
+   the never stratum, against 50 to 59% where switching is warranted. It therefore reacts partly to
+   a passage being present, more so in the never stratum. This is one seed on the first test set,
+   and the uncertain stratum has 44 rows.
+   The warm-started screened runs agree on bare assertions (at most 1.4% in any stratum), but they
+   start from a short SFT adapter that already holds there. On non-supporting evidence their
+   never-stratum rate is higher (outcome-only 6.3 against 3.2, WDO 5.0 against 1.4), within seed
+   variation.
 4. Outcome-only and WDO are within one seed SD of each other in every stratum cell.
 5. **Quotes.** SFT and screened GRPO take the quote from the claim sentence in 94 to 99% of switches
    on the isolated test set, and in 85 to 92% on the hard split. The share is about as high on
