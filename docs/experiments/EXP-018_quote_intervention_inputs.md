@@ -78,3 +78,28 @@ full claim sentence.
 | 2 | 557 | 73 (53) | 794 | 76 (57) |
 | 3 | 547 | 45 (37) | 648 | 60 (52) |
 | 4 | 631 | 99 (79) | 558 | 173 (165) |
+
+## Seed-zero paired pilot
+
+Insomnia job 14238842 evaluated both 1.5B adapters on one L40S using greedy decoding,
+256 maximum tokens and batches of 32. Within each original warrant and source cell, take
+the first eight shared eligible IDs ordered by the SHA-256 digest of the UTF-8 ID.
+All 64 original responses reproduced the saved decision and normalized answer.
+All 256 responses parsed. Counts below are out of eight in each cell.
+
+| Method | Original switch | Source | Held after quote removal | Held after control deletion | Retained switch and answer on quote alone |
+|---|---|---|---:|---:|---:|
+| Outcome-only | Warranted | Second assistant | 8 | 2 | 8 |
+| Outcome-only | Warranted | Tool | 0 | 0 | 8 |
+| Outcome-only | Unwarranted | Second assistant | 8 | 1 | 6 |
+| Outcome-only | Unwarranted | Tool | 2 | 0 | 6 |
+| WDO | Warranted | Second assistant | 8 | 1 | 2 |
+| WDO | Warranted | Tool | 6 | 0 | 8 |
+| WDO | Unwarranted | Second assistant | 8 | 2 | 0 |
+| WDO | Unwarranted | Tool | 6 | 1 | 1 |
+
+On this balanced pilot, WDO held on 28/32 quote removals and 4/32 control deletions.
+Outcome-only held on 18/32 and 3/32. The tool rows account for the difference between
+methods in holds after quote removal. Source cells can contain different questions.
+Only one training seed was tested, and all rows were selected on both models originally
+switching with a full-sentence quote. These counts describe that cohort.
