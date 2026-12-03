@@ -23,3 +23,5 @@ wandb/
 # secrets
 .env
 *.key
+.DS_Store
+/tmp/

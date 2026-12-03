@@ -74,6 +74,7 @@ data/, results/ generated artefacts (not tracked)
 |---|---|
 | [Project plan](docs/PROJECT_PLAN.md) | Objective, key questions, Phase 1 scope and timeline, Phase 2 |
 | [Design decisions](docs/decisions.md) | Every design choice, with its context and status |
+| [SFT and two-sided DPO](docs/baselines.md) | Training data, experiment commands and recovery |
 | [Experiment log](docs/experiments/) | Setup, results and observations for every run |
 | [Phase 2 extensions](docs/extensions.md) | Technical description of the planned extensions |
 | [Proposal review](docs/proposal_review.md) | Changes from the proposal and responses to teaching-staff feedback |

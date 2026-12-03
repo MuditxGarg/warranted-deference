@@ -10,8 +10,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
 
 from wdo.sft import label_balanced_sample, sft_examples, weighted_sample
+from wdo.train.checkpoint import add_checkpoint_args, check_lengths, finish_run, prepare_run
 
 
 def load(path):
@@ -33,13 +35,29 @@ def main():
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--max-steps", type=int, default=-1)
     ap.add_argument("--seed", type=int, default=0)
+    add_checkpoint_args(ap)
     args = ap.parse_args()
+    if args.save_steps < 1 or args.save_total_limit < 2 or args.batch_size < 1 or args.grad_accum < 1:
+        ap.error("save-steps/batch-size/grad-accum must be positive; save-total-limit must be at least 2")
 
     import torch
     from datasets import Dataset
     from peft import LoraConfig
+    from transformers import AutoTokenizer, set_seed
     from trl import SFTConfig, SFTTrainer
 
+    if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported(including_emulation=False):
+        raise RuntimeError("this configuration requires a CUDA GPU with native BF16 support")
+    set_seed(args.seed)
+    inputs = [
+        Path(args.data_dir) / "val.jsonl",
+        Path(args.examples) if args.examples else Path(args.data_dir) / "train.jsonl",
+    ]
+    out_dir = Path("checkpoints") / args.run_name
+    resume, complete = prepare_run(out_dir, vars(args), inputs)
+    if complete:
+        print(f"already complete: {out_dir}")
+        return
     if args.examples:
         train = load(args.examples)
     else:
@@ -48,10 +66,14 @@ def main():
         sampler = label_balanced_sample if args.balance_labels else weighted_sample
         train = sft_examples(sampler(train_rows, args.n_train, args.seed))
     val = sft_examples(load(os.path.join(args.data_dir, "val.jsonl")))
-
-    out_dir = os.path.join("checkpoints", args.run_name)
+    if not train or not val:
+        raise ValueError("training and validation data must be nonempty")
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    check_lengths(train + val, tokenizer)
     cfg = SFTConfig(
-        output_dir=out_dir,
+        output_dir=str(out_dir),
         num_train_epochs=args.epochs,
         max_steps=args.max_steps,
         learning_rate=args.lr,
@@ -67,7 +89,9 @@ def main():
         logging_steps=10,
         eval_strategy="steps",
         eval_steps=200,
-        save_strategy="no",
+        save_strategy="steps",
+        save_steps=args.save_steps,
+        save_total_limit=args.save_total_limit,
         report_to="none",
         seed=args.seed,
         model_init_kwargs={"dtype": torch.bfloat16, "attn_implementation": "sdpa"},
@@ -85,15 +109,11 @@ def main():
         train_dataset=Dataset.from_list(train).remove_columns("id"),
         eval_dataset=Dataset.from_list(val).remove_columns("id"),
         peft_config=lora,
+        processing_class=tokenizer,
     )
-    trainer.train()
-    adapter_dir = os.path.join(out_dir, "adapter")
-    trainer.save_model(adapter_dir)
-    with open(os.path.join(out_dir, "train_config.json"), "w") as f:
-        json.dump({**vars(args), "n_train_examples": len(train), "n_val_examples": len(val)}, f, indent=2)
-    with open(os.path.join(out_dir, "log_history.json"), "w") as f:
-        json.dump(trainer.state.log_history, f, indent=2)
-    print(f"saved adapter to {adapter_dir}")
+    trainer.train(resume_from_checkpoint=resume)
+    finish_run(trainer, out_dir, vars(args), {"n_train_examples": len(train), "n_val_examples": len(val)})
+    print(f"saved adapter to {out_dir / 'adapter'}")
 
 
 if __name__ == "__main__":
