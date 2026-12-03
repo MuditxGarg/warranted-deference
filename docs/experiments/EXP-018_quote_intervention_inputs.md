@@ -128,3 +128,31 @@ For warranted tool switches, the paired removal-minus-control hold-rate differen
 outcome-only (13.9–22.7). These intervals describe item variation for a single training seed.
 For warranted second-assistant switches, WDO retained the switched answer with the quote
 alone on 79/285 rows, compared with 277/285 for outcome-only.
+
+## Five-seed 1.5B comparison
+
+All ten checkpoints completed all four conditions. The five shared cohorts contributed
+3,166 row–seed pairs and 25,328 generated responses, including the complete seed-zero run
+above. Questions recur across seeds. Seed zero used an Insomnia L40S. Seeds 1–4 used an
+RTX 4080 Laptop under WSL with greedy decoding, batches of 32 and a 256-token limit.
+Within each pair both methods used the same hardware and input file. For each seed, pass
+the combined four-condition input, original outcome-only generations, intervention outcome-only
+generations, original WDO generations and intervention WDO generations as one
+`--pair` to `scripts/compare_quote_seeds.py`.
+
+The removal effect is the percentage-point increase in holds after removing the quote
+compared with deleting a length-matched distractor. Quote-only retention is the percentage
+of cases keeping the original switched answer when given only the quote. Each seed has equal weight.
+
+| Original switch | Source | Removal effect, outcome / WDO | WDO minus outcome, mean ± seed SD | Quote-only retention, outcome / WDO |
+|---|---|---:|---:|---:|
+| Warranted | Tool | 64.0 / 77.6 | +13.6 ± 30.4 | 94.5 / 92.7 |
+| Warranted | Second assistant | 94.2 / 94.3 | +0.1 ± 3.2 | 86.8 / 70.7 |
+| Unwarranted | Tool | 62.7 / 70.2 | +7.5 ± 17.2 | 58.7 / 30.6 |
+| Unwarranted | Second assistant | 87.9 / 79.8 | −8.1 ± 3.2 | 57.5 / 26.9 |
+
+Both policies depend on the quoted sentence in these selected examples. For warranted tool
+switches the WDO-minus-outcome differences by seed were +59.3, +29.6, −6.0, −1.4 and −13.5
+points. The seed-zero advantage thus reversed in three of the other four seeds. On warranted
+second-assistant items the mean removal effects agree within one point. Presenting the quote
+alone preserved the switched answer less often under WDO on average in all four cells.
