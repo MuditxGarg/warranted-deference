@@ -33,7 +33,7 @@ Phase 1 runs until December 17, 2026. See the [project plan](docs/PROJECT_PLAN.m
 | RFT and DPO from the model's own samples ([EXP-004](docs/experiments/EXP-004_rft_and_dpo.md)) | Done |
 | GRPO pilot on 1.5B, outcome-only vs WDO ([EXP-005](docs/experiments/EXP-005_grpo_pilot_1.5b.md)) | Done |
 | Stress split (held-out wording, long context) | Done |
-| WDO from a warm start; 3B GRPO runs | Next |
+| WDO from a warm start; 3B GRPO runs ([EXP-015](docs/experiments/EXP-015_grpo_3b.md)) | Done |
 
 ## Quick start
 
@@ -51,6 +51,9 @@ Build the dataset for a model. This samples closed-book answers, then builds mat
 ```bash
 bash scripts/run_popqa_data.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b
 ```
+
+The five-seed screened 3B comparison and reproduction commands are in
+[EXP-016](docs/experiments/EXP-016_screened_grpo_3b.md).
 
 ## Repository layout
 

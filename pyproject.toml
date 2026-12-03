@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-train = ["torch", "transformers", "peft", "trl", "accelerate", "wandb"]
+train = ["torch", "transformers", "peft", "trl", "accelerate", "wandb", "requests"]
 infer = ["vllm"]
 dev = ["pytest", "ruff"]
 

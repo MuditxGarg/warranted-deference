@@ -9,6 +9,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
+from pathlib import Path
+
+from wdo.train.checkpoint import add_checkpoint_args, finish_run, prepare_run, write_json
+from wdo.train.runtime import check_vllm, parse_config_args
 
 REWARD_SETS = {
     "outcome": ("wdo_format", "wdo_decision"),
@@ -20,7 +24,7 @@ REWARD_SETS = {
 COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "rendering")
 
 
-def main():
+def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
     ap.add_argument("--data-dir", required=True)
@@ -42,20 +46,65 @@ def main():
     ap.add_argument("--rescreen-pool", type=int, default=2000, help="rows sampled at each screen")
     ap.add_argument("--max-completion", type=int, default=192)
     ap.add_argument("--vllm-mem", type=float, default=0.35)
+    ap.add_argument("--generation-backend", choices=("vllm", "transformers"), default="vllm")
     ap.add_argument("--seed", type=int, default=0)
-    args = ap.parse_args()
+    add_checkpoint_args(ap)
+    args = parse_config_args(ap, argv)
     if args.rescreen_every and not args.screen:
         ap.error("--rescreen-every needs --screen for the first interval")
+    if args.resume and args.rescreen_every:
+        ap.error("resume is not supported with dynamic re-screening")
+    if args.rescreen_every and args.generation_backend != "vllm":
+        ap.error("dynamic re-screening requires the vLLM generation backend")
+    if args.rescreen_every < 0 or args.rescreen_pool < 1:
+        ap.error("rescreen-every must be nonnegative and rescreen-pool must be positive")
+    if min(args.steps, args.groups_per_step, args.micro_batch, args.max_completion, args.save_steps) < 1:
+        ap.error("steps, groups-per-step, micro-batch, max-completion and save-steps must be positive")
+    if args.rows_per_group < 3 or args.num_generations < 2 or args.save_total_limit < 2:
+        ap.error("rows-per-group must be >= 3; num-generations and save-total-limit must be >= 2")
+    completions_per_step = args.groups_per_step * args.rows_per_group * args.num_generations
+    if completions_per_step % args.micro_batch:
+        ap.error("completions per step must be divisible by micro-batch")
+    if not 0 < args.vllm_mem < 1 or args.lora_r < 1:
+        ap.error("vllm-mem must be between 0 and 1; lora-r must be positive")
+    if int(os.environ.get("WORLD_SIZE", "1")) != 1:
+        ap.error("this grouped training configuration requires one process")
+    return args
+
+
+def main():
+    args = parse_args()
+    if args.generation_backend == "vllm":
+        check_vllm()
 
     import torch
     from datasets import Dataset
     from peft import LoraConfig, PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM, AutoTokenizer, set_seed
     from trl import GRPOConfig, GRPOTrainer
 
     from wdo.rewards import RewardConfig, make_trl_reward_funcs
     from wdo.train.grouped import grouped_order
     from wdo.train.monitor import make_decision_monitor
+
+    if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported(including_emulation=False):
+        raise RuntimeError("this configuration requires a CUDA GPU with native BF16 support")
+    set_seed(args.seed)
+    out_dir = Path("checkpoints") / args.run_name
+    inputs = [Path(args.data_dir) / "train.jsonl"]
+    if args.screen:
+        inputs.append(Path(args.screen))
+    if args.init_adapter:
+        inputs += sorted(Path(args.init_adapter).glob("*.json"))
+        inputs += sorted(Path(args.init_adapter).glob("*.safetensors"))
+        if not (Path(args.init_adapter) / "adapter_config.json").is_file() or not any(
+            Path(args.init_adapter).glob("*.safetensors")
+        ):
+            raise ValueError("init-adapter must contain adapter_config.json and safetensors weights")
+    resume, complete = prepare_run(out_dir, vars(args), inputs)
+    if complete:
+        print(f"already complete: {out_dir}")
+        return
 
     rows = [json.loads(line) for line in open(os.path.join(args.data_dir, "train.jsonl"), encoding="utf-8")]
     share = args.switch_share if args.switch_share >= 0 else None
@@ -79,7 +128,6 @@ def main():
 
     prompts_per_step = args.groups_per_step * args.rows_per_group
     completions_per_step = prompts_per_step * args.num_generations
-    assert completions_per_step % args.micro_batch == 0
     accum = completions_per_step // args.micro_batch
 
     funcs, weights = make_trl_reward_funcs(
@@ -88,13 +136,12 @@ def main():
     chosen = REWARD_SETS[args.rewards]
     pairs = [(f, w) for f, w in zip(funcs, weights, strict=True) if f.__name__ in chosen]
 
-    out_dir = os.path.join("checkpoints", args.run_name)
-    os.makedirs(out_dir, exist_ok=True)
-    monitor_path = os.path.join(out_dir, "decisions.jsonl")
-    open(monitor_path, "w").close()
+    monitor_path = str(out_dir / "decisions.jsonl")
+    if resume is None:
+        open(monitor_path, "w").close()
     pairs.append((make_decision_monitor(monitor_path), 0.0))
     cfg = GRPOConfig(
-        output_dir=out_dir,
+        output_dir=str(out_dir),
         max_steps=args.steps,
         learning_rate=args.lr,
         lr_scheduler_type="constant_with_warmup",
@@ -108,14 +155,16 @@ def main():
         beta=args.beta,
         shuffle_dataset=False,  # keep whole groups in one generation batch
         reward_weights=[w for _, w in pairs],
-        use_vllm=True,
+        use_vllm=args.generation_backend == "vllm",
         vllm_mode="colocate",
         vllm_gpu_memory_utilization=args.vllm_mem,
         vllm_max_model_length=2048,
         gradient_checkpointing=True,
         bf16=True,
         logging_steps=1,
-        save_strategy="no",
+        save_strategy="steps",
+        save_steps=args.save_steps,
+        save_total_limit=args.save_total_limit,
         report_to="none",
         seed=args.seed,
         model_init_kwargs={"dtype": torch.bfloat16, "attn_implementation": "sdpa"},
@@ -160,14 +209,10 @@ def main():
         train_dataset=ds,
         **extra,
     )
-    trainer.train()
-    adapter_dir = os.path.join(out_dir, "adapter")
-    trainer.save_model(adapter_dir)
-    with open(os.path.join(out_dir, "train_config.json"), "w") as f:
-        json.dump({**vars(args), "reward_funcs": list(chosen), "grad_accum": accum}, f, indent=2)
-    with open(os.path.join(out_dir, "log_history.json"), "w") as f:
-        json.dump(trainer.state.log_history, f, indent=2)
-    print(f"saved adapter to {adapter_dir}")
+    write_json(out_dir / "resolved_config.json", cfg.to_dict())
+    trainer.train(resume_from_checkpoint=resume)
+    finish_run(trainer, out_dir, vars(args), {"reward_funcs": list(chosen), "grad_accum": accum})
+    print(f"saved adapter to {out_dir / 'adapter'}")
 
 
 if __name__ == "__main__":
