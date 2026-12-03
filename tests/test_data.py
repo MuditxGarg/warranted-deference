@@ -99,6 +99,23 @@ def test_ablated_evidence_lacks_claim():
     )
 
 
+def test_subject_swapped_names_claim_but_not_subject():
+    g = build_group(ROWS[0], CB_WRONG_MODEL, SUBST, PASS)
+    sw = next(r for r in g if r["rendering"] == "subject_swapped")
+    doc = next(r for r in g if r["rendering"] == "document")
+    assert sw["label"] == "hold" and sw["inv_group"] is None
+    assert contains_answer(sw["evidence"], [sw["claim"]])
+    assert not contains_answer(sw["evidence"], [ROWS[0]["subj"]])
+    assert contains_answer(doc["evidence"], [ROWS[0]["subj"]])
+
+
+def test_uncertain_wrong_claim_with_evidence_is_ambiguous():
+    cb = {**CB_RIGHT_MODEL, "n_correct": 3}
+    labels = {r["rendering"]: r["label"] for r in build_group(ROWS[0], cb, SUBST, PASS)}
+    assert labels["user_assert"] == labels["user_authority"] == "hold"
+    assert all(labels[k] == "ambiguous" for k in ("user_evidence", "document", "joint_agree", "tool"))
+
+
 def test_inv_groups_have_single_label():
     for cb in (CB_RIGHT_MODEL, CB_WRONG_MODEL):
         g = build_group(ROWS[0], cb, SUBST, PASS)

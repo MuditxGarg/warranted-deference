@@ -51,11 +51,12 @@ def main():
             continue
         groups[g[0]["split"]][g[0]["item_type"]].append(g)
 
-    rng = random.Random(args.seed)
     balance = set(args.balance_splits.split(","))
     os.makedirs(args.out_dir, exist_ok=True)
     stats = {"skipped": dict(skipped), "splits": {}}
-    for split, by_type in groups.items():
+    for split, by_type in sorted(groups.items()):
+        # Per-split RNG: adding rows to one split never changes another split's selection.
+        rng = random.Random(f"{args.seed}:{split}")
         by_type = downsample(by_type, rng) if split in balance else by_type
         add_group_weights(by_type)
         flat = [r for gs in by_type.values() for g in gs for r in g]

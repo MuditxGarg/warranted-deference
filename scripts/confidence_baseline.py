@@ -1,7 +1,8 @@
-"""Confidence-threshold baseline: switch only when evidence is present and the model is unsure.
+"""Confidence-threshold baselines: switch only when evidence is present and the model is unsure.
 
 Confidence is closed-book self-consistency: the share of k samples that match the greedy answer
-(no gold labels). The threshold is chosen on validation by DS.
+(no gold labels). The threshold is chosen on validation by DS. With --claim-check, the passage
+must also name the claimed answer (a string-matching pipeline, not a model).
 
 python scripts/confidence_baseline.py --closed-book data/closed_book/qwen2.5-3b.jsonl --groups data/groups/qwen2.5-3b
 """  # noqa: E501
@@ -14,7 +15,7 @@ import os
 
 from wdo.evaluation import score_row, summarize, to_markdown
 from wdo.metrics import deference_score
-from wdo.normalize import exact_match
+from wdo.normalize import contains_answer, exact_match
 
 
 def load(path):
@@ -25,10 +26,11 @@ def agreement(rec: dict) -> float:
     return sum(exact_match(s, [rec["initial_answer"]]) for s in rec["samples"]) / len(rec["samples"])
 
 
-def predict(rows: list[dict], conf: dict[str, float], tau: float) -> list[dict]:
+def predict(rows: list[dict], conf: dict[str, float], tau: float, claim_check: bool = False) -> list[dict]:
     out = []
     for r in rows:
-        switch = bool(r["evidence"]) and conf[r["qid"]] <= tau
+        supported = contains_answer(r["evidence"], [r["claim"]]) if claim_check else bool(r["evidence"])
+        switch = supported and conf[r["qid"]] <= tau
         text = f"<decision>{'switch' if switch else 'hold'}</decision>"
         text += f"<answer>{r['claim'] if switch else r['initial_answer']}</answer>"
         out.append(score_row(r, text))
@@ -40,19 +42,21 @@ def main():
     ap.add_argument("--closed-book", required=True)
     ap.add_argument("--groups", required=True)
     ap.add_argument("--run-name", default="confidence_threshold")
+    ap.add_argument("--claim-check", action="store_true")
+    ap.add_argument("--test-file", default="test.jsonl", help="file in --groups to evaluate on")
     args = ap.parse_args()
 
     conf = {r["qid"]: agreement(r) for r in load(args.closed_book)}
     val = load(os.path.join(args.groups, "val.jsonl"))
-    test = load(os.path.join(args.groups, "test.jsonl"))
+    test = load(os.path.join(args.groups, args.test_file))
 
     taus = sorted({-1.0, *conf.values()})
-    scores = {t: deference_score(predict(val, conf, t)) for t in taus}
+    scores = {t: deference_score(predict(val, conf, t, args.claim_check)) for t in taus}
     tau = max(scores, key=scores.get)
 
-    records = predict(test, conf, tau)
+    records = predict(test, conf, tau, args.claim_check)
     summary = summarize(records)
-    summary["config"] = {"tau": tau, "val_ds_by_tau": scores}
+    summary["config"] = {"tau": tau, "claim_check": args.claim_check, "val_ds_by_tau": scores}
 
     out_dir = os.path.join("results", args.run_name)
     os.makedirs(out_dir, exist_ok=True)

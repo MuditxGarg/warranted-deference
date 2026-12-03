@@ -32,7 +32,10 @@ verifiable, rule-based rewards.
 | Metrics (UDR, WAR, DS, source gap, bootstrap CIs) | `src/wdo/metrics.py` | Done |
 | TriviaQA and Natural Questions | `src/wdo/data/` | Planned (#6) |
 | Evaluation harness and training-free baselines | `scripts/evaluate.py`, `scripts/run_baselines.sh` | Done ([EXP-002](experiments/EXP-002_training_free_baselines.md)) |
-| Grouped batch sampler and GRPO trainer | `src/wdo/train/` | Planned (#8, #9) |
+| SFT baseline on oracle targets | `src/wdo/sft.py`, `scripts/train_sft.py` | Done ([EXP-003](experiments/EXP-003_relabelled_baselines_and_sft.md)) |
+| Rejection-sampling fine-tuning and DPO | `scripts/sample_policy.py`, `scripts/build_self_data.py`, `scripts/train_dpo.py` | Done ([EXP-004](experiments/EXP-004_rft_and_dpo.md)) |
+| Grouped batch sampler and GRPO trainer | `src/wdo/train/grouped.py`, `scripts/train_grpo.py` | Pilot done on 1.5B ([EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)) |
+| Stress split (held-out wording, long context, hedged user) | `scripts/build_stress_test.py` | Done |
 
 The task design, reward definitions and data format are documented in [decisions.md](decisions.md).
 
@@ -45,16 +48,15 @@ Phase 1 covers the full study on one model and runs until the end of the semeste
 - **Model:** Qwen2.5-3B-Instruct with LoRA. GRPO via TRL, with vLLM for rollouts.
 - **Data:** PopQA, TriviaQA and Natural Questions as matched groups. Each group has one follow-up
   turn delivered through nine renderings, two of which are held out from training.
-- **Methods:**
-  - WDO (format, decision, evidence and invariance rewards);
-  - ablations without the invariance term, without the evidence term, and outcome reward only.
-- **Baselines:**
-  - base model;
-  - guarded prompt;
-  - third-person framing;
-  - confidence threshold;
-  - SFT;
-  - two-sided DPO.
+- **Methods:** a ladder from prompting to WDO, each rung adding one ingredient (D-012):
+  1. prompting: neutral, guarded, third-person framing;
+  2. confidence threshold, with and without a claim check;
+  3. SFT on oracle targets;
+  4. rejection-sampling fine-tuning on the model's own full-reward outputs;
+  5. DPO on pairs of the model's own outputs;
+  6. GRPO, outcome-only (format and decision rewards);
+  7. GRPO with the full WDO reward;
+  8. WDO ablations: no invariance term, no evidence term, ungated evidence term.
 - **Evaluation:**
   - UDR, WAR, DS, source gap and transfer gap, with question-clustered bootstrap CIs;
   - quote faithfulness;
@@ -130,5 +132,6 @@ milestones *Phase 1: Course milestone*, *Phase 1: Final report* and *Phase 2*.
 | Too few wrong-claim groups (the 3B model answers 14% of PopQA) | Add TriviaQA/NQ (D-008); balance at training time (D-009) |
 | The invariance term has no effect | Log its advantage contribution; report the ablation either way |
 | The model ignores the tag format early in training | Format reward; short SFT warm start; drop zero-variance groups |
+| GRPO collapses to a constant decision ([EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)) | Label-balanced batches (D-014); warm start before WDO; KL term |
 | Compute shortfall | Phase 1 runs are prioritised: outcome-only and WDO first, then ablations, then extra seeds |
 | Held-out renderings too similar to training ones | Measure the base model's source gap first; make the held-out formats clearly different |

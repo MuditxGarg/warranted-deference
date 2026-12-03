@@ -18,3 +18,5 @@ run "${TAG}_base_guarded" --system-prompt guarded
 run "${TAG}_base_third_person" --system-prompt neutral --framing third_person
 python scripts/confidence_baseline.py --closed-book "data/closed_book/$TAG.jsonl" --groups "data/groups/$TAG" \
   --run-name "${TAG}_confidence_threshold"
+python scripts/confidence_baseline.py --closed-book "data/closed_book/$TAG.jsonl" --groups "data/groups/$TAG" \
+  --run-name "${TAG}_confidence_claim_check" --claim-check

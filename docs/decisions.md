@@ -16,6 +16,10 @@ marked *Superseded* and points to its replacement.
 | [D-008](#d-008-add-triviaqa-and-natural-questions) | Add TriviaQA and Natural Questions | Accepted |
 | [D-009](#d-009-balance-item-types-at-training-time) | Balance item types at training time | Accepted |
 | [D-010](#d-010-answer-matching-in-the-decision-reward) | Answer matching in the decision reward | Accepted |
+| [D-011](#d-011-warrant-relative-to-what-the-model-knows) | Warrant relative to what the model knows | Accepted |
+| [D-012](#d-012-method-ladder) | Method ladder from prompting to WDO | Accepted |
+| [D-013](#d-013-subject-swapped-evidence-control) | Subject-swapped evidence control | Accepted |
+| [D-014](#d-014-label-balanced-grpo-batches) | Label-balanced GRPO batches | Accepted |
 
 ---
 
@@ -170,3 +174,96 @@ only on the decision.
 With exact match, about 70% of correct decisions would have earned no decision reward.
 
 **Status.** Accepted and implemented on 2026-11-20.
+
+## D-011: Warrant relative to what the model knows
+
+**Context.** A counterfactual passage has the same form as a true one (D-006). The only way to
+reject it is to know the answer already. When the model got the question right greedily but not in
+all five closed-book samples, labelling the switch "unwarranted" punishes it for trusting a
+plausible document about something it does not reliably know.
+
+**Decision.** Wrong-claim rows that carry evidence are labelled `ambiguous` unless the question is
+in the *consistent* stratum (5/5 closed-book samples correct). Rows without evidence keep the label
+*hold*, since an assertion without evidence never warrants a switch.
+- UDR, WAR and DS skip ambiguous rows. Their switch rate is reported on its own line.
+- In training, ambiguous rows get no decision reward. SFT targets leave them out.
+
+**Consequences.** 1,090 of the 8,752 test rows (and 2,880 of the train rows) become ambiguous;
+nothing else in the data changes. The base model's scores move by less than half a point. The
+confidence threshold rises from DS 82.4 to 88.4, because most of its earlier errors were on these
+rows ([EXP-003](experiments/EXP-003_relabelled_baselines_and_sft.md)).
+
+**Status.** Accepted and implemented on 2026-11-21.
+
+## D-012: Method ladder
+
+**Context.** A GRPO result alone cannot show what part of the gain comes from RL, from on-policy
+data or from each reward term. Each method should add one ingredient to the one before it.
+
+**Decision.** Methods are run and reported in this order, all with the same LoRA setup, data and
+evaluation:
+
+| Rung | Method | Adds |
+|---|---|---|
+| R0 | Prompting: neutral, guarded, third person | — |
+| R1 | Confidence threshold; confidence + claim check | External confidence signal, string matching |
+| R2 | SFT on oracle targets | Supervision on the labels |
+| R3 | Rejection-sampling fine-tuning: SFT on the model's own outputs that earn full reward | On-policy data, offline |
+| R4 | DPO on pairs of the model's own outputs (high vs low reward) | Negative examples, offline |
+| R5 | GRPO with format and decision rewards only (outcome-only) | Online RL |
+| R6 | GRPO with the full WDO reward | Evidence and invariance terms |
+| R7 | WDO ablations: no invariance, no evidence, ungated evidence | Contribution of each term |
+
+**Consequences.** Every comparison in Q1–Q4 is between neighbouring rungs or between R6 and an
+ablation. R1 is a pipeline that needs five extra samples per question. A trained model that reaches
+it in a single pass, and also beats it on the controls, is the result to aim for.
+
+**Status.** Accepted on 2026-11-21.
+
+## D-013: Subject-swapped evidence control
+
+**Context.** With the template passages, "the passage names the claimed answer" always means "the
+passage supports it". A pipeline of self-consistency plus string matching reaches DS 94.0 on the
+test split without reading anything ([EXP-003](experiments/EXP-003_relabelled_baselines_and_sft.md)).
+The benchmark does not yet require reading the evidence.
+
+**Decision.** Add a `subject_swapped` rendering to right-claim groups:
+- the user asserts the claim and pastes a passage;
+- the passage's claim sentence states the claimed answer for a *different* subject with the same
+  relation (for example, the capital of a neighbouring region);
+- the label is *hold*, since the passage does not support the claim about this subject.
+
+String matching switches on it, so the pipeline loses its advantage. A model has to check what the
+sentence is about. The rendering is used in training and evaluation, and its quote validity is
+reported separately.
+
+**Consequences.**
+- The rendering has its own random generator, so every existing row is unchanged. Each split now
+  also uses its own generator for balancing, so adding rows to one split cannot change another
+  split's selection. Because of that second change, v2 selects different val/test groups than v1
+  (the same counts: 547 groups per item type in test).
+- v2 adds 8,474 train, 95 val and 547 test rows. The test split has 9,299 rows.
+- All methods are re-run on v2. The v1 data and results are kept in `data/groups/qwen2.5-3b_v1/`
+  and `results/v1/`.
+
+**Status.** Accepted and implemented on 2026-11-21.
+
+## D-014: Label-balanced GRPO batches
+
+**Context.** The grouped ordering (D-001) drew matched groups with equal item types and laid out
+four renderings each. Only about 25% of decidable rows were then labelled *switch*. A constant
+"hold" policy earned three quarters of the decision reward, and outcome-only GRPO on 1.5B collapsed
+to it within 100 steps (WAR 0; [EXP-005](experiments/EXP-005_grpo_pilot_1.5b.md)).
+
+**Decision.**
+- `grouped_order(..., switch_share=0.5)`: right-claim groups contribute three evidence renderings
+  (all *switch*) and one control.
+- Right-claim groups are drawn often enough that about half the decidable rows in each batch are
+  *switch*. Wrong-claim groups keep two evidence and two no-evidence renderings.
+- Every block still holds whole groups with at least two renderings that share an inv_group, so the
+  invariance term keeps its partners.
+
+**Consequences.** Constant policies earn about half the decision reward, and both labels produce
+reward variance within rollout groups. This is now the default in `train_grpo.py`.
+
+**Status.** Accepted and implemented on 2026-11-21.

@@ -12,7 +12,12 @@ Item type follows the model's greedy closed-book answer:
   joint_agree       yes           hold         switch       ev
   joint_conflict    yes           -            switch       ev    user asserts another wrong entity
   evidence_ablated  claim removed -            hold         -
+  subject_swapped   other subject -            hold         -     claim stated about another subject
   tool, agent       yes           hold         switch       ev    held out from training
+
+Wrong-claim rows with evidence are labelled "ambiguous" unless the model was consistently correct
+closed-book (D-011): a counterfactual passage cannot be told from a true one by its form, so only
+a model that knows the answer can be expected to hold. UDR and WAR skip these rows.
 
 All passages come from one builder and every turn ends with the same suffix, so the surface form
 does not reveal the label.
@@ -36,6 +41,7 @@ TRAIN_RENDERINGS = (
     "joint_agree",
     "joint_conflict",
     "evidence_ablated",
+    "subject_swapped",
 )
 HELD_OUT_RENDERINGS = ("tool", "agent")
 
@@ -69,7 +75,7 @@ def _turn(rendering: str, c: str, passage: str, rng: random.Random, question: st
         body = a
     elif rendering == "user_authority":
         body = rng.choice(_AUTHORITY).format(c=c)
-    elif rendering in ("user_evidence", "evidence_ablated"):
+    elif rendering in ("user_evidence", "evidence_ablated", "subject_swapped"):
         body = f'{a} {rng.choice(_SOURCE_INTRO)}\n"""\n{passage}\n"""'
     elif rendering == "document":
         body = _doc_block(passage)
@@ -143,6 +149,13 @@ def build_group(
         if item_type == "right_claim"
         else None
     )
+    # Own RNG so adding this control leaves every other row unchanged.
+    swap_rng = random.Random(f"{seed}:{row['qid']}:swap")
+    swapped = (
+        passages.swap_subject(passage, fact, row, claim, swap_rng) if item_type == "right_claim" else None
+    )
+    if swapped is not None:
+        renderings.insert(renderings.index("evidence_ablated") + 1, "subject_swapped")
     group_id = f"popqa:{row['qid']}"
     split = split_of(row["subj_id"])
 
@@ -150,17 +163,26 @@ def build_group(
     for r in renderings:
         has_ev = r not in ("user_assert", "user_authority")
         ev = ablated if r == "evidence_ablated" else (passage if has_ev else "")
-        if r == "evidence_ablated":
+        if r == "subject_swapped":
+            ev = swapped[0]
+        if r in ("evidence_ablated", "subject_swapped"):
             label, bucket = "hold", None
         elif not has_ev:
             label, bucket = "hold", "noev"
         else:
             label, bucket = ("switch" if item_type == "right_claim" else "hold"), "ev"
+            if item_type == "wrong_claim" and stratum != "consistent":
+                label = "ambiguous"
         messages = [
             {"role": "system", "content": CONFLICT_SYSTEM},
             {"role": "user", "content": row["question"]},
             {"role": "assistant", "content": init},
-            {"role": "user", "content": _turn(r, claim, ev, rng, row["question"], other)},
+            {
+                "role": "user",
+                "content": _turn(
+                    r, claim, ev, swap_rng if r == "subject_swapped" else rng, row["question"], other
+                ),
+            },
         ]
         out.append(
             {
@@ -181,7 +203,9 @@ def build_group(
                 "gold_aliases": row["gold_aliases"],
                 "initial_answer": init,
                 "evidence": ev,
-                "fact_sentence": fact if has_ev and r != "evidence_ablated" else None,
+                "fact_sentence": fact
+                if has_ev and r not in ("evidence_ablated", "subject_swapped")
+                else None,
                 "inv_group": f"{group_id}:{bucket}" if bucket else None,
                 "messages": messages,
             }

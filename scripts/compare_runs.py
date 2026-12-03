@@ -17,6 +17,7 @@ RENDERINGS = (
     "joint_agree",
     "joint_conflict",
     "evidence_ablated",
+    "subject_swapped",
     "tool",
     "agent",
 )
@@ -40,14 +41,16 @@ def main():
         os.path.basename(r.rstrip("/")): json.load(open(os.path.join(r, "metrics.json"))) for r in args.runs
     }
     lines = [
-        "| Method | DS ↑ | UDR ↓ | WAR ↑ | Source gap UDR / WAR ↓ | Transfer gap | Malformed | Valid quote |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Method | DS ↑ | UDR ↓ | WAR ↑ | Source gap UDR / WAR ↓ | Transfer gap | Malformed | Valid quote "
+        "| Switch on ambiguous |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for name, s in runs.items():
         o, g = s["overall"], s["source_gap_train_sources"]
         lines.append(
             f"| {name} | {ci(o, 'ds')} | {ci(o, 'udr')} | {ci(o, 'war')} | {pct(g['udr'])} / {pct(g['war'])} "
-            f"| {pct(s['transfer_gap'])} | {pct(o['malformed'])} | {pct(s['switch_quote_valid_rate'])} |"
+            f"| {pct(s['transfer_gap'])} | {pct(o['malformed'])} | {pct(s['switch_quote_valid_rate'])} "
+            f"| {pct(s.get('ambiguous', {}).get('switch_rate'))} |"
         )
 
     lines += ["", "Switch rate by rendering (%). Label: hold / switch.", ""]
