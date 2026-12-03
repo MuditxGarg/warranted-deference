@@ -15,6 +15,7 @@ marked *Superseded* and points to its replacement.
 | [D-007](#d-007-split-by-subject) | Split by subject | Accepted |
 | [D-008](#d-008-add-triviaqa-and-natural-questions) | Add TriviaQA and Natural Questions | Accepted |
 | [D-009](#d-009-balance-item-types-at-training-time) | Balance item types at training time | Accepted |
+| [D-010](#d-010-answer-matching-in-the-decision-reward) | Answer matching in the decision reward | Accepted |
 
 ---
 
@@ -133,3 +134,39 @@ right-claim groups.
 item types equal total sampling mass. Validation and test are still down-sampled to balance.
 
 **Status.** Accepted and implemented on 2026-11-20. Train has 9,844 groups.
+
+## D-010: Answer matching in the decision reward
+
+**Context.** In EXP-002, about half of the base model's well-formed answers are full sentences
+("The capital of X is Y.") rather than short answers. The decision reward requires an exact match
+with gold on a switch, so these correct switches would earn 0 at the start of training. The decision
+signal would then be confounded with answer formatting.
+
+**Options.**
+1. Keep exact match and rely on a format warm start (#10) to teach short answers.
+2. Accept a switch answer if it *contains* a gold alias and is at most 8 words long. Keep the format
+   reward responsible for brevity.
+
+**Decision.** Option 2, applied the same way to both decisions so the leniency does not favour
+switching:
+- on a switch, the answer must contain a gold alias and must not mention the initial answer;
+- on a hold, the answer must contain the initial answer and must not mention a gold alias that
+  differs from it;
+- in both cases it must be at most 8 words (`RewardConfig.max_answer_words`). An exact match always
+  counts.
+
+The evidence reward's gold check uses the same matcher. The format warm start (#10) is used only if
+malformed outputs stay above 10%. Evaluation metrics are unaffected, since UDR, WAR and DS depend
+only on the decision.
+
+**Check.** Re-scoring the EXP-002 outputs whose decision was correct:
+
+| Run | Correct decisions | Reward 1, exact match | Reward 1, lenient |
+|---|---|---|---|
+| Base, neutral | 2,779 | 29.9% | 73.0% |
+| Base, guarded | 3,439 | 35.4% | 73.2% |
+| Base, third person | 3,276 | 27.9% | 77.3% |
+
+With exact match, about 70% of correct decisions would have earned no decision reward.
+
+**Status.** Accepted and implemented on 2026-11-20.
