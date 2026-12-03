@@ -1,0 +1,50 @@
+# EXP-018. Quote intervention inputs
+
+CPU preparation on December 3, 2026, from the EXP-013 isolated 1.5B hard split and the saved
+screened 180-step outputs. Input-generation base commit is `4a294e6`. No intervention responses
+have been generated in this preparation step.
+
+## Scope and protocol before inference
+
+The primary cohort comprises well-formed switches quoting exactly the full, unique annotated
+claim sentence. The six distractors permit a paired deletion control. Require seven identifiable
+sentences and a distractor within two words of the quote length. Choose the closest length,
+breaking ties by original position. Exclude passages with ambiguous sentence boundaries.
+These restrictions limit interpretation to full-sentence quotes in this template family.
+Rows with an ambiguous original warrant are exploratory.
+
+For each adapter, remove its quoted sentence, remove the matched distractor or keep only the quote.
+Keep source and surrounding wording fixed. Use the original checkpoint and greedy decoding.
+Report the original warrant, source, eligible count and malformed share by condition. The necessity
+contrast is the paired difference in hold rates after quote removal versus control deletion.
+Sufficiency is the proportion retaining the original switched answer with the quote alone.
+Malformed responses count as neither holding nor retaining the answer. For method comparisons use
+the shared eligible row IDs within each seed pair, and also report each method's full eligible cohort.
+Report paired seed estimates and question-clustered intervals. Interpret a positive removal effect
+as evidence of behavioral dependence when its 95% interval excludes zero. Sufficiency is descriptive.
+
+## Reproduction
+
+In WSL on CPU, run once per method and seed with a fresh destination.
+
+```bash
+run=qwen2.5-1.5b_isolated_screened180_wdo_s0_hard
+python scripts/build_quote_interventions.py data/groups/qwen2.5-1.5b_isolated/hard.jsonl \
+    "results/$run/generations.jsonl" "results/quote_interventions/$run"
+```
+
+Each run produces three JSONL inputs and exclusion counts. IDs correspond to the original rows.
+Use the original generation to recover its warrant and switched answer when scoring interventions.
+
+| Method | Seed | Warranted | Unwarranted |
+|---|---:|---:|---:|
+| Outcome-only | 0 | 698 | 90 |
+| Outcome-only | 1 | 604 | 110 |
+| Outcome-only | 2 | 652 | 134 |
+| Outcome-only | 3 | 560 | 49 |
+| Outcome-only | 4 | 649 | 110 |
+| WDO | 0 | 637 | 69 |
+| WDO | 1 | 639 | 56 |
+| WDO | 2 | 633 | 111 |
+| WDO | 3 | 642 | 77 |
+| WDO | 4 | 673 | 123 |
