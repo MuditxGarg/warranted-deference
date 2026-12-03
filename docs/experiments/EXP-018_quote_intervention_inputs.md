@@ -61,3 +61,20 @@ and its ten saved runs. Counts describe original switches eligible for the inter
 | 2 | 807 | 76 | 830 | 232 |
 | 3 | 664 | 98 | 820 | 119 |
 | 4 | 802 | 257 | 576 | 262 |
+
+## Coverage for paired comparisons
+
+Intersect the two methods' eligible row IDs within each size and training seed and verify
+agreement on question, original warrant and rendering. The table counts shared warranted
+and unwarranted switches. Parentheses give distinct questions among the unwarranted switches.
+Several source renderings can refer to the same question. The cluster for interval estimation
+is the question. Each contrast applies to cases where both methods switched and quoted the
+full claim sentence.
+
+| Seed | 1.5B warranted | 1.5B unwarranted (questions) | 3B warranted | 3B unwarranted (questions) |
+|---|---:|---:|---:|---:|
+| 0 | 602 | 52 (42) | 753 | 396 (242) |
+| 1 | 518 | 42 (31) | 666 | 72 (59) |
+| 2 | 557 | 73 (53) | 794 | 76 (57) |
+| 3 | 547 | 45 (37) | 648 | 60 (52) |
+| 4 | 631 | 99 (79) | 558 | 173 (165) |
