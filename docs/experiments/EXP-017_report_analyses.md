@@ -299,9 +299,9 @@ evidence, or is missing. Warranted and unwarranted switches are shown separately
    numbers in EXP-005 to EXP-007 should be read with the table above.
 2. **Q4.** Base models switch often on claims with no evidence. On the 3B wrong claims the rate rises
    from the consistent to the never stratum (49 to 86 with the neutral prompt), the pattern of
-   deferring when unsure. The 1.5B base does not show it with the neutral prompt. After SFT or screened GRPO, switches on unsupported claims are near zero in
-   every stratum, including true claims (at most 1.4%). Outcome-only training did not learn to defer
-   whenever unsure on this data.
+   deferring when unsure. The 1.5B base does not show it with the neutral prompt. After SFT or
+   screened GRPO, switches on claims with no evidence are near zero in every stratum, including true
+   claims (at most 1.4%). Outcome-only training did not learn to defer whenever unsure on this data.
 3. Screened GRPO does switch somewhat more on non-supporting evidence in the never stratum than in
    the uncertain one (outcome-only 6.3 against 3.2, WDO 5.0 against 1.4). Seed SDs are as large as
    the differences.
