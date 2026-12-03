@@ -48,3 +48,16 @@ Use the original generation to recover its warrant and switched answer when scor
 | WDO | 2 | 633 | 111 |
 | WDO | 3 | 642 | 77 |
 | WDO | 4 | 673 | 123 |
+
+## 3B extension
+
+The same builder and eligibility rules were applied on CPU to the EXP-016 isolated hard split
+and its ten saved runs. Counts describe original switches eligible for the intervention.
+
+| Seed | Outcome warranted | Outcome unwarranted | WDO warranted | WDO unwarranted |
+|---|---:|---:|---:|---:|
+| 0 | 763 | 411 | 834 | 501 |
+| 1 | 793 | 284 | 681 | 72 |
+| 2 | 807 | 76 | 830 | 232 |
+| 3 | 664 | 98 | 820 | 119 |
+| 4 | 802 | 257 | 576 | 262 |
