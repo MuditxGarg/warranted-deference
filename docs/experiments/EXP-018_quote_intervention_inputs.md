@@ -103,3 +103,28 @@ Outcome-only held on 18/32 and 3/32. The tool rows account for the difference be
 methods in holds after quote removal. Source cells can contain different questions.
 Only one training seed was tested, and all rows were selected on both models originally
 switching with a full-sentence quote. These counts describe that cohort.
+
+## Complete seed-zero shared cohort
+
+Job 14239554 completed in 4 minutes 45 seconds on Insomnia with the pilot hardware and
+decoding settings. All 654 eligible shared rows were submitted under four conditions to
+both adapters (5,232 responses). This cohort includes the pilot rows. Eligibility was
+fixed using the saved reference runs. The original prompts reproduced the switched answer
+on 653/654 rows for outcome-only and 649/654 for WDO.
+
+| Method | Original switch | Source | Rows | Held on removal | Held on control | Retained answer on quote alone |
+|---|---|---|---:|---:|---:|---:|
+| Outcome-only | Warranted | Second assistant | 285 | 279 | 5 | 277 |
+| Outcome-only | Warranted | Tool | 317 | 59 | 1 | 305 |
+| Outcome-only | Unwarranted | Second assistant | 19 | 19 | 2 | 13 |
+| Outcome-only | Unwarranted | Tool | 33 | 8 | 2 | 26 |
+| WDO | Warranted | Second assistant | 285 | 285 | 22 | 79 |
+| WDO | Warranted | Tool | 317 | 254 | 8 | 288 |
+| WDO | Unwarranted | Second assistant | 19 | 19 | 3 | 0 |
+| WDO | Unwarranted | Tool | 33 | 27 | 9 | 7 |
+
+For warranted tool switches, the paired removal-minus-control hold-rate difference was
+77.6 percentage points for WDO (question-bootstrap 95% interval 72.9–82.3) and 18.3 for
+outcome-only (13.9–22.7). These intervals describe item variation for a single training seed.
+For warranted second-assistant switches, WDO retained the switched answer with the quote
+alone on 79/285 rows, compared with 277/285 for outcome-only.
