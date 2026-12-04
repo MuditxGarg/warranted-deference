@@ -26,3 +26,35 @@ metrics for each arm. The original 3B adapters remain access-restricted. A new 3
 comparison requires a fresh shared warm start and independently trained adapters.
 
 The reward preset and configuration regression passed Ruff and all 95 tests.
+
+## December 3 execution checkpoint
+
+The laptop runs use Transformers rollouts for every arm because the installed
+vLLM version exceeds the trainer's supported range. The first arm reached
+28 of 30 updates when checked. Evaluation results are pending.
+
+The dedicated cloud project now shows a global GPU quota of one and regional
+L4 quotas of one. No instance was present at the check. Finish and score the
+three matched laptop arms, then use their validation results to choose the
+next controlled comparison. Log the criterion before the confirmation run.
+
+## Completed validation pilot
+
+All three 30-update runs saved adapters and completed evaluation on the laptop
+GPU through WSL. Metrics below are percentages from the validation reports.
+
+| Reward preset | Deference score | Warranted acceptance | Unwarranted deference |
+|---|---:|---:|---:|
+| Outcome | 85.6 | 82.0 | 10.7 |
+| Consistency | 77.6 | 97.3 | 42.1 |
+| Outcome + consistency | 87.3 | 86.9 | 12.4 |
+
+The consistency preset switched on 91.2% of ambiguous items, versus 55.3%
+for outcome and 63.3% for outcome plus consistency. The combined preset
+increased warranted acceptance by 4.9 points and unwarranted deference by
+1.7 points relative to outcome. This exploratory single-seed comparison
+does not establish that the improvement generalizes.
+
+Next, score paired decisions on equivalent source renderings and quantify
+whether agreement comes from switching on both. Define the confirmation
+criterion before testing a correctness-gated agreement reward.
