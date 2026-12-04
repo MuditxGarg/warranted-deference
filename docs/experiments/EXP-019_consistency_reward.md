@@ -76,3 +76,19 @@ Adding consistency to outcome increased unanimous switches by four questions
 in each of the hold and switch groups. Use both counts when screening the
 next reward, since agreement alone can reward the same wrong decision on
 every rendering.
+
+## Correctness-gated validation screen
+
+The gated arm completed 30 updates and validation with commit 0e2e4ff
+on the RTX 4080 Laptop GPU through WSL. Deference score was 84.0%,
+warranted acceptance was 93.9%, and unwarranted deference was 26.0%.
+
+Of the matched groups, 84 of 85 switch-labeled questions, 20 of 42
+hold-labeled questions and 35 of 43 ambiguous questions switched on all
+three renderings. The screen met the switch threshold of 82 and missed
+the hold threshold of four in D-025. The gated reward showed nonzero
+batch standard deviation in 23 of 30 updates.
+
+Keep the fresh evaluation reserved. Before another training run, check
+on saved rollouts how often hold-labeled groups lack a qualifying peer
+and whether that removes the penalty from unsupported switches.
