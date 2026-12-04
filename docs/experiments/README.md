@@ -26,6 +26,8 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-015](EXP-015_grpo_3b.md) | 2026-11-26 | 3B outcome-only GRPO and WDO | Test DS 95.36/92.47; hard DS 76.96/79.97 |
 | [EXP-016](EXP-016_screened_grpo_3b.md) | 2026-11-27 | Five-seed screened 3B GRPO with colocated vLLM | Hard DS 76.4 ± 6.1 outcome-only, 71.2 ± 9.9 WDO; no consistent WDO gain |
 | [EXP-017](EXP-017_report_analyses.md) | 2026-12-02 | Strict re-scoring, switch rates by confidence stratum, quote sources | No pre-registered outcome changes; trained policies rarely switch without evidence in any stratum |
+| [EXP-018](EXP-018_quote_intervention_inputs.md) | 2026-12-03 | Quote removal, control deletion and quote-only interventions, five 1.5B seeds | Both policies depend on the quoted sentence; no consistent WDO advantage across seeds |
+| [EXP-019](EXP-019_consistency_reward.md) | 2026-12-03 | Consistency and correctness-gated consistency rewards, one seed | Consistency alone switched on every matched response; the gated arm missed its hold criterion |
 
 ## Template
 

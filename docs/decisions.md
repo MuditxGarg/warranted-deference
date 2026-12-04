@@ -28,6 +28,10 @@ marked *Superseded* and points to its replacement.
 | [D-020](#d-020-hard-evaluation-split) | Hard evaluation split | Accepted |
 | [D-021](#d-021-five-seed-screened-grpo) | Five-seed screened GRPO | Accepted |
 | [D-022](#d-022-constructed-two-sided-dpo) | Constructed two-sided DPO | Proposed |
+| [D-023](#d-023-update-budget-for-direct-baselines) | Update budget for direct baselines | Proposed |
+| [D-024](#d-024-explicit-rollout-backend-for-grpo) | Explicit rollout backend for GRPO | Proposed |
+| [D-025](#d-025-correctness-gated-agreement-targets) | Correctness-gated agreement targets | Proposed |
+| [D-026](#d-026-isolate-the-quote-reward) | Isolate the quote reward | Proposed |
 
 ---
 
@@ -509,3 +513,11 @@ Advance the quote term to fresh evaluation only if it increases valid
 quotes on switches and improves deference score without increasing
 unwarranted deference relative to no_ev. Check label-conditioned counts
 to see whether any quote gain comes from a change in the switch mix.
+
+**Amendment, December 4, before any validation result for either arm.** Quote validity is the share
+of well-formed switches whose quote passes `quote_is_valid`: at most 40 words, copied from the
+supplied passage and containing the switched-to answer. The quote term advances only if full WDO
+beats no_ev by at least 5 points of deference score, the 95% interval of the paired difference from
+a bootstrap over questions lies above zero, unwarranted deference is no higher, and quote validity
+is higher. The interval reflects question sampling only. A pass justifies further seeds and a fresh
+evaluation and is not a result in itself.
