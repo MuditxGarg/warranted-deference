@@ -494,3 +494,18 @@ unanimous switching. These thresholds match the better existing arm on
 each count. Also report overall warranted acceptance, unwarranted
 deference and deference score. Validation is a screening step. Fix the
 fresh evaluation protocol before looking at its outcomes.
+
+## D-026 Isolate the quote reward
+
+**Status.** Proposed before training.
+
+Run 60 updates each for full WDO and outcome plus agreement (no_ev), with
+seed 0 and the EXP-019 start, data, and rollout settings. The only reward
+difference is the gated quote term at weight 0.5. Evaluate validation
+with identical decoding. Report warranted acceptance, unwarranted
+deference, quote validity on switches, and unanimous switches by label.
+
+Advance the quote term to fresh evaluation only if it increases valid
+quotes on switches and improves deference score without increasing
+unwarranted deference relative to no_ev. Check label-conditioned counts
+to see whether any quote gain comes from a change in the switch mix.
