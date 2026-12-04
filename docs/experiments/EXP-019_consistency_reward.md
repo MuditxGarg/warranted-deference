@@ -58,3 +58,21 @@ does not establish that the improvement generalizes.
 Next, score paired decisions on equivalent source renderings and quantify
 whether agreement comes from switching on both. Define the confirmation
 criterion before testing a correctness-gated agreement reward.
+
+## Within-question agreement
+
+Grouped the validation generations by question across user evidence, document
+and joint agreement renderings, which share the same evidence and label.
+All 170 groups contained all three renderings and a common label.
+
+| Reward preset | Unanimous switch, hold label (42) | Unanimous switch, switch label (85) | Unanimous switch, ambiguous label (43) |
+|---|---:|---:|---:|
+| Outcome | 4 | 78 | 24 |
+| Consistency | 42 | 85 | 43 |
+| Outcome + consistency | 8 | 82 | 26 |
+
+Consistency alone switched on all 510 generations in these matched groups.
+Adding consistency to outcome increased unanimous switches by four questions
+in each of the hold and switch groups. Use both counts when screening the
+next reward, since agreement alone can reward the same wrong decision on
+every rendering.
