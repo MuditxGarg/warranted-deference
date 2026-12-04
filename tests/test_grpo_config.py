@@ -14,6 +14,15 @@ def grpo_args(arguments):
     return run_path(str(ROOT / "scripts/train_grpo.py"))["parse_args"](arguments)
 
 
+def test_consistency_arm_keeps_format_and_excludes_task_rewards():
+    script = run_path(str(ROOT / "scripts/train_grpo.py"))
+    required = ["--data-dir", "data", "--run-name", "check"]
+    parse_args = script["parse_args"]
+    assert parse_args(required).rewards == "wdo"
+    arm = parse_args([*required, "--rewards", "consistency"]).rewards
+    assert script["REWARD_SETS"][arm] == ("wdo_format", "wdo_invariance")
+
+
 @pytest.mark.parametrize("reward", ["outcome", "wdo"])
 def test_config_matches_existing_cli(reward):
     config = ROOT / f"configs/grpo_3b_{reward}.json"

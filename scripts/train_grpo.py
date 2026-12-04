@@ -19,6 +19,7 @@ REWARD_SETS = {
     "wdo": ("wdo_format", "wdo_decision", "wdo_evidence", "wdo_invariance"),
     "no_inv": ("wdo_format", "wdo_decision", "wdo_evidence"),
     "no_ev": ("wdo_format", "wdo_decision", "wdo_invariance"),
+    "consistency": ("wdo_format", "wdo_invariance"),
     "ungated": ("wdo_format", "wdo_decision", "wdo_evidence", "wdo_invariance"),
 }
 COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "rendering")
