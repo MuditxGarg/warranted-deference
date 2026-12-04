@@ -473,3 +473,24 @@ model loading. Add an explicit Transformers rollout option using the existing GR
 Use the same backend, data and short SFT start for outcome-only and WDO comparisons.
 
 **Status.** Proposed on 2026-11-25. Implemented and run on 3B in [EXP-015](experiments/EXP-015_grpo_3b.md).
+
+## D-025 Correctness-gated agreement targets
+
+**Status.** Proposed for the next validation run.
+
+The consistency-only preset switched on all 510 responses in the three
+matched renderings of EXP-019. Keep the format and outcome rewards and
+the existing 0.2 agreement weight. Compute the mean peer decision using
+only other-rendering completions that earn the outcome reward. If there
+are no qualifying peers, the agreement penalty is zero. This prevents an
+incorrect peer from setting the target and leaves ambiguous labels without
+an agreement target.
+
+Train a 30-update, seed-0 arm from the same short supervised adapter with
+the same data and rollout settings as EXP-019. Advance to fresh evaluation
+only if validation shows at least 82 of 85 switch-labeled questions with
+unanimous switching and at most 4 of 42 hold-labeled questions with
+unanimous switching. These thresholds match the better existing arm on
+each count. Also report overall warranted acceptance, unwarranted
+deference and deference score. Validation is a screening step. Fix the
+fresh evaluation protocol before looking at its outcomes.
