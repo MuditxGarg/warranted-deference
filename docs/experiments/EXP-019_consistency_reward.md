@@ -92,3 +92,11 @@ batch standard deviation in 23 of 30 updates.
 Keep the fresh evaluation reserved. Before another training run, check
 on saved rollouts how often hold-labeled groups lack a qualifying peer
 and whether that removes the penalty from unsupported switches.
+
+Replayed target eligibility on saved validation responses, joining gold
+aliases and the initial answer from the validation rows. Among wrong
+switches in the three matched renderings of hold-labeled questions,
+no correct peer from another rendering was available for 60 of 83
+gated responses, 24 of 41 combined-reward responses, and 12 of 30
+outcome responses. These are greedy validation generations. The result
+does not estimate target availability in sampled training rollouts.
