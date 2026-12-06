@@ -605,10 +605,9 @@ only; the seed-level claim rests on the three seeds taken together.
 
 **Status.** Proposed December 6, before any D-028 or D-029 result exists.
 
-**Context.** The seed 0 runs of D-026 and D-027 (six arms: full WDO, `no_ev`, Dr. GRPO, GDPO,
-16 generations, and later arms) have deference scores between 0.852 and 0.880 while unwarranted
-deference ranges from 0.043 to 0.243 and warranted acceptance from 0.775 to 0.947. This pattern
-was noticed after the results and is not yet a finding.
+**Context.** The five seed 0 arms of D-026 and D-027 (full WDO, `no_ev`, Dr. GRPO, GDPO, 16
+generations) have deference scores between 0.852 and 0.880 while unwarranted deference ranges from
+0.043 to 0.243 and warranted acceptance from 0.775 to 0.947. This pattern was noticed after the results and is not yet a finding.
 
 **Prediction, fixed now.** Every arm of D-028 (`outcome`, `no_inv`) and D-029 (WDO and `no_ev` at
 seeds 1 and 2) and the `outcome` runs below has a validation deference score inside 0.84 to 0.89.
