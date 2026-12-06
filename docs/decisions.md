@@ -35,6 +35,7 @@ marked *Superseded* and points to its replacement.
 | [D-027](#d-027-multi-reward-optimisation-settings) | Multi-reward optimisation settings | Proposed |
 | [D-028](#d-028-reward-term-removal-at-60-updates) | Reward term removal at 60 updates | Proposed |
 | [D-029](#d-029-replicate-the-quote-term-shift) | Replicate the quote term shift | Proposed |
+| [D-030](#d-030-deference-score-band-and-outcome-seeds) | Deference score band and outcome seeds | Proposed |
 
 ---
 
@@ -599,3 +600,23 @@ intervals that exclude zero. It replicates overall only if it does so at both se
 replicate at both, report the seed 0 shift as seed-specific. Report deference score, quote
 validity and unanimous switches by label for each pair. The intervals reflect question sampling
 only; the seed-level claim rests on the three seeds taken together.
+
+## D-030 Deference score band and outcome seeds
+
+**Status.** Proposed December 6, before any D-028 or D-029 result exists.
+
+**Context.** The seed 0 runs of D-026 and D-027 (six arms: full WDO, `no_ev`, Dr. GRPO, GDPO,
+16 generations, and later arms) have deference scores between 0.852 and 0.880 while unwarranted
+deference ranges from 0.043 to 0.243 and warranted acceptance from 0.775 to 0.947. This pattern
+was noticed after the results and is not yet a finding.
+
+**Prediction, fixed now.** Every arm of D-028 (`outcome`, `no_inv`) and D-029 (WDO and `no_ev` at
+seeds 1 and 2) and the `outcome` runs below has a validation deference score inside 0.84 to 0.89.
+The claim "the deference score is insensitive to reward composition at 60 updates" is supported
+only if all of these arms fall inside the band while unwarranted deference differs by at least
+10 points between the arms with the lowest and highest values. One arm outside the band, or a
+range under 10 points, means the claim is not supported.
+
+**Decision.** Train `outcome` at seeds 1 and 2 under the D-026 protocol, so that outcome, `no_ev`
+and WDO each have three seeds. Report all nine runs in one table with paired intervals for each
+seed, without averaging across seeds.
