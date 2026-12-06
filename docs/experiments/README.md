@@ -29,6 +29,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-018](EXP-018_quote_intervention_inputs.md) | 2026-12-03 | Quote removal, control deletion and quote-only interventions, five 1.5B seeds | Both policies depend on the quoted sentence; no consistent WDO advantage across seeds |
 | [EXP-019](EXP-019_consistency_reward.md) | 2026-12-03 | Consistency and correctness-gated consistency rewards, one seed | Consistency alone switched on every matched response; the gated arm missed its hold criterion |
 | [EXP-020](EXP-020_quote_reward_isolation.md) | 2026-12-06 | Quote reward isolation, full WDO against no_ev, one seed | Quote term did not advance: deference score flat, shift toward holding, quote validity at ceiling in both arms |
+| [EXP-021](EXP-021_optimiser_settings.md) | 2026-12-06 | Dr. GRPO, GDPO and 16 generations with the full WDO reward, one seed | No arm advanced; deference score stayed 0.85 to 0.87 while unwarranted deference and warranted acceptance moved in opposite directions |
 
 ## Template
 

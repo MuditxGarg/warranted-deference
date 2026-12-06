@@ -89,3 +89,11 @@ higher, yes; quote validity higher, yes (nominal). The quote term does not advan
 - Run D-027 (optimiser settings) and D-028 (term removal), which are queued.
 - Test whether the hold-bias from the evidence term appears at another seed before any mechanism is
   claimed. This needs seeds, which D-028 does not provide.
+
+## Follow-up, December 6
+
+EXP-021 (D-027) ran the full WDO reward with Dr. GRPO settings and with 16 generations. Both landed
+near the `no_ev` operating point rather than at the WDO arm above. The hold shift reported here
+appeared in one of four seed 0 runs that include the quote term, which weakens a reading of it as an
+effect of the quote term. The criteria and the verdict above are unchanged. D-029 repeats this pair
+at seeds 1 and 2.
