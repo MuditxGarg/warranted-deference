@@ -78,3 +78,10 @@ insensitive to reward composition is not supported.
 
 - D-029 and the `outcome` seeds of D-030 are queued. D-030's amendment fixes the collapse replication
   criterion before those results exist.
+
+## Follow-up, December 6 (EXP-024)
+
+The `outcome` collapse did not replicate at seeds 1 or 2. The D-028 verdict stands as scored at seed
+0, and D-028 had no seed rule, but the joint credit for the two auxiliary terms rests on an outcome arm
+whose collapse proved seed-specific. The data mix analysis above describes the training data and is not
+an explanation of the collapse.
