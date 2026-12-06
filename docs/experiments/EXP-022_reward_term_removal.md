@@ -50,8 +50,7 @@ interval below zero.
 
 D-030 predicted that every later arm would have a deference score inside 0.84 to 0.89. `outcome` (0.779)
 and `no_inv` (0.829) fall outside. The prediction failed. The claim that deference score is
-insensitive to reward composition is not supported, and the statement to that effect in the December 6
-progress summary is withdrawn.
+insensitive to reward composition is not supported.
 
 ## Observations
 
