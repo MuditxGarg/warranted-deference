@@ -32,6 +32,7 @@ marked *Superseded* and points to its replacement.
 | [D-024](#d-024-explicit-rollout-backend-for-grpo) | Explicit rollout backend for GRPO | Proposed |
 | [D-025](#d-025-correctness-gated-agreement-targets) | Correctness-gated agreement targets | Proposed |
 | [D-026](#d-026-isolate-the-quote-reward) | Isolate the quote reward | Proposed |
+| [D-027](#d-027-multi-reward-optimisation-settings) | Multi-reward optimisation settings | Proposed |
 
 ---
 
@@ -521,3 +522,27 @@ beats no_ev by at least 5 points of deference score, the 95% interval of the pai
 a bootstrap over questions lies above zero, unwarranted deference is no higher, and quote validity
 is higher. The interval reflects question sampling only. A pass justifies further seeds and a fresh
 evaluation and is not a result in itself.
+
+## D-027 Multi-reward optimisation settings
+
+**Status.** Proposed before training.
+
+**Context.** Most groups carry no reward spread: `frac_reward_zero_std` averaged 0.71, 0.86 and 0.90
+over the thirds of the 60-update WDO run. The reward sums four terms and then scales by the group
+standard deviation. TRL 1.14.2 offers three alternatives: `scale_rewards="none"` and
+`loss_type="dr_grpo"` (Dr. GRPO, arXiv 2503.20783) and
+`multi_objective_aggregation="normalize_then_sum"` (GDPO, arXiv 2601.05242), which normalises each
+reward term within the group before summing so that no term is swamped by another.
+
+**Decision.** Add three options to `scripts/train_grpo.py` that default to the current behaviour.
+Train three arms of 60 updates each from the EXP-019 start with the full WDO reward, seed 0, same
+data order and rollout backend as the D-026 WDO arm, changing one setting per arm: no scaling,
+`dr_grpo`, `normalize_then_sum`. Evaluate on validation with identical decoding and compare each
+arm with the D-026 WDO arm by the paired bootstrap in `scripts/compare_paired.py`.
+
+**Criteria, fixed now.** An arm advances to further seeds only if it beats the D-026 WDO arm by at
+least 5 points of deference score, the 95% interval of the paired difference lies above zero, and
+unwarranted deference is no higher. Also report `frac_reward_zero_std` by thirds, and quote validity
+on switches. A pass justifies more seeds and is not a result in itself. A null result is reported
+as such: it would show that the optimiser settings do not explain the unstable WDO advantage.
+
