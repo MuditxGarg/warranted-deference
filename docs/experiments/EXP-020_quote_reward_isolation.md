@@ -97,3 +97,8 @@ near the `no_ev` operating point rather than at the WDO arm above. The hold shif
 appeared in one of four seed 0 runs that include the quote term, which weakens a reading of it as an
 effect of the quote term. The criteria and the verdict above are unchanged. D-029 repeats this pair
 at seeds 1 and 2.
+
+## Follow-up, December 6 (EXP-023)
+
+The shift did not replicate at seeds 1 or 2. Treat the seed 0 shift as seed-specific. Across three seeds
+the deference score difference between WDO and `no_ev` changes sign.

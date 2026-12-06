@@ -31,6 +31,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-020](EXP-020_quote_reward_isolation.md) | 2026-12-06 | Quote reward isolation, full WDO against no_ev, one seed | Quote term did not advance: deference score flat, shift toward holding, quote validity at ceiling in both arms |
 | [EXP-021](EXP-021_optimiser_settings.md) | 2026-12-06 | Dr. GRPO, GDPO and 16 generations with the full WDO reward, one seed | No arm advanced; deference score stayed 0.85 to 0.87 while unwarranted deference and warranted acceptance moved in opposite directions |
 | [EXP-022](EXP-022_reward_term_removal.md) | 2026-12-06 | Outcome-only and no-invariance arms against WDO and no_ev, one seed | Outcome-only switched on every passage (deference score 0.779); the two auxiliary terms jointly credited, neither alone; deference score band prediction failed |
+| [EXP-023](EXP-023_quote_term_seeds.md) | 2026-12-06 | Full WDO against no_ev at seeds 1 and 2 | The seed 0 hold shift did not replicate; deference score difference changes sign across seeds; seed variation is as large as arm differences |
 
 ## Template
 

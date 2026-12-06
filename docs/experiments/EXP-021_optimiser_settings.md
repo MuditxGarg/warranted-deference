@@ -73,3 +73,10 @@ exclude zero in opposite quality directions, and the deference score interval in
 ## Next steps
 
 - D-028 and D-029 are running; D-030 fixes a prediction about the deference score band.
+
+## Follow-up, December 6 (EXP-023)
+
+The full WDO arm at seed 0 used as the baseline here has the lowest unwarranted deference of WDO's three
+seeds (0.043, 0.217, 0.119). The operating-point shifts of the three arms above cannot be separated
+from seed variation, so the reading that the settings move the operating point is withdrawn. The
+verdict that no arm advances is unchanged.
