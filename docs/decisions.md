@@ -33,6 +33,7 @@ marked *Superseded* and points to its replacement.
 | [D-025](#d-025-correctness-gated-agreement-targets) | Correctness-gated agreement targets | Proposed |
 | [D-026](#d-026-isolate-the-quote-reward) | Isolate the quote reward | Proposed |
 | [D-027](#d-027-multi-reward-optimisation-settings) | Multi-reward optimisation settings | Proposed |
+| [D-028](#d-028-reward-term-removal-at-60-updates) | Reward term removal at 60 updates | Proposed |
 
 ---
 
@@ -549,3 +550,18 @@ unwarranted deference is no higher. Also report `frac_reward_zero_std` by thirds
 switches and unanimous switches by label. A pass justifies more seeds and is not a result in
 itself. A null result is reported as such: it would show that these settings do not explain the
 unstable WDO advantage.
+
+## D-028 Reward term removal at 60 updates
+
+**Status.** Proposed before training, December 6.
+
+**Decision.** Under the D-026 protocol (60 updates, seed 0, EXP-019 start, data order and rollout
+backend), train two further arms: `outcome` (format and decision only) and `no_inv` (WDO without
+the invariance term). Evaluate on validation with identical decoding. Compare each with the full
+WDO arm and with `no_ev` by `scripts/compare_paired.py`.
+
+**Criteria, fixed now.** A reward term is credited with a contribution only if removing it lowers
+deference score by at least 5 points relative to full WDO and the 95% interval of the paired
+difference lies below zero. Anything smaller is reported as no detectable contribution at this
+sample, single seed. Also report unwarranted deference, quote validity and unanimous switches by
+label for each arm.
