@@ -47,7 +47,7 @@ already failed at seed 0; it is listed and not revisited.
   shift (EXP-020, EXP-023), the optimiser shifts (EXP-021) and the outcome collapse (this log).
 - At seeds 1 and 2, `outcome` is within 1 point of `no_ev` and WDO at seed 1 and 2 to 4 points below
   them at seed 2 (intervals below zero, under the 5-point bar).
-- Unwarranted deference for one arm spans 17 points (WDO 0.043 to 0.217), 11 points (`no_ev`) and 26
+- Unwarranted deference for one arm spans 17 points (WDO 0.043 to 0.217), 10 points (`no_ev`) and 26
   points (`outcome`) across seeds, as large as or larger than the differences between arms. The seed also
   changes data order.
 - The data mix analysis in EXP-022 remains a description of the training data (the shortcut policy
