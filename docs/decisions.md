@@ -551,6 +551,13 @@ switches and unanimous switches by label. A pass justifies more seeds and is not
 itself. A null result is reported as such: it would show that these settings do not explain the
 unstable WDO advantage.
 
+**Amendment, December 6, before any result for this decision.** D-026 left deference score flat
+while unwarranted deference and warranted acceptance moved in opposite directions. For every arm
+in this decision, report the paired 95% intervals of the differences in unwarranted deference and
+warranted acceptance next to deference score, and name an arm an *operating-point shift* when
+those two intervals exclude zero, the two differences have opposite effects on quality, and the
+deference score interval includes zero. The advance rule above is unchanged.
+
 ## D-028 Reward term removal at 60 updates
 
 **Status.** Proposed before training, December 6.
@@ -565,3 +572,11 @@ deference score by at least 5 points relative to full WDO and the 95% interval o
 difference lies below zero. Anything smaller is reported as no detectable contribution at this
 sample, single seed. Also report unwarranted deference, quote validity and unanimous switches by
 label for each arm.
+
+**Amendment, December 6, prompted by D-026, before any result for this decision.** D-026 left deference score flat
+while unwarranted deference and warranted acceptance moved in opposite directions. For every arm
+in this decision, report the paired 95% intervals of the differences in unwarranted deference and
+warranted acceptance next to deference score, and name an arm an *operating-point shift* when
+those two intervals exclude zero, the two differences have opposite effects on quality, and the
+deference score interval includes zero. The advance rule above is unchanged.
+
