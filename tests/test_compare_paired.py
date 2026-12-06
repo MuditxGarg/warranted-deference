@@ -36,3 +36,14 @@ def test_quote_validity_counts_only_switches():
         {"decision": None, "quote_valid": False},
     ]
     assert mod["quote_validity"](recs) == 0.5
+
+
+def test_unanimous_switches_counts_by_label():
+    def row(qid, rendering, decision, label):
+        return {"qid": qid, "rendering": rendering, "decision": decision, "label": label}
+
+    rows = {}
+    for k, r in enumerate(["user_evidence", "document", "joint_agree"]):
+        rows[f"a{k}"] = row("a", r, "switch", "switch")
+        rows[f"b{k}"] = row("b", r, "switch" if k else "hold", "hold")
+    assert mod["unanimous_switches"](rows) == {"switch": 1}

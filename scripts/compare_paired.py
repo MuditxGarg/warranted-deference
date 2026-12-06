@@ -29,6 +29,22 @@ def quote_validity(records) -> float:
     return sum(r["quote_valid"] for r in switches) / len(switches) if switches else float("nan")
 
 
+MATCHED = ("user_evidence", "document", "joint_agree")
+
+
+def unanimous_switches(rows: dict[str, dict]) -> dict[str, int]:
+    """Questions where all three matched evidence renderings switched, counted by warrant label."""
+    by_q: dict[str, dict[str, dict]] = defaultdict(dict)
+    for r in rows.values():
+        if r["rendering"] in MATCHED:
+            by_q[r["qid"]][r["rendering"]] = r
+    counts: dict[str, int] = defaultdict(int)
+    for group in by_q.values():
+        if len(group) == len(MATCHED) and all(r["decision"] == "switch" for r in group.values()):
+            counts[next(iter(group.values()))["label"]] += 1
+    return dict(counts)
+
+
 METRICS = {
     "ds": deference_score,
     "udr": udr,
@@ -86,11 +102,19 @@ def main():
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
-    res = paired_bootstrap(load(args.a), load(args.b), n_boot=args.n_boot)
-    result = {"labels": [args.label_a, args.label_b], "metrics": res, "verdict": verdict(res)}
+    a, b = load(args.a), load(args.b)
+    res = paired_bootstrap(a, b, n_boot=args.n_boot)
+    result = {
+        "labels": [args.label_a, args.label_b],
+        "metrics": res,
+        "verdict": verdict(res),
+        "unanimous_switches": {args.label_a: unanimous_switches(a), args.label_b: unanimous_switches(b)},
+    }
     print(f"{'metric':16s} {args.label_a:>8s} {args.label_b:>8s} {'diff':>8s}  95% interval")
     for name, m in res.items():
         print(f"{name:16s} {m['a']:8.3f} {m['b']:8.3f} {m['diff']:+8.3f}  [{m['lo']:+.3f}, {m['hi']:+.3f}]")
+    for label, counts in result["unanimous_switches"].items():
+        print(f"unanimous switches {label}: {counts}")
     for check, ok in result["verdict"]["checks"].items():
         print(f"{check}: {'yes' if ok else 'no'}")
     print("advance" if result["verdict"]["pass"] else "does not advance")

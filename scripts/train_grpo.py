@@ -49,6 +49,14 @@ def parse_args(argv=None):
     ap.add_argument("--max-completion", type=int, default=192)
     ap.add_argument("--vllm-mem", type=float, default=0.35)
     ap.add_argument("--generation-backend", choices=("vllm", "transformers"), default="vllm")
+    ap.add_argument("--loss-type", default="dapo", help="TRL loss_type; dr_grpo for Dr. GRPO")
+    ap.add_argument("--scale-rewards", default="group", help="TRL scale_rewards: group, batch or none")
+    ap.add_argument(
+        "--aggregation",
+        choices=("sum_then_normalize", "normalize_then_sum"),
+        default="sum_then_normalize",
+        help="TRL multi_objective_aggregation; normalize_then_sum is GDPO",
+    )
     ap.add_argument("--seed", type=int, default=0)
     add_checkpoint_args(ap)
     args = parse_config_args(ap, argv)
@@ -161,6 +169,9 @@ def main():
         beta=args.beta,
         shuffle_dataset=False,  # keep whole groups in one generation batch
         reward_weights=[w for _, w in pairs],
+        loss_type=args.loss_type,
+        scale_rewards=args.scale_rewards,
+        multi_objective_aggregation=args.aggregation,
         use_vllm=args.generation_backend == "vllm",
         vllm_mode="colocate",
         vllm_gpu_memory_utilization=args.vllm_mem,

@@ -64,3 +64,13 @@ def test_invalid_config_rejected(tmp_path, settings):
 def test_missing_config_rejected(tmp_path):
     with pytest.raises(SystemExit):
         parse_config_args(argparse.ArgumentParser(), ["--config", str(tmp_path / "missing.json")])
+
+
+def test_optimiser_defaults_match_trl_defaults():
+    from trl import GRPOConfig
+
+    args = grpo_args(["--data-dir", "data", "--run-name", "check"])
+    default = GRPOConfig(output_dir="unused")
+    assert args.loss_type == default.loss_type
+    assert args.scale_rewards == default.scale_rewards
+    assert args.aggregation == default.multi_objective_aggregation

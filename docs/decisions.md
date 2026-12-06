@@ -525,24 +525,27 @@ evaluation and is not a result in itself.
 
 ## D-027 Multi-reward optimisation settings
 
-**Status.** Proposed before training.
+**Status.** Proposed before training. Amended December 6, before any run.
 
 **Context.** Most groups carry no reward spread: `frac_reward_zero_std` averaged 0.71, 0.86 and 0.90
-over the thirds of the 60-update WDO run. The reward sums four terms and then scales by the group
-standard deviation. TRL 1.14.2 offers three alternatives: `scale_rewards="none"` and
-`loss_type="dr_grpo"` (Dr. GRPO, arXiv 2503.20783) and
-`multi_objective_aggregation="normalize_then_sum"` (GDPO, arXiv 2601.05242), which normalises each
-reward term within the group before summing so that no term is swamped by another.
+over the thirds of the 60-update WDO run. A group whose summed reward is constant gives no
+advantage, and rescaling cannot change that. Three settings could still matter. Dr. GRPO
+(arXiv 2503.20783) is `scale_rewards="none"` together with `loss_type="dr_grpo"`. GDPO
+(arXiv 2601.05242) is `multi_objective_aggregation="normalize_then_sum"`: it normalises each reward
+term within the group before summing, so a group where the terms vary but cancel in the sum still
+gives a signal. Sixteen generations per prompt raise the chance that a group contains both
+outcomes.
 
-**Decision.** Add three options to `scripts/train_grpo.py` that default to the current behaviour.
-Train three arms of 60 updates each from the EXP-019 start with the full WDO reward, seed 0, same
-data order and rollout backend as the D-026 WDO arm, changing one setting per arm: no scaling,
-`dr_grpo`, `normalize_then_sum`. Evaluate on validation with identical decoding and compare each
-arm with the D-026 WDO arm by the paired bootstrap in `scripts/compare_paired.py`.
+**Decision.** Add options to `scripts/train_grpo.py` whose defaults reproduce the current
+behaviour, with a test that the default `GRPOConfig` is unchanged. Train three arms of 60 updates
+from the EXP-019 start with the full WDO reward, seed 0, and the data order and rollout backend of
+the D-026 WDO arm, changing one setting per arm: Dr. GRPO (both settings), GDPO aggregation, and 16
+generations per prompt (same prompts per step, so twice the completions per step). Evaluate on validation
+with identical decoding and compare each arm with the D-026 WDO arm by `scripts/compare_paired.py`.
 
 **Criteria, fixed now.** An arm advances to further seeds only if it beats the D-026 WDO arm by at
 least 5 points of deference score, the 95% interval of the paired difference lies above zero, and
-unwarranted deference is no higher. Also report `frac_reward_zero_std` by thirds, and quote validity
-on switches. A pass justifies more seeds and is not a result in itself. A null result is reported
-as such: it would show that the optimiser settings do not explain the unstable WDO advantage.
-
+unwarranted deference is no higher. Also report `frac_reward_zero_std` by thirds, quote validity on
+switches and unanimous switches by label. A pass justifies more seeds and is not a result in
+itself. A null result is reported as such: it would show that these settings do not explain the
+unstable WDO advantage.
