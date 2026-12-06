@@ -36,6 +36,7 @@ marked *Superseded* and points to its replacement.
 | [D-028](#d-028-reward-term-removal-at-60-updates) | Reward term removal at 60 updates | Proposed |
 | [D-029](#d-029-replicate-the-quote-term-shift) | Replicate the quote term shift | Proposed |
 | [D-030](#d-030-deference-score-band-and-outcome-seeds) | Deference score band and outcome seeds | Proposed |
+| [D-031](#d-031-off-distribution-evaluation-of-the-nine-adapters) | Off-distribution evaluation of the nine adapters | Proposed |
 
 ---
 
@@ -626,3 +627,25 @@ hold-label questions, unwarranted deference 0.429). The prediction above failed 
 `no_inv`. Collapse replicates at a seed if `outcome` has unwarranted deference of at least 0.30 and
 unanimous switches on at least 35 of the 42 hold-label questions. It replicates overall only if
 this holds at both seeds 1 and 2. Otherwise the seed 0 collapse is reported as seed-specific.
+
+## D-031 Off-distribution evaluation of the nine adapters
+
+**Status.** Proposed December 6, before any evaluation of these adapters on these splits.
+
+**Context.** EXP-020 to EXP-024 compared WDO, `no_ev` and `outcome` at three seeds on validation
+only, and found no effect that held across seeds. The claim of WDO concerns shifts of source and
+template, which validation covers only in part.
+
+**Decision.** Evaluate the nine 60-update adapters (`quote60_{wdo,no_ev,outcome}_s{0,1,2}`) with
+identical greedy decoding on the hard split (`hard.jsonl`, 4,048 rows, D-020) and on the isolated
+test split (`test.jsonl`, 8,602 rows). Neither split was used to choose anything for these adapters.
+Compare the three arm pairs at each seed with `scripts/compare_paired.py` on each split.
+
+**Criteria, fixed now.** Arm A differs from arm B on a split only if the paired deference score
+difference (A minus B) has the same sign at all three seeds, its 95% interval excludes zero at two or
+more seeds, and the smallest of the three absolute differences is at least 2 points. Otherwise report no
+consistent difference. Report per seed, with no averaging across seeds. Per-source results (hard `tool`
+and `agent` with their swapped and ablated cells, and the hold and switch labels) are exploratory and
+support no claim. The same rule is applied to unwarranted deference and warranted acceptance as
+co-reported outcomes. A difference on the hard split that is absent on the test split is reported as
+such.
