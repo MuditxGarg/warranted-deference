@@ -34,6 +34,7 @@ marked *Superseded* and points to its replacement.
 | [D-026](#d-026-isolate-the-quote-reward) | Isolate the quote reward | Proposed |
 | [D-027](#d-027-multi-reward-optimisation-settings) | Multi-reward optimisation settings | Proposed |
 | [D-028](#d-028-reward-term-removal-at-60-updates) | Reward term removal at 60 updates | Proposed |
+| [D-029](#d-029-replicate-the-quote-term-shift) | Replicate the quote term shift | Proposed |
 
 ---
 
@@ -580,3 +581,21 @@ warranted acceptance next to deference score, and name an arm an *operating-poin
 those two intervals exclude zero, the two differences have opposite effects on quality, and the
 deference score interval includes zero. The advance rule above is unchanged.
 
+## D-029 Replicate the quote term shift
+
+**Status.** Proposed before training, December 6.
+
+**Context.** EXP-020 found that full WDO, relative to `no_ev`, held more often at seed 0
+(unwarranted deference down 8.3 points, warranted acceptance down 11.2) with deference score flat.
+One training seed cannot separate that from seed variation.
+
+**Decision.** Repeat the D-026 pair (full WDO and `no_ev`, 60 updates, EXP-019 start, Transformers
+rollouts) at seeds 1 and 2, changing only the seed. The seed also changes the training data order.
+Evaluate on validation and compare each pair with `scripts/compare_paired.py`.
+
+**Criteria, fixed now.** The shift replicates at a seed if the paired difference (WDO minus
+`no_ev`) in unwarranted deference and in warranted acceptance are both below zero with 95%
+intervals that exclude zero. It replicates overall only if it does so at both seeds. If it does not
+replicate at both, report the seed 0 shift as seed-specific. Report deference score, quote
+validity and unanimous switches by label for each pair. The intervals reflect question sampling
+only; the seed-level claim rests on the three seeds taken together.
