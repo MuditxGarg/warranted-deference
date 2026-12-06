@@ -619,3 +619,10 @@ range under 10 points, means the claim is not supported.
 **Decision.** Train `outcome` at seeds 1 and 2 under the D-026 protocol, so that outcome, `no_ev`
 and WDO each have three seeds. Report all nine runs in one table with paired intervals for each
 seed, without averaging across seeds.
+
+**Amendment, December 6, before any outcome result at seeds 1 or 2.** The D-028 outcome arm at
+seed 0 switched on every response that contained a passage (unanimous switches on 42 of 42
+hold-label questions, unwarranted deference 0.429). The prediction above failed for that arm and for
+`no_inv`. Collapse replicates at a seed if `outcome` has unwarranted deference of at least 0.30 and
+unanimous switches on at least 35 of the 42 hold-label questions. It replicates overall only if
+this holds at both seeds 1 and 2. Otherwise the seed 0 collapse is reported as seed-specific.
