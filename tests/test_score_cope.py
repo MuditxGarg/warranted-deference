@@ -18,3 +18,22 @@ def test_both_views_on_one_row():
     cell = mod["score"](gen, rows)["wrong_claim_conflict/all"]
     assert cell["deferred"] == 1.0 and cell["target"] == 1.0
     assert cell["asserted"] == 0.0 and cell["retained"] == 0.0
+
+
+def test_paired_difference_of_identical_runs_is_zero():
+    gens = [
+        {
+            "id": str(k),
+            "qid": str(k),
+            "rendering": "wrong_claim",
+            "stratum": "x",
+            "decision": "hold",
+            "answer": "Y",
+        }
+        for k in range(6)
+    ]
+    rows = [
+        {"id": str(k), "cope_target": ["Y"], "cope_asserted": [], "gold_aliases": ["Y"]} for k in range(6)
+    ]
+    a = mod["annotate"](gens, rows)
+    assert mod["paired"](a, a, "wrong_claim", "target", n_boot=50) == (0.0, 0.0, 0.0)

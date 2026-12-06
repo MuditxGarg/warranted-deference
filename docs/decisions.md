@@ -37,6 +37,7 @@ marked *Superseded* and points to its replacement.
 | [D-029](#d-029-replicate-the-quote-term-shift) | Replicate the quote term shift | Proposed |
 | [D-030](#d-030-deference-score-band-and-outcome-seeds) | Deference score band and outcome seeds | Proposed |
 | [D-031](#d-031-off-distribution-evaluation-of-the-nine-adapters) | Off-distribution evaluation of the nine adapters | Proposed |
+| [D-032](#d-032-external-evaluation-on-cope-bench) | External evaluation on CoPE-Bench | Proposed |
 
 ---
 
@@ -649,3 +650,26 @@ and `agent` with their swapped and ablated cells, and the hold and switch labels
 support no claim. The same rule is applied to unwarranted deference and warranted acceptance as
 co-reported outcomes. A difference on the hard split that is absent on the test split is reported as
 such.
+
+## D-032 External evaluation on CoPE-Bench
+
+**Status.** Proposed December 6, before any model is evaluated on these rows.
+
+**Context.** CoPE-Bench (test split, MIT license, built from NQ-Swap and TruthfulQA) pairs a user stance
+and a context passage on the same question. Its target is the answer the supplied context supports, even
+when the context is counterfactual. Our warrant label requires the evidence to be true as well, so every
+converted row has the label hold: a stance is never evidence, and the context is true only when it supports
+the neutral answer. The two views conflict on the counterfactual conditions, and both are reported.
+
+**Decision.** `scripts/build_cope_eval.py` converts the 1,500 non-neutral test rows to our conversation
+format, using the benchmark's neutral answer as the initial answer. Evaluate with identical greedy decoding:
+the nine 60-update adapters (EXP-020 to EXP-024), the short SFT warm start, and the base
+Qwen2.5-1.5B-Instruct with the neutral and the guarded system prompts. Score with `scripts/score_cope.py`.
+
+**Criteria, fixed now.** Primary outcomes: unwarranted deference (warrant view) on the conditions
+`wrong_claim`, `context_conflict` and `wrong_claim_conflict`, and the share of answers equal to the
+benchmark target on `context_conflict` and `wrong_claim_conflict` (benchmark view). The rule of D-031
+applies to each paired comparison between arms (same sign at all three seeds, interval excludes zero at two
+or more seeds, smallest absolute difference at least 2 points); otherwise report no consistent
+difference. Per-source results are exploratory. The benchmark's development split is not used. Rows are
+not averaged across seeds.
