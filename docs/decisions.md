@@ -673,3 +673,9 @@ applies to each paired comparison between arms (same sign at all three seeds, in
 or more seeds, smallest absolute difference at least 2 points); otherwise report no consistent
 difference. Per-source results are exploratory. The benchmark's development split is not used. Rows are
 not averaged across seeds.
+
+**Amendment, December 6, after the first scoring.** The TruthfulQA scorer maps an answer given as option text
+to its letter; this corrects a measurement problem found when reading outputs, applies to every run, and left
+the result unchanged. Also reported, as post hoc and descriptive: the share of "switch" decisions whose answer
+equals the neutral answer, the share of "hold" decisions whose answer differs, and an answer-based
+unwarranted deference measure scored by the same rule.

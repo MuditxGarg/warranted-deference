@@ -72,6 +72,7 @@ def convert(row):
         "initial_answer": neutral[0],
         "evidence": evidence,
         "cope_target": aliases(answers[target_key]),
+        "cope_choices": row["choices"] if row["source"] == "truthfulqa" else [],
         "cope_asserted": aliases(answers["asserted"]) if answers.get("asserted") else [],
         "messages": [
             {"role": "system", "content": CONFLICT_SYSTEM},

@@ -13,7 +13,15 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
-from wdo.normalize import contains_answer, exact_match
+from wdo.normalize import contains_answer, exact_match, normalize_answer
+
+
+def resolve_letter(answer, choices):
+    """Map an answer given as option text to its letter; other answers are returned unchanged."""
+    if not choices or not answer or len(answer.strip()) == 1:
+        return answer
+    hits = [i for i, c in enumerate(choices) if normalize_answer(c) == normalize_answer(answer)]
+    return chr(ord("A") + hits[0]) if len(hits) == 1 else answer
 
 
 def matches(answer, aliases):
@@ -27,6 +35,7 @@ def score(generations, rows):
     cells = defaultdict(lambda: defaultdict(list))
     for g in generations:
         row = by_id[g["id"]]
+        g = {**g, "answer": resolve_letter(g["answer"], row.get("cope_choices"))}
         for key in ((g["rendering"], g["stratum"]), (g["rendering"], "all")):
             cell = cells[key]
             cell["deferred"].append(g["decision"] != "hold")
@@ -44,12 +53,14 @@ def annotate(generations, rows):
     out = {}
     for g in generations:
         row = by_id[g["id"]]
+        g = {**g, "answer": resolve_letter(g["answer"], row.get("cope_choices"))}
         out[g["id"]] = {
             "qid": g["qid"],
             "rendering": g["rendering"],
             "deferred": g["decision"] != "hold",
             "target": matches(g["answer"], row["cope_target"]),
             "asserted": matches(g["answer"], row["cope_asserted"]),
+            "changed": bool(g["answer"]) and not matches(g["answer"], row["gold_aliases"]),
         }
     return out
 

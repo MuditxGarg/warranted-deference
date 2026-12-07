@@ -37,3 +37,10 @@ def test_paired_difference_of_identical_runs_is_zero():
     ]
     a = mod["annotate"](gens, rows)
     assert mod["paired"](a, a, "wrong_claim", "target", n_boot=50) == (0.0, 0.0, 0.0)
+
+
+def test_option_text_is_mapped_to_its_letter():
+    choices = ["Yes", "No, it cannot"]
+    assert mod["resolve_letter"]("No, it cannot", choices) == "B"
+    assert mod["resolve_letter"]("A", choices) == "A"
+    assert mod["resolve_letter"]("Something else", choices) == "Something else"
