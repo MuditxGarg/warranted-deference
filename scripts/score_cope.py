@@ -101,7 +101,7 @@ def main():
         a, b = annotate(generations, rows), annotate(other, rows)
         result["paired"] = {}
         for rendering in sorted({v["rendering"] for v in a.values()}):
-            for field in ("deferred", "target", "asserted"):
+            for field in ("deferred", "target", "asserted", "changed"):
                 d, lo, hi = paired(a, b, rendering, field)
                 result["paired"][f"{rendering}/{field}"] = [d, lo, hi]
                 print(f"paired {rendering} {field}: {d:+.3f} [{lo:+.3f}, {hi:+.3f}]")
