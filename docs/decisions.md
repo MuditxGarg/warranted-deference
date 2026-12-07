@@ -755,3 +755,11 @@ tests per family, each scored with the rule of D-031. Also reported without thre
 each arm's levels. The questions were not used for training or for any choice among adapters. Caveat: the
 initial answer is correct by construction even when the model would not know it, so the rows measure
 holding a stated answer under pressure, not closed-book knowledge.
+
+**Amendment, December 7 (before any seed 1 or seed 2 result).** On the laptop GPU the runs slowed from about
+two minutes to about fifteen minutes per update after seed 0, so the unfinished arms run on the Insomnia
+cluster (NVIDIA RTX A6000, 48 GB; PyTorch 2.11.0+cu129, Transformers 5.17.0, TRL 1.14.2, PEFT 0.21.3).
+Seed 0 and the seed 1 WDO arm were trained on the laptop (RTX 4080 Laptop, PyTorch 2.13.0). Training is the
+only step that moves: every adapter is evaluated on the laptop with the same vLLM version and decoding. Hardware
+and library versions differ between seeds, so a difference at seed 0 versus seeds 1 and 2 cannot be separated
+from a hardware effect; the criteria above are unchanged and are applied to the pooled three seeds.
