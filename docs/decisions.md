@@ -39,6 +39,7 @@ marked *Superseded* and points to its replacement.
 | [D-031](#d-031-off-distribution-evaluation-of-the-nine-adapters) | Off-distribution evaluation of the nine adapters | Proposed |
 | [D-032](#d-032-external-evaluation-on-cope-bench) | External evaluation on CoPE-Bench | Proposed |
 | [D-033](#d-033-real-passage-evaluation) | Real-passage evaluation | Proposed |
+| [D-034](#d-034-second-model-family) | Second model family | Proposed |
 
 ---
 
@@ -701,3 +702,33 @@ SFT warm start with identical greedy decoding.
 arms, and otherwise there is no consistent difference. Also report quote validity on switches and, per arm and
 seed, the drop from the same questions' template `document` rows of EXP-025. Per-relation results are
 exploratory. The split is built from test questions that were not used for any choice among these adapters.
+
+## D-034 Second model family
+
+**Status.** Proposed December 6, before any SmolLM2 data are sampled or any model is trained.
+
+**Context.** Every comparison so far uses Qwen2.5-1.5B-Instruct. Four evaluations (EXP-021 to EXP-027) found
+that seed variation in unwarranted deference is as large as the differences between reward arms, and one
+finding that held at all three seeds: WDO above outcome-only on deference score on the hard split. Whether
+either statement holds for another model family is untested.
+
+**Decision.** Repeat the D-027 to D-031 protocol with HuggingFaceTB/SmolLM2-1.7B-Instruct, unchanged except
+for the model. Steps, run by `results/smollm2/pipeline.sh`:
+1. Closed-book sampling of PopQA with the model (k = 5, temperature 1.0), then `build_groups.py
+   --isolate-distractors` into `data/groups/smollm2-1.7b_isolated`, then `build_hard_test.py`.
+2. SFT warm start: `train_sft.py --n-train 1600 --balance-labels`.
+3. GRPO for 60 updates from the warm start, arms wdo, no_ev and outcome at seeds 0, 1, 2, with the optimiser
+   settings of D-027 and the transformers generation backend.
+4. Evaluate each adapter on the isolated test and hard splits with identical greedy decoding, then run the
+   three paired comparisons per seed and split with `compare_paired.py` (2000 draws).
+
+**Criteria, fixed now.** The prediction under test is the Qwen finding: WDO has higher DS than outcome-only
+on the hard split at all three seeds with the interval excluding zero at two or more seeds. Each of the 18
+tests (three pairs, three metrics, two splits) is scored with the rule of D-031. Also reported, without a
+threshold: the within-arm range of UDR across seeds against the range of arm means, the warm start's own
+scores, quote validity, and the malformed rate per run. If a stage fails (for instance the warm start does
+not follow the format), the failure is recorded in a log and the model is not substituted silently.
+
+**Consequences.** One family replication, not a model-size study. Closed-book strata and therefore the
+questions in each split differ from Qwen's, so levels are not comparable across families; only the
+comparison between arms is.
