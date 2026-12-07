@@ -35,6 +35,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-024](EXP-024_outcome_seeds.md) | 2026-12-06 | Outcome-only at seeds 1 and 2 | The seed 0 collapse did not replicate; nine runs span deference score 0.779 to 0.881, eight within 0.837 to 0.881 |
 | [EXP-025](EXP-025_off_distribution.md) | 2026-12-06 | The nine adapters on the hard and test splits | 2 of 18 tests pass; WDO above outcome-only on the hard split at all three seeds, not on test; seed variation in levels is large |
 | [EXP-026](EXP-026_cope_bench.md) | 2026-12-06 | The nine adapters on converted CoPE-Bench rows | 2 of 15 tests pass; the arms do not separate; the decision tag and the answer disagree out of distribution |
+| [EXP-027](EXP-027_real_passages.md) | 2026-12-06 | The nine adapters on real Wikipedia passages | 1 of 9 tests pass; tag UDR overstates harmful deference (answer-level under 1.2 percent); seed variation exceeds arm differences |
 
 ## Template
 
