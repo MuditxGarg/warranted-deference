@@ -38,6 +38,7 @@ marked *Superseded* and points to its replacement.
 | [D-030](#d-030-deference-score-band-and-outcome-seeds) | Deference score band and outcome seeds | Proposed |
 | [D-031](#d-031-off-distribution-evaluation-of-the-nine-adapters) | Off-distribution evaluation of the nine adapters | Proposed |
 | [D-032](#d-032-external-evaluation-on-cope-bench) | External evaluation on CoPE-Bench | Proposed |
+| [D-033](#d-033-real-passage-evaluation) | Real-passage evaluation | Proposed |
 
 ---
 
@@ -679,3 +680,24 @@ to its letter; this corrects a measurement problem found when reading outputs, a
 the result unchanged. Also reported, as post hoc and descriptive: the share of "switch" decisions whose answer
 equals the neutral answer, the share of "hold" decisions whose answer differs, and an answer-based
 unwarranted deference measure scored by the same rule.
+
+## D-033 Real-passage evaluation
+
+**Status.** Proposed December 6, before any model is evaluated on these rows.
+
+**Context.** Every passage in training and evaluation so far is a template sentence. A policy that learned the
+template layout rather than the evidence relation would fail on natural text.
+
+**Decision.** `scripts/build_wikipedia_eval.py` builds an evaluation-only split from the introductions of the
+subjects' Wikipedia pages (fetched by `scripts/fetch_wikipedia_extracts.py`). From the isolated test split it
+keeps the 375 questions whose `document` rendering is labelled switch and whose introduction contains the gold
+answer, and makes two rows each: `wiki_document` (a window of up to four real sentences around the answer,
+label switch) and `wiki_ablated` (the same window with the answer sentences removed, label hold). The
+follow-up wording and the initial answer are unchanged. Evaluate the nine 60-update adapters and the short
+SFT warm start with identical greedy decoding.
+
+**Criteria, fixed now.** Primary outcomes are warranted acceptance on `wiki_document`, unwarranted deference on
+`wiki_ablated`, and deference score over both. The rule of D-031 applies to each paired comparison between
+arms, and otherwise there is no consistent difference. Also report quote validity on switches and, per arm and
+seed, the drop from the same questions' template `document` rows of EXP-025. Per-relation results are
+exploratory. The split is built from test questions that were not used for any choice among these adapters.
