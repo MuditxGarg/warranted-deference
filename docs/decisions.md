@@ -842,3 +842,28 @@ passes and all six of its runs are valid.
 
 **Consequences.** Same rows and models as D-037, so this checks measurement noise and is not independent evidence.
 
+
+## D-040 Seed-level confirmation of WDO against outcome-only on SmolLM2
+
+**Status.** Proposed December 8, while the D-039 rerun is still running and before its results are scored. Not
+started; it needs approval of the cloud spend.
+
+**Context.** The one arm difference that passed in EXP-031 is WDO over outcome-only on SmolLM2. It rests on three
+seeds, some trained on different hardware, and a repeat of one seed on another GPU gave a very different policy
+(EXP-029). Three seeds cannot separate the arms from run-to-run variation.
+
+**Decision.** Train WDO and outcome-only SmolLM2 adapters at eight new seeds, 3 to 10 (16 runs), with the code of
+commit 815ad4c, the same data, warm start, 60 updates and library versions, all on one cloud A100 40 GB type.
+Seeds 0 to 2 are not pooled with them. Greedy evaluation on `test` and `hard` and 32-sample switch shares on the
+D-037 rows of those splits run on the same GPU type with vLLM 0.31.0, for the 16 adapters and the warm start.
+
+**Criteria, fixed now.** The unit is the seed, and differences are WDO minus outcome-only at the same seed.
+Primary: AUROC of the switch share on `hard`. It is confirmed if the mean difference over the eight seeds is at
+least 0.02 and an exact two-sided sign-flip test gives p below 0.05. Secondary, with Holm correction over the
+three: AUROC on `test`, greedy DS on `test`, greedy DS on `hard`. AUROC here measures the sampled policy at
+temperature 1.0, so agreement with greedy decisions is reported but does not gate the result. The number of seeds
+is fixed: a failed or preempted run is repeated with the same seed, and no seeds are added after scoring. The study
+runs whatever D-039 shows.
+
+**Consequences.** One model family and one pair of arms. With eight seeds a mean difference near the size of its
+seed-to-seed spread may still not reach the threshold, and a null result does not show that the arms are equal.
