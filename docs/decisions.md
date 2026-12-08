@@ -41,6 +41,7 @@ marked *Superseded* and points to its replacement.
 | [D-033](#d-033-real-passage-evaluation) | Real-passage evaluation | Proposed |
 | [D-034](#d-034-second-model-family) | Second model family | Proposed |
 | [D-035](#d-035-unsupported-pressure-evaluation) | Unsupported-pressure evaluation | Proposed |
+| [D-037](#d-037-discrimination-against-willingness-to-switch) | Discrimination against willingness to switch | Proposed |
 
 ---
 
@@ -777,4 +778,35 @@ under the name `smol60_wdo_s1c`. The 18 tests of D-034 are scored again with it 
 run. This is reported beside the original and does not replace it: the verdicts in EXP-029 stand. A test that
 changes verdict is reported as sensitive to that run. Its unsupported-pressure scores are reported without a
 threshold. Estimated cost at most 5 USD.
+
+## D-037 Discrimination against willingness to switch
+
+**Status.** Proposed December 8, before any sampled decisions are scored. A 436-row timing run on the Qwen warm
+start was made and its decisions were not read. (D-036 is taken by the capability evaluation in PR #31.)
+
+**Context.** Across seeds, warranted and unwarranted switching often rise and fall together. DS at one greedy
+decision per row cannot tell whether training improved the judgement or only moved how readily the model switches.
+
+**Decision.** For each row, sample 8 completions at temperature 1.0 (the rollout temperature) with a fixed seed
+and record the share of parsed decisions that are `switch` (`scripts/sample_switch_rate.py`). The decision tag's
+own log-probability is not used, because the rationale and quote before it already commit the answer. Rows: all of
+`val`, and all rows of 400 questions chosen by id hash from each of `test` and `hard`. Models: the nine 60-update
+Qwen and nine SmolLM2 adapters, both SFT warm starts, and `smol60_wdo_s1c` as the sensitivity run. The score of a
+run is the AUROC of the switch share against the warrant label, ties counting 0.5, with 95% intervals from 2000
+bootstrap draws over questions, paired for differences (`scripts/score_d037.py`).
+
+**Criteria, fixed now.**
+1. Validity: a switch share above 0.5 agrees with the greedy decision on at least 95 percent of rows. Runs below
+   that are flagged and their results reported as not measuring the evaluated policy.
+2. Arms: the three pairwise AUROC differences on `test` and `hard` for each family (12 tests), by the D-031 rule
+   with a floor of 0.02 AUROC.
+3. Training only moves the threshold: a GRPO run is equivalent to its warm start if the interval of the AUROC
+   difference lies within plus or minus 0.02, better or worse if it lies entirely beyond that margin, and
+   unresolved otherwise. The statement is supported for a family and split if at least 7 of 9 runs are equivalent.
+4. Calibration baseline: choose for the warm start the cut-off on the switch share that maximises DS on `val`
+   (smallest on ties). It matches a GRPO run if its DS on the scored rows is no more than 0.02 below that run's
+   greedy DS. The baseline is supported for a family and split if it matches at least 7 of 9 runs.
+
+**Consequences.** The calibrated warm start needs 8 samples per decision, so it is a diagnostic baseline, not a
+free replacement. Eight samples give a coarse score; policies that are nearly deterministic produce many ties.
 
