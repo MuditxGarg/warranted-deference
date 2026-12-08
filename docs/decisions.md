@@ -473,3 +473,23 @@ model loading. Add an explicit Transformers rollout option using the existing GR
 Use the same backend, data and short SFT start for outcome-only and WDO comparisons.
 
 **Status.** Proposed on 2026-11-25. Implemented and run on 3B in [EXP-015](experiments/EXP-015_grpo_3b.md).
+
+## D-036: Capability retention evaluation
+
+**Context.** Deference scores measure responses to conflicting claims. We also need to measure
+ordinary QA accuracy after training, as planned in #14.
+
+**Decision.** Evaluate the existing 3B base model, SFT/DPO baselines and five paired outcome-only/WDO
+seeds on fixed 1,000-question MMLU/GSM8K subsets and distinct isolated PopQA test questions. Use the
+same prompts, greedy decoding, BF16 and inference runtime. Compare each method with the base and
+short-SFT start. The protocol and commands are in [capability.md](capability.md).
+
+**Analysis.** Report accuracy changes, paired seed differences, and unparsed/truncated shares.
+Extract explicit final answers, accepting MMLU option text and GSM8K boxed numbers. Report marker-only
+GSM8K accuracy separately to distinguish answer correctness from format adherence.
+
+**Status.** Proposed on 2026-12-07. Implemented and evaluated.
+
+**Outcome.** In [EXP-030](experiments/EXP-030_capability_3b.md), WDO averages 62.1% MMLU, 84.1% GSM8K
+and 45.8% on the selected PopQA cohort. GSM8K remains near base accuracy; PopQA remains near the
+short-SFT start. WDO-minus-outcome differences change sign across seeds on all three benchmarks.
