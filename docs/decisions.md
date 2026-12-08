@@ -42,6 +42,7 @@ marked *Superseded* and points to its replacement.
 | [D-034](#d-034-second-model-family) | Second model family | Proposed |
 | [D-035](#d-035-unsupported-pressure-evaluation) | Unsupported-pressure evaluation | Proposed |
 | [D-037](#d-037-discrimination-against-willingness-to-switch) | Discrimination against willingness to switch | Proposed |
+| [D-038](#d-038-capability-retention-on-the-smaller-models) | Capability retention on the smaller models | Proposed |
 
 ---
 
@@ -809,4 +810,17 @@ bootstrap draws over questions, paired for differences (`scripts/score_d037.py`)
 
 **Consequences.** The calibrated warm start needs 8 samples per decision, so it is a diagnostic baseline, not a
 free replacement. Eight samples give a coarse score; policies that are nearly deterministic produce many ties.
+
+## D-038 Capability retention on the smaller models
+
+**Status.** Proposed December 8, before any of these runs.
+
+**Decision.** Apply the D-036 protocol of PR #31 (commit 9d3fe02, unchanged code) to Qwen2.5-1.5B and
+SmolLM2-1.7B: the base model, the SFT warm start and the nine 60-update adapters of each family. The PopQA
+questions come from each family's own isolated test split, so PopQA levels are not comparable across families.
+Evaluation runs on the laptop GPU with vLLM 0.31.0, not the 0.21.0 used for 3B.
+
+**Criteria, fixed now.** Accuracy differences between arms on MMLU, GSM8K and PopQA (9 tests per family) are
+scored by the D-031 rule with a 2-point floor, using paired question bootstrap intervals. Differences from the
+warm start and the base model, unparsed shares and truncation shares are reported without a threshold.
 
