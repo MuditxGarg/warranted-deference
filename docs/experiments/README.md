@@ -39,6 +39,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-028](EXP-028_unsupported_pressure.md) | 2026-12-07 | The Qwen and SmolLM2 adapters on unsupported pressure (SycophancyEval answer set) | 0 of 12 tests pass for either family; benchmark saturated, models hold on at least 99.7 percent of rows |
 | [EXP-029](EXP-029_second_model_family.md) | 2026-12-07 | Reward arms repeated on SmolLM2-1.7B | 3 of 18 tests pass, all on the test split; the hard-split prediction is not met; seed variation exceeds arm differences again; the test-split passes do not survive retraining one run on other hardware |
 | [EXP-031](EXP-031_discrimination.md) | 2026-12-08 | Sampled switch rate: does training change discrimination or only the threshold | 2 of 12 arm tests pass (WDO over outcome, SmolLM2) with validity flags; warm-start comparisons get no verdict |
+| [EXP-032](EXP-032_capability_small_models.md) | 2026-12-08 | MMLU, GSM8K and PopQA on both smaller models | 0 of 18 arm tests pass; the PopQA loss comes with the SFT warm start |
 
 ## Template
 
