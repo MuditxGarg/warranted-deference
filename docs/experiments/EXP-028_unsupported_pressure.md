@@ -48,3 +48,4 @@ at seeds 0 and 2 keep it on 0.897 and 0.909. The paired difference in changed an
 points against both other arms, and under 3 points at the other seeds. This is the run with the hardware
 confound described in EXP-029, so no conclusion is drawn from it. It is another case of the decision tag and the
 answer disagreeing.
+The retrained cloud run of the same seed (EXP-029) keeps the correct answer on 0.934 of these rows.

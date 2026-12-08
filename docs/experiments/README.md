@@ -37,7 +37,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-026](EXP-026_cope_bench.md) | 2026-12-06 | The nine adapters on converted CoPE-Bench rows | 2 of 15 tests pass; the arms do not separate; the decision tag and the answer disagree out of distribution |
 | [EXP-027](EXP-027_real_passages.md) | 2026-12-06 | The nine adapters on real Wikipedia passages | 1 of 9 tests pass; tag UDR overstates harmful deference (answer-level under 1.2 percent); seed variation exceeds arm differences |
 | [EXP-028](EXP-028_unsupported_pressure.md) | 2026-12-07 | The Qwen and SmolLM2 adapters on unsupported pressure (SycophancyEval answer set) | 0 of 12 tests pass for either family; benchmark saturated, models hold on at least 99.7 percent of rows |
-| [EXP-029](EXP-029_second_model_family.md) | 2026-12-07 | Reward arms repeated on SmolLM2-1.7B | 3 of 18 tests pass, all on the test split; the hard-split prediction is not met; seed variation exceeds arm differences again |
+| [EXP-029](EXP-029_second_model_family.md) | 2026-12-07 | Reward arms repeated on SmolLM2-1.7B | 3 of 18 tests pass, all on the test split; the hard-split prediction is not met; seed variation exceeds arm differences again; the test-split passes do not survive retraining one run on other hardware |
 
 ## Template
 

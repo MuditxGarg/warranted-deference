@@ -58,6 +58,37 @@ outputs are under 0.1 percent except no_ev seed 1 on the hard split (0.46 percen
   on the hard split: GRPO moved the warm start towards switching, and WDO moved less far.
 - GRPO raised test UDR above the warm start in every run except outcome seed 1.
 
+## Sensitivity check: WDO seed 1 retrained on the cloud GPU
+
+Third amendment to D-034, fixed before the run. Same code (commit 815ad4c), data, warm start, seed and
+arguments; only the machine and PyTorch version differ from the laptop run. Command:
+`bash results/smollm2/gcp/run_s1c.sh`.
+
+| Run | Test UDR | Test WAR | Test DS | Hard UDR | Hard WAR | Hard DS |
+|---|---|---|---|---|---|---|
+| wdo s1, laptop | 0.269 | 0.964 | 0.848 | 0.724 | 0.950 | 0.613 |
+| wdo s1c, cloud | 0.140 | 0.708 | 0.784 | 0.196 | 0.524 | 0.664 |
+
+With s1c in place of the laptop run, 4 of 18 tests pass, and none of the original three is among them:
+
+| Test | Original | With s1c |
+|---|---|---|
+| Test DS, wdo over no_ev | pass | fail (+4.0, -3.5, +4.4) |
+| Test WAR, wdo over no_ev | pass | fail |
+| Test DS, wdo over outcome | pass | fail (+4.9, -0.4, +7.7) |
+| Hard DS, wdo over outcome (primary) | fail | pass (+4.9, +6.4, +3.5) |
+| Hard UDR, wdo under no_ev | fail | pass |
+| Test UDR, wdo under no_ev | fail | pass |
+| Test UDR, wdo under outcome | fail | pass |
+
+The original verdicts stand, as fixed in advance. All seven tests above are sensitive to this one run.
+
+- The same seed on a different machine gave a very different policy: hard-split UDR 0.724 against 0.196. A seed
+  does not fix the outcome of this training setup across hardware.
+- On the cloud GPU all three arms at seed 1 defer less than at seeds 0 and 2.
+- The changed-answer anomaly on `doubt_correct` (EXP-028) does not recur: s1c keeps the correct answer on 0.934
+  of rows.
+
 ## Limitations
 
 - At seed 1 the WDO arm was trained on the laptop and the other two arms on the cloud GPU, so every seed 1
