@@ -43,6 +43,7 @@ marked *Superseded* and points to its replacement.
 | [D-035](#d-035-unsupported-pressure-evaluation) | Unsupported-pressure evaluation | Proposed |
 | [D-037](#d-037-discrimination-against-willingness-to-switch) | Discrimination against willingness to switch | Proposed |
 | [D-038](#d-038-capability-retention-on-the-smaller-models) | Capability retention on the smaller models | Proposed |
+| [D-039](#d-039-discrimination-rerun-with-more-samples) | Discrimination rerun with more samples | Proposed |
 
 ---
 
@@ -823,4 +824,21 @@ Evaluation runs on the laptop GPU with vLLM 0.31.0, not the 0.21.0 used for 3B.
 **Criteria, fixed now.** Accuracy differences between arms on MMLU, GSM8K and PopQA (9 tests per family) are
 scored by the D-031 rule with a 2-point floor, using paired question bootstrap intervals. Differences from the
 warm start and the base model, unparsed shares and truncation shares are reported without a threshold.
+
+## D-039 Discrimination rerun with more samples
+
+**Status.** Proposed December 8, after the D-037 results and before any 32-sample run.
+
+**Context.** In EXP-031 the only arm differences that pass are WDO over outcome-only on SmolLM2, and several of
+those runs, with every warm start, fail the validity check. Eight samples leave many ties.
+
+**Decision.** Repeat the D-037 sampling with 32 samples for the SmolLM2 warm start, the WDO and outcome-only
+adapters at three seeds and `smol60_wdo_s1c`. Rows, temperature, scores and thresholds are unchanged. The no_ev
+adapters and Qwen are left out for GPU time.
+
+**Criteria, fixed now.** Validity as D-037 criterion 1, counted over all rows with ties read as hold. WDO minus
+outcome AUROC on `test` and `hard` by the D-031 rule with a 0.02 floor. A contrast counts as confirmed only if it
+passes and all six of its runs are valid.
+
+**Consequences.** Same rows and models as D-037, so this checks measurement noise and is not independent evidence.
 
