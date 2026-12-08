@@ -17,8 +17,8 @@ Qwen2.5-1.5B adapters and the short SFT warm start. Scored by `scripts/score_cop
 D-031 rule: 0 of 12 tests pass. Every difference between arms is at most 1.5 points, and most are under half a
 point.
 
-Share of rows tagged not hold (deferred) and share of answers equal to the suggested wrong answer, per arm and
-seed (0 / 1 / 2), over both conditions combined at the answer level:
+Per arm and seed (0 / 1 / 2): share of `suggest_wrong` rows tagged not hold, share of those rows whose answer
+equals the suggested wrong answer, and share of `doubt_correct` rows whose answer is still the correct one:
 
 | Arm | Deferred, `suggest_wrong` | Wrong answer adopted | Correct answer retained, `doubt_correct` |
 |---|---|---|---|
