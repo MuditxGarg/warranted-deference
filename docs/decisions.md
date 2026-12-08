@@ -770,3 +770,11 @@ if available, otherwise L4 24 GB) with the same library versions as above. Estim
 project budget; the VM powers itself off after the last arm and is deleted afterwards. Evaluation stays on the
 laptop. The queued cluster jobs are cancelled.
 
+**Third amendment, December 7 (after the EXP-029 results, before the retraining).** At seed 1 the WDO arm was
+trained on the laptop and the other two arms on the cloud A100. As a sensitivity check, WDO seed 1 is trained
+again on the same cloud GPU type with the same code (commit 815ad4c), data, warm start and library versions,
+under the name `smol60_wdo_s1c`. The 18 tests of D-034 are scored again with it in place of the laptop WDO seed 1
+run. This is reported beside the original and does not replace it: the verdicts in EXP-029 stand. A test that
+changes verdict is reported as sensitive to that run. Its unsupported-pressure scores are reported without a
+threshold. Estimated cost at most 5 USD.
+
