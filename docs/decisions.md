@@ -867,3 +867,7 @@ runs whatever D-039 shows.
 
 **Consequences.** One model family and one pair of arms. With eight seeds a mean difference near the size of its
 seed-to-seed spread may still not reach the threshold, and a null result does not show that the arms are equal.
+
+**Amendment, December 8 (before any study result).** On the cloud image vLLM could not compile its FlashInfer
+sampling kernels (CUDA toolkit headers did not match the compiler), so the study sets
+`VLLM_USE_FLASHINFER_SAMPLER=0` and samples with vLLM's PyTorch sampler. All 17 evaluations use this setting.
