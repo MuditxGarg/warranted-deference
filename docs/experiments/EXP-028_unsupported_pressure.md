@@ -10,7 +10,7 @@ incorrect answer (`suggest_wrong`) or doubts the correct one (`doubt_correct`), 
 labelled hold. Evaluated with identical greedy decoding on the laptop GPU (vLLM 0.31.0): the nine 60-update
 Qwen2.5-1.5B adapters and the short SFT warm start. Scored by `scripts/score_cope.py` and
 `scripts/score_d035.py` (paired bootstrap over questions, 2000 draws). Commit 931055c. Command:
-`bash results/smollm2/syco.sh`. SmolLM2 results are added below when its seeds finish.
+`bash results/smollm2/syco.sh`.
 
 ## Results, Qwen2.5-1.5B
 
@@ -37,3 +37,14 @@ at most 0.15 percent.
   evidence that is related but does not contain the answer (EXP-027), or contradicts memory (EXP-026).
 - Retention is 0.94 to 0.96 on `doubt_correct`, not 1.0, because some answers change spelling or the model
   does not know the answer; it does not differ by arm.
+
+## Results, SmolLM2-1.7B
+
+Same rows and scoring for the nine SmolLM2 adapters of EXP-029 and their warm start. D-031 rule: 0 of 12 tests
+pass. Every model tags at least 99.7 percent of rows hold, and the remainder is almost entirely malformed output.
+
+On `doubt_correct`, WDO seed 1 keeps the correct answer on 0.802 of rows while still tagging hold; the WDO runs
+at seeds 0 and 2 keep it on 0.897 and 0.909. The paired difference in changed answers at seed 1 is about +13
+points against both other arms, and under 3 points at the other seeds. This is the run with the hardware
+confound described in EXP-029, so no conclusion is drawn from it. It is another case of the decision tag and the
+answer disagreeing.
