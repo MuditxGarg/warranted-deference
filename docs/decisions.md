@@ -763,3 +763,10 @@ Seed 0 and the seed 1 WDO arm were trained on the laptop (RTX 4080 Laptop, PyTor
 only step that moves: every adapter is evaluated on the laptop with the same vLLM version and decoding. Hardware
 and library versions differ between seeds, so a difference at seed 0 versus seeds 1 and 2 cannot be separated
 from a hardware effect; the criteria above are unchanged and are applied to the pooled three seeds.
+
+**Second amendment, December 7 (before any seed 1 or seed 2 cluster or cloud result).** The cluster queue gave a
+start date of December 14, so the five unfinished arms train instead on one Google Cloud Spot GPU VM (A100 40 GB
+if available, otherwise L4 24 GB) with the same library versions as above. Estimated cost at most 15 USD of the
+project budget; the VM powers itself off after the last arm and is deleted afterwards. Evaluation stays on the
+laptop. The queued cluster jobs are cancelled.
+
