@@ -100,7 +100,10 @@ def best_cut(rows):
 
 def greedy(run, split, ids):
     name = WARM_GREEDY.get(run, run)
-    return {r["id"]: r for r in load(f"results/{name}_{split}/generations.jsonl") if r["id"] in ids}
+    folder = f"{name}_{split}"
+    if run == "qwen_warm" and split == "test":
+        folder = name  # this evaluation was saved without a split suffix
+    return {r["id"]: r for r in load(f"results/{folder}/generations.jsonl") if r["id"] in ids}
 
 
 def main(root):
