@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 from score_d037 import Split, load  # noqa: E402
 
-from wdo.metrics import deference_score  # noqa: E402
+from wdo.metrics import deference_score, udr  # noqa: E402
 
 SEEDS = range(3, 11)
 ARMS = ("wdo", "outcome")
@@ -44,6 +44,38 @@ def ds_of(root, name, split):
     return deference_score(load(root / name / f"{name}_{split}" / "generations.jsonl"))
 
 
+def udr_of(root, name, split):
+    return udr(load(root / name / f"{name}_{split}" / "generations.jsonl"))
+
+
+def spread(root, data, split, metric):
+    """Per-arm values over the seeds for one measure."""
+    out = {}
+    for arm in ARMS:
+        names = [f"smol60_{arm}_s{s}" for s in SEEDS]
+        if metric == "auroc":
+            out[arm] = np.array([auroc_of(root, n, split, data) for n in names])
+        elif metric == "ds":
+            out[arm] = np.array([ds_of(root, n, split) for n in names])
+        else:
+            out[arm] = np.array([udr_of(root, n, split) for n in names])
+    return out
+
+
+def exploratory(root):
+    """Seed noise of each measure, without thresholds (D-040 second amendment)."""
+    for split in ("hard", "test"):
+        data = Split(load(root / "smol_warm" / "samples" / f"{split}.jsonl"), n_boot=0)
+        for metric in ("auroc", "ds", "udr"):
+            v = spread(root, data, split, metric)
+            d = v["wdo"] - v["outcome"]
+            sd_w, sd_o, sd_d = v["wdo"].std(ddof=1), v["outcome"].std(ddof=1), d.std(ddof=1)
+            print(
+                f"explore {split} {metric}: sd wdo {sd_w:.4f} outcome {sd_o:.4f} "
+                f"mean diff {d.mean():+.4f} sd diff {sd_d:.4f} standardized {d.mean() / sd_d:+.2f}"
+            )
+
+
 def main(root):
     root = Path(root)
     results = {}
@@ -70,3 +102,4 @@ def main(root):
 
 if __name__ == "__main__":
     main(sys.argv[1])
+    exploratory(Path(sys.argv[1]))

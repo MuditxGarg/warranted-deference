@@ -41,6 +41,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-031](EXP-031_discrimination.md) | 2026-12-08 | Sampled switch rate: does training change discrimination or only the threshold | 2 of 12 arm tests pass (WDO over outcome, SmolLM2) with validity flags; warm-start comparisons get no verdict |
 | [EXP-032](EXP-032_capability_small_models.md) | 2026-12-08 | MMLU, GSM8K and PopQA on both smaller models | 0 of 18 arm tests pass; the PopQA loss comes with the SFT warm start |
 | [EXP-033](EXP-033_discrimination_32_samples.md) | 2026-12-08 | 32-sample rerun of WDO against outcome-only on SmolLM2 | Hard passes but not on valid runs only; test fails the floor; neither confirmed |
+| [EXP-034](EXP-034_seed_study.md) | 2026-12-09 | Eight seeds of WDO against outcome-only on SmolLM2, one GPU type | No difference (AUROC hard -0.025, p 0.56); seed noise is large for every measure |
 
 ## Template
 
