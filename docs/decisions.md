@@ -871,3 +871,9 @@ seed-to-seed spread may still not reach the threshold, and a null result does no
 **Amendment, December 8 (before any study result).** On the cloud image vLLM could not compile its FlashInfer
 sampling kernels (CUDA toolkit headers did not match the compiler), so the study sets
 `VLLM_USE_FLASHINFER_SAMPLER=0` and samples with vLLM's PyTorch sampler. All 17 evaluations use this setting.
+
+**Second amendment, December 8 (before any study result is read).** An exploratory analysis is added, with no
+pass threshold. For AUROC, greedy DS and greedy UDR on `test` and `hard`, report each arm's standard deviation
+over the eight seeds and the mean paired difference between arms divided by the standard deviation of the paired
+differences. This asks which measure separates the arms with the least seed-to-seed noise. The seed 1 repeat of
+EXP-029 on a second GPU is quoted beside it as a single observation.
