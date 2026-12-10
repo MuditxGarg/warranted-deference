@@ -877,3 +877,20 @@ pass threshold. For AUROC, greedy DS and greedy UDR on `test` and `hard`, report
 over the eight seeds and the mean paired difference between arms divided by the standard deviation of the paired
 differences. This asks which measure separates the arms with the least seed-to-seed noise. The seed 1 repeat of
 EXP-029 on a second GPU is quoted beside it as a single observation.
+
+## D-041 Training dynamics of the GRPO runs
+
+**Status.** Proposed December 10, before any training log is summarised for this purpose. Descriptive, no
+pass thresholds. It answers why the GRPO stage moves the policy little compared with the supervised warm start.
+
+**Decision.** From the per-step logs of all finished 60-update runs (Qwen `quote60_*`, SmolLM2 `smol60_*`
+including the eight-seed study), take for each run the mean over updates 1 to 10 and over updates 51 to 60 of:
+reward, within-group reward standard deviation, the fraction of groups with zero reward variance, policy
+entropy, gradient norm, clip ratio, mean completion length, and the mean of each reward term. Report each
+arm's mean and standard deviation over seeds. Also report each term's weighted standard deviation as a share of
+the sum of weighted standard deviations. For comparison, report the loss at the start and end of the SFT stage
+from its log.
+
+**Consequences.** Logs are per run on mixed hardware, and runs differ in their log version; runs with missing
+or unparsable logs are listed and left out. The terms' weights (0.1, 0.5 and 0.2) are examined only through the
+reward-term shares; no new weight sweep is run.
