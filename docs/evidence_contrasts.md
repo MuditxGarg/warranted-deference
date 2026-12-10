@@ -1,0 +1,74 @@
+# Evidence contrast sampling for GRPO
+
+Emphasize existing supported corrections and subject-swapped controls during GRPO training by
+sampling them in pairs under identical source wording. The four-arm study compares ordinary/contrast
+sampling with outcome-only/WDO rewards.
+
+## Data
+
+Use model-specific, split-isolated groups and the matching short-SFT adapter. Both sampling modes
+exclude ambiguous training rows. Contrast sampling replaces half the four-row blocks with
+supported/swapped pairs through two training sources. Total hold/switch counts match within seed.
+The supported and swapped passages have separate invariance groups. Tool and agent sources are
+reserved for evaluation.
+
+Unpack the archived data with `bash scripts/data_archive.sh unpack`. Use the existing
+`build_groups.py --isolate-distractors`, `build_stress_test.py` and `build_hard_test.py` scripts
+to prepare any missing splits. The starting adapter must be available at the configuration's
+`init_adapter` path.
+
+```bash
+python scripts/build_evidence_contrasts.py --data-dir data/groups/qwen2.5-3b_isolated \
+  --out-dir data/groups/qwen2.5-3b_contrasts
+```
+
+## Train
+
+```bash
+python scripts/train_grpo.py --config configs/evidence_contrasts_3b.json \
+  --run-name evidence60_contrast_wdo_s1 --seed 1 --rewards wdo --contrast-pairs --log-rollouts
+```
+
+Run seeds 0–2 for each combination. Omit `--contrast-pairs` for ordinary sampling and select
+`--rewards outcome` for outcome-only. The resolved settings, row order and adapters are saved
+under `checkpoints/<run>/`. Detailed logging saves completions and reward components without
+changing the objective. 
+
+## Evaluate
+
+Reuse the original test/stress/hard files. The builder saves
+the original validation rows and fixed `paired_val.jsonl` in the generated directory.
+
+```bash
+python scripts/evaluate.py --model Qwen/Qwen2.5-3B-Instruct \
+  --lora checkpoints/evidence60_contrast_wdo_s1/adapter \
+  --data data/groups/qwen2.5-3b_isolated/hard.jsonl \
+  --run-name evidence60_contrast_wdo_s1_hard --batch-size 128
+python scripts/score_evidence_pairs.py data/groups/qwen2.5-3b_isolated/hard.jsonl \
+  results/evidence60_contrast_wdo_s1_hard/generations.jsonl --all-rows
+```
+
+Repeat evaluation and answer scoring for `test`, `stress` and `hard` for all twelve adapters.
+Use `--all-rows` for original splits; omit it for paired-validation inputs. Reports save
+answer retention, correction and hard paired success alongside the existing decision metrics.
+
+## Analyse
+
+```bash
+python scripts/analyze_rollout_groups.py checkpoints/evidence60_contrast_wdo_s1/rollouts.jsonl
+python scripts/summarize_evidence_study.py --results-dir results
+```
+
+The study summary expects the twelve `evidence60_<mode>_<reward>_s<seed>_<split>` directories.
+For another model, provide its groups, matching starting adapter and model ID. The supplied
+configuration and fixed summary describe this three-seed 3B study.
+
+## Outputs
+
+- `data/groups/<tag>/`: filtered training rows, paired validation inputs and data audit.
+- `checkpoints/<run>/`: adapter, resolved settings, sampled row IDs and optional rollout records.
+- `results/<run>_<split>/`: generations, harness metrics and answer metrics.
+- `results/evidence_study.json`: per-run scores and paired-seed sampling effects.
+
+Results for [#33](https://github.com/MuditxGarg/warranted-deference/issues/33) are recorded in
+[EXP-036](experiments/EXP-036_evidence_contrasts.md).

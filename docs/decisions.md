@@ -44,6 +44,7 @@ marked *Superseded* and points to its replacement.
 | [D-037](#d-037-discrimination-against-willingness-to-switch) | Discrimination against willingness to switch | Proposed |
 | [D-038](#d-038-capability-retention-on-the-smaller-models) | Capability retention on the smaller models | Proposed |
 | [D-039](#d-039-discrimination-rerun-with-more-samples) | Discrimination rerun with more samples | Proposed |
+| [D-042](#d-042-evidence-contrast-sampling-for-grpo) | Evidence contrast sampling for GRPO | Proposed |
 
 ---
 
@@ -894,3 +895,16 @@ from its log.
 **Consequences.** Logs are per run on mixed hardware, and runs differ in their log version; runs with missing
 or unparsable logs are listed and left out. The terms' weights (0.1, 0.5 and 0.2) are examined only through the
 reward-term shares; no new weight sweep is run.
+
+## D-042 Evidence contrast sampling for GRPO
+
+**Status.** Proposed for team review. Experiments completed.
+
+**Context.** The ordinary sampler includes subject-swapped controls but does not require a supported correction and its swapped counterpart under identical source wording.
+
+**Decision.** Compare ordinary and contrast sampling under outcome-only and WDO rewards from one 3B short-SFT start. Replace half the four-row blocks with two source-matched evidence pairs, preserving total hold/switch counts. Exclude ambiguous training rows in every arm. Run 60 updates at seeds 0, 1 and 2 and evaluate the fixed test, stress and hard splits.
+
+**Criteria.** The seed-0 validation pilot required a 3-point paired-success gain, at most 2 points of DS loss and malformed share below 1%. Its tool result motivated a separate follow-up.
+Before test/stress/hard evaluation, the follow-up required a positive WDO hard-pair gain at every seed, at least 3 points on average, mean test DS loss at most 2 points and malformed share below 1%.
+
+**Outcome.** The pilot misses its gain threshold. The follow-up passes: WDO hard paired success gains 9.32 points with 1.73 points of mean test DS loss. Outcome-only gains 8.79 points. Detailed rollouts distinguish solved ties from failed sampling. Results are in EXP-036.

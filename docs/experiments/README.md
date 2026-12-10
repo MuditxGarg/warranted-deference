@@ -44,6 +44,8 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-034](EXP-034_seed_study.md) | 2026-12-09 | Eight seeds of WDO against outcome-only on SmolLM2, one GPU type | No difference (AUROC hard -0.025, p 0.56); seed noise is large for every measure |
 | [EXP-035](EXP-035_training_dynamics.md) | 2026-12-10 | Entropy, zero-variance groups and reward-term shares in GRPO logs | Policy is near-deterministic after SFT; 58 to 94 percent of groups carry no signal |
 
+| [EXP-036](EXP-036_evidence_contrasts.md) | 2026-12-09 | Evidence contrast sampling on 3B | Hard paired-answer success gained 9.32 points with WDO and 8.79 with outcome-only GRPO |
+
 ## Template
 
 ```markdown
