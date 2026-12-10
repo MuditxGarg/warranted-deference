@@ -70,7 +70,7 @@ def test_optimiser_defaults_match_trl_defaults():
     from trl import GRPOConfig
 
     args = grpo_args(["--data-dir", "data", "--run-name", "check"])
-    default = GRPOConfig(output_dir="unused")
+    default = GRPOConfig(output_dir="unused", use_cpu=True)
     assert args.loss_type == default.loss_type
     assert args.scale_rewards == default.scale_rewards
     assert args.aggregation == default.multi_objective_aggregation
