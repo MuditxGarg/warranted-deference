@@ -67,7 +67,7 @@ def test_missing_config_rejected(tmp_path):
 
 
 def test_optimiser_defaults_match_trl_defaults():
-    from trl import GRPOConfig
+    GRPOConfig = pytest.importorskip("trl").GRPOConfig
 
     args = grpo_args(["--data-dir", "data", "--run-name", "check"])
     default = GRPOConfig(output_dir="unused", use_cpu=True)
