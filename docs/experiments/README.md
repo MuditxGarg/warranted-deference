@@ -25,6 +25,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-014](EXP-014_twosided_baselines.md) | 2026-11-25 | Oracle SFT and two-sided DPO, 3B | 180-step test DS 91.53 / 17.26; DPO formatting failures prominent |
 | [EXP-015](EXP-015_grpo_3b.md) | 2026-11-26 | 3B outcome-only GRPO and WDO | Test DS 95.36/92.47; hard DS 76.96/79.97 |
 | [EXP-016](EXP-016_screened_grpo_3b.md) | 2026-11-27 | Five-seed screened 3B GRPO with colocated vLLM | Hard DS 76.4 ± 6.1 outcome-only, 71.2 ± 9.9 WDO; no consistent WDO gain |
+| [EXP-017](EXP-017_report_analyses.md) | 2026-12-02 | Strict re-scoring, switch rates by confidence stratum, quote sources | No pre-registered outcome changes; trained policies rarely switch without evidence in any stratum |
 
 ## Template
 
