@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 from wdo.train.checkpoint import add_checkpoint_args, finish_run, prepare_run, write_json
-from wdo.train.runtime import check_vllm, parse_config_args
+from wdo.train.runtime import check_vllm, configure_attention, finite_training_callback, parse_config_args
 
 REWARD_SETS = {
     "outcome": ("wdo_format", "wdo_decision"),
@@ -29,6 +29,7 @@ COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "
 def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--revision", default=None, help="pinned base-model revision")
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--run-name", required=True)
     ap.add_argument("--rewards", choices=sorted(REWARD_SETS), default="wdo")
@@ -105,10 +106,11 @@ def main():
 
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported(including_emulation=False):
         raise RuntimeError("this configuration requires a CUDA GPU with native BF16 support")
+    configure_attention()
     set_seed(args.seed)
     out_dir = Path("checkpoints") / args.run_name
     inputs = [Path(args.data_dir) / "train.jsonl"]
-    inputs += [Path("src/wdo/train/grouped.py"), Path("src/wdo/rewards.py")]
+    inputs += [Path("src/wdo/train/grouped.py"), Path("src/wdo/rewards.py"), Path("src/wdo/train/runtime.py")]
     if args.log_rollouts:
         inputs.append(Path("src/wdo/train/diagnostics.py"))
     if args.contrast_pairs:
@@ -171,18 +173,14 @@ def main():
     if resume is None:
         open(monitor_path, "w").close()
     if args.log_rollouts:
-        from wdo.train.diagnostics import make_rollout_monitor
+        from wdo.train.diagnostics import make_rollout_monitor, trim_rollout_logs
 
         rollout_path = out_dir / "rollouts.jsonl"
         if resume is None:
             rollout_path.write_text("")
         else:
             saved_step = json.loads((Path(resume) / "trainer_state.json").read_text())["global_step"]
-            for log_path in (rollout_path, Path(monitor_path)):
-                batches = log_path.read_text().splitlines()
-                if len(batches) < saved_step:
-                    raise ValueError(f"incomplete diagnostic log: {log_path}")
-                log_path.write_text("\n".join(batches[:saved_step]) + ("\n" if saved_step else ""))
+            trim_rollout_logs((rollout_path, monitor_path), saved_step)
         pairs.append(
             (
                 make_rollout_monitor(
@@ -223,7 +221,7 @@ def main():
         save_total_limit=args.save_total_limit,
         report_to="none",
         seed=args.seed,
-        model_init_kwargs={"dtype": torch.bfloat16, "attn_implementation": "sdpa"},
+        model_init_kwargs={"dtype": torch.bfloat16, "attn_implementation": "sdpa", "revision": args.revision},
     )
     lora = LoraConfig(
         r=args.lora_r,
@@ -235,7 +233,7 @@ def main():
     if args.init_adapter:
         base = AutoModelForCausalLM.from_pretrained(args.model, **cfg.model_init_kwargs)
         model = PeftModel.from_pretrained(base, args.init_adapter, is_trainable=True)
-        extra = {"processing_class": AutoTokenizer.from_pretrained(args.model)}
+        extra = {"processing_class": AutoTokenizer.from_pretrained(args.model, revision=args.revision)}
     else:
         model, extra = args.model, {"peft_config": lora}
     trainer_cls = GRPOTrainer
@@ -263,6 +261,7 @@ def main():
         reward_funcs=[f for f, _ in pairs],
         args=cfg,
         train_dataset=ds,
+        callbacks=[finite_training_callback()],
         **extra,
     )
     write_json(out_dir / "resolved_config.json", cfg.to_dict())

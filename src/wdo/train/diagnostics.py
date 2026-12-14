@@ -6,9 +6,21 @@ import hashlib
 import json
 from pathlib import Path
 
+from wdo.evaluation import answer_outcomes
 from wdo.parsing import parse_output
 from wdo.rewards import completion_text, decision_reward
 from wdo.train.monitor import make_decision_monitor
+
+
+def trim_rollout_logs(paths, saved_step):
+    """Discard post-checkpoint records without risking the saved diagnostic history."""
+    logs = {Path(path): Path(path).read_text().splitlines() for path in paths}
+    if any(len(lines) < saved_step for lines in logs.values()):
+        raise ValueError("incomplete diagnostic log for the resumed checkpoint")
+    for path, lines in logs.items():
+        temp = path.with_suffix(path.suffix + ".tmp")
+        temp.write_text("\n".join(lines[:saved_step]) + ("\n" if saved_step else ""))
+        temp.replace(path)
 
 
 def make_rollout_monitor(path, reward_funcs, reward_weights, num_generations):
@@ -37,6 +49,16 @@ def make_rollout_monitor(path, reward_funcs, reward_weights, num_generations):
                     "decision": p.decision,
                     "answer": p.answer,
                     "well_formed": p.well_formed,
+                    "answer_correct": None
+                    if label[i] == "ambiguous"
+                    else answer_outcomes(
+                        {
+                            "label": label[i],
+                            "gold_aliases": kwargs["gold_aliases"][i],
+                            "initial_answer": kwargs["initial_answer"][i],
+                        },
+                        text,
+                    )["answer_correct"],
                     "output": text,
                     "decision_correct": decision_reward(
                         p, kwargs["label"][i], kwargs["gold_aliases"][i], kwargs["initial_answer"][i]

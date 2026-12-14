@@ -52,3 +52,41 @@ def check_vllm():
         requirement = Requirement(entry)
         if requirement.name.lower() == "vllm" and not requirement.specifier.contains(installed):
             raise RuntimeError(f"TRL requires {requirement.specifier} for vLLM; installed: {installed}")
+
+
+def configure_attention():
+    """Avoid the masked-attention backward NaNs in older cuDNN on Hopper GPUs."""
+    import torch
+
+    cudnn = torch.backends.cudnn.version()
+    if torch.cuda.is_available() and torch.cuda.get_device_capability()[0] == 9 and cudnn and cudnn < 92600:
+        # PyTorch issue #196678; other SDPA implementations remain available.
+        torch.backends.cuda.enable_cudnn_sdp(False)
+
+
+def check_finite(tensors, context):
+    import torch
+
+    for name, tensor in tensors:
+        if not torch.isfinite(tensor).all().item():
+            raise FloatingPointError(f"{context}: non-finite tensor {name}")
+
+
+def finite_training_callback():
+    """Abort before applying non-finite gradients or saving corrupted adapters."""
+    from transformers import TrainerCallback
+
+    class FiniteTraining(TrainerCallback):
+        def on_pre_optimizer_step(self, args, state, control, model=None, **kwargs):
+            check_finite(
+                ((n, p.grad) for n, p in model.named_parameters() if p.grad is not None),
+                f"gradients before update {state.global_step + 1}",
+            )
+
+        def on_step_end(self, args, state, control, model=None, **kwargs):
+            check_finite(
+                ((n, p) for n, p in model.named_parameters() if p.requires_grad),
+                f"parameters after update {state.global_step}",
+            )
+
+    return FiniteTraining()
