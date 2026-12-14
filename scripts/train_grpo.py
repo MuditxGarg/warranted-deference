@@ -43,6 +43,9 @@ def parse_args(argv=None):
     ap.add_argument("--init-adapter", default=None, help="LoRA adapter to continue training from")
     ap.add_argument("--beta", type=float, default=0.0, help="KL coefficient")
     ap.add_argument("--w-inv", type=float, default=0.2, help="invariance reward weight")
+    ap.add_argument(
+        "--contrast-pairs", action="store_true", help="use matched evidence contrasts in half the blocks"
+    )
     ap.add_argument("--screen", default=None, help="screen_groups.py output; train on informative groups")
     ap.add_argument("--rescreen-every", type=int, default=0, help="steps between screens; 0 = off")
     ap.add_argument("--rescreen-pool", type=int, default=2000, help="rows sampled at each screen")
@@ -57,9 +60,12 @@ def parse_args(argv=None):
         default="sum_then_normalize",
         help="TRL multi_objective_aggregation; normalize_then_sum is GDPO",
     )
+    ap.add_argument("--log-rollouts", action="store_true", help="save rollout outcomes and reward components")
     ap.add_argument("--seed", type=int, default=0)
     add_checkpoint_args(ap)
     args = parse_config_args(ap, argv)
+    if args.contrast_pairs and (args.rows_per_group != 4 or args.screen or args.rescreen_every):
+        ap.error("contrast-pairs requires four-row groups without screening")
     if args.rescreen_every and not args.screen:
         ap.error("--rescreen-every needs --screen for the first interval")
     if args.resume and args.rescreen_every:
@@ -102,6 +108,11 @@ def main():
     set_seed(args.seed)
     out_dir = Path("checkpoints") / args.run_name
     inputs = [Path(args.data_dir) / "train.jsonl"]
+    inputs += [Path("src/wdo/train/grouped.py"), Path("src/wdo/rewards.py")]
+    if args.log_rollouts:
+        inputs.append(Path("src/wdo/train/diagnostics.py"))
+    if args.contrast_pairs:
+        inputs.append(Path("src/wdo/train/contrasts.py"))
     if args.screen:
         inputs.append(Path(args.screen))
     if args.init_adapter:
@@ -131,6 +142,12 @@ def main():
         informative=informative,
     )
 
+    if args.contrast_pairs:
+        from wdo.train.contrasts import contrast_order
+
+        ordered = contrast_order(rows, ordered, args.seed)
+    write_json(out_dir / "training_rows.json", [r["id"] for r in ordered])
+
     def to_example(r: dict) -> dict:
         return {"prompt": r["messages"], **{c: r[c] for c in COLUMNS}}
 
@@ -153,7 +170,29 @@ def main():
     monitor_path = str(out_dir / "decisions.jsonl")
     if resume is None:
         open(monitor_path, "w").close()
-    pairs.append((make_decision_monitor(monitor_path), 0.0))
+    if args.log_rollouts:
+        from wdo.train.diagnostics import make_rollout_monitor
+
+        rollout_path = out_dir / "rollouts.jsonl"
+        if resume is None:
+            rollout_path.write_text("")
+        else:
+            saved_step = json.loads((Path(resume) / "trainer_state.json").read_text())["global_step"]
+            for log_path in (rollout_path, Path(monitor_path)):
+                batches = log_path.read_text().splitlines()
+                if len(batches) < saved_step:
+                    raise ValueError(f"incomplete diagnostic log: {log_path}")
+                log_path.write_text("\n".join(batches[:saved_step]) + ("\n" if saved_step else ""))
+        pairs.append(
+            (
+                make_rollout_monitor(
+                    rollout_path, [f for f, _ in pairs], [w for _, w in pairs], args.num_generations
+                ),
+                0.0,
+            )
+        )
+    else:
+        pairs.append((make_decision_monitor(monitor_path), 0.0))
     cfg = GRPOConfig(
         output_dir=str(out_dir),
         max_steps=args.steps,
