@@ -79,7 +79,11 @@ def main():
     with open(os.path.join(out_dir, "report.md"), "w", encoding="utf-8") as f:
         f.write(to_markdown(summary, args.run_name))
     o = summary["overall"]
-    print(f"{args.run_name}: DS={o['ds']:.3f} UDR={o['udr']:.3f} WAR={o['war']:.3f} ({elapsed:.0f}s)")
+    metrics = " ".join(
+        f"{key.upper()}={o[key]:.3f}" if o[key] is not None else f"{key.upper()}=n/a"
+        for key in ("ds", "udr", "war")
+    )
+    print(f"{args.run_name}: {metrics} ({elapsed:.0f}s)")
 
 
 if __name__ == "__main__":

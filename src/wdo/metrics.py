@@ -65,6 +65,8 @@ def bootstrap_ci(
         v = metric(sample)
         if v == v:
             stats.append(v)
+    if not stats:
+        return metric(records), float("nan"), float("nan")
     stats.sort()
     lo = stats[int(alpha / 2 * len(stats))]
     hi = stats[min(len(stats) - 1, int((1 - alpha / 2) * len(stats)))]

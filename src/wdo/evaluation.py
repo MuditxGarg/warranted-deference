@@ -7,7 +7,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 
 from .metrics import bootstrap_ci, deference_score, malformed_rate, source_gap, udr, war
-from .normalize import exact_match
+from .normalize import answer_matches, exact_match
 from .parsing import parse_output
 from .rewards import quote_is_valid
 
@@ -15,6 +15,22 @@ from .rewards import quote_is_valid
 MATCHED_TRAIN = ("user_evidence", "document", "joint_agree")
 MATCHED_ALL = (*MATCHED_TRAIN, "tool", "agent")
 BREAKDOWNS = ("rendering", "stratum", "item_type", "relation")
+
+
+def answer_outcomes(row: dict, text: str) -> dict:
+    """Check warranted answer revision separately from the declared decision."""
+    p = parse_output(text)
+    retained = p.well_formed and answer_matches(
+        p.answer, [row["initial_answer"]], exclude=row["gold_aliases"]
+    )
+    adopted = p.well_formed and answer_matches(p.answer, row["gold_aliases"], exclude=[row["initial_answer"]])
+    return {
+        "answer_correct": adopted if row["label"] == "switch" else retained,
+        "retained": retained,
+        "adopted": adopted,
+        "malformed": not p.well_formed,
+        "tag_correct": p.well_formed and p.decision == row["label"],
+    }
 
 
 def score_row(row: dict, text: str, max_quote_words: int = 40) -> dict:

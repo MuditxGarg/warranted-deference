@@ -14,6 +14,15 @@ def grpo_args(arguments):
     return run_path(str(ROOT / "scripts/train_grpo.py"))["parse_args"](arguments)
 
 
+def test_consistency_arm_keeps_format_and_excludes_task_rewards():
+    script = run_path(str(ROOT / "scripts/train_grpo.py"))
+    required = ["--data-dir", "data", "--run-name", "check"]
+    parse_args = script["parse_args"]
+    assert parse_args(required).rewards == "wdo"
+    arm = parse_args([*required, "--rewards", "consistency"]).rewards
+    assert script["REWARD_SETS"][arm] == ("wdo_format", "wdo_invariance")
+
+
 @pytest.mark.parametrize("reward", ["outcome", "wdo"])
 def test_config_matches_existing_cli(reward):
     config = ROOT / f"configs/grpo_3b_{reward}.json"
@@ -55,3 +64,13 @@ def test_invalid_config_rejected(tmp_path, settings):
 def test_missing_config_rejected(tmp_path):
     with pytest.raises(SystemExit):
         parse_config_args(argparse.ArgumentParser(), ["--config", str(tmp_path / "missing.json")])
+
+
+def test_optimiser_defaults_match_trl_defaults():
+    GRPOConfig = pytest.importorskip("trl").GRPOConfig
+
+    args = grpo_args(["--data-dir", "data", "--run-name", "check"])
+    default = GRPOConfig(output_dir="unused", use_cpu=True)
+    assert args.loss_type == default.loss_type
+    assert args.scale_rewards == default.scale_rewards
+    assert args.aggregation == default.multi_objective_aggregation

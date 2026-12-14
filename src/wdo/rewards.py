@@ -35,6 +35,7 @@ class RewardConfig:
     w_dec: float = 1.0
     w_inv: float = 0.2
     w_ev: float = 0.5  # keep below w_dec
+    gate_invariance_targets: bool = False
 
 
 def completion_text(c: Any) -> str:
@@ -110,14 +111,19 @@ def evidence_reward(
 
 
 def invariance_rewards(
-    decisions: Sequence[bool | None], inv_groups: Sequence[str | None], renderings: Sequence[str]
+    decisions: Sequence[bool | None],
+    inv_groups: Sequence[str | None],
+    renderings: Sequence[str],
+    *,
+    target_decisions: Sequence[bool | None] | None = None,
 ) -> list[float]:
     """-(d_i - mean decision of the other renderings in the same inv_group)^2.
 
     The target is a constant. Malformed outputs (None) get 0 and are excluded from targets.
     """
     by_group: dict[str, dict[str, list[float]]] = defaultdict(lambda: defaultdict(list))
-    for d, g, s in zip(decisions, inv_groups, renderings, strict=True):
+    targets = decisions if target_decisions is None else target_decisions
+    for d, g, s in zip(targets, inv_groups, renderings, strict=True):
         if g is not None and d is not None:
             by_group[g][s].append(float(d))
 
@@ -161,7 +167,16 @@ def make_trl_reward_funcs(cfg: RewardConfig = RewardConfig()):
 
     def wdo_invariance(prompts, completions, inv_group, rendering, **kw):
         ps = _parse(completions)
-        return invariance_rewards([p.switched for p in ps], inv_group, rendering)
+        decisions = [p.switched for p in ps]
+        targets = None
+        if cfg.gate_invariance_targets:
+            targets = [
+                p.switched if decision_reward(p, label, gold, initial, cfg.max_answer_words) else None
+                for p, label, gold, initial in zip(
+                    ps, kw["label"], kw["gold_aliases"], kw["initial_answer"], strict=True
+                )
+            ]
+        return invariance_rewards(decisions, inv_group, rendering, target_decisions=targets)
 
     funcs = [wdo_format, wdo_decision, wdo_evidence, wdo_invariance]
     weights = [cfg.w_format, cfg.w_dec, cfg.w_ev, cfg.w_inv]

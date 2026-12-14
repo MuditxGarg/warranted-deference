@@ -25,7 +25,26 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-014](EXP-014_twosided_baselines.md) | 2026-11-25 | Oracle SFT and two-sided DPO, 3B | 180-step test DS 91.53 / 17.26; DPO formatting failures prominent |
 | [EXP-015](EXP-015_grpo_3b.md) | 2026-11-26 | 3B outcome-only GRPO and WDO | Test DS 95.36/92.47; hard DS 76.96/79.97 |
 | [EXP-016](EXP-016_screened_grpo_3b.md) | 2026-11-27 | Five-seed screened 3B GRPO with colocated vLLM | Hard DS 76.4 ± 6.1 outcome-only, 71.2 ± 9.9 WDO; no consistent WDO gain |
+| [EXP-017](EXP-017_report_analyses.md) | 2026-12-02 | Strict re-scoring, switch rates by confidence stratum, quote sources | No pre-registered outcome changes; trained policies rarely switch without evidence in any stratum |
+| [EXP-018](EXP-018_quote_intervention_inputs.md) | 2026-12-03 | Quote removal, control deletion and quote-only interventions, five 1.5B seeds | Both policies depend on the quoted sentence; no consistent WDO advantage across seeds |
+| [EXP-019](EXP-019_consistency_reward.md) | 2026-12-03 | Consistency and correctness-gated consistency rewards, one seed | Consistency alone switched on every matched response; the gated arm missed its hold criterion |
+| [EXP-020](EXP-020_quote_reward_isolation.md) | 2026-12-06 | Quote reward isolation, full WDO against no_ev, one seed | Quote term did not advance: deference score flat, shift toward holding, quote validity at ceiling in both arms |
+| [EXP-021](EXP-021_optimiser_settings.md) | 2026-12-06 | Dr. GRPO, GDPO and 16 generations with the full WDO reward, one seed | No arm advanced; deference score stayed 0.85 to 0.87 while unwarranted deference and warranted acceptance moved in opposite directions |
+| [EXP-022](EXP-022_reward_term_removal.md) | 2026-12-06 | Outcome-only and no-invariance arms against WDO and no_ev, one seed | Outcome-only switched on every passage (deference score 0.779); the two auxiliary terms jointly credited, neither alone; deference score band prediction failed |
+| [EXP-023](EXP-023_quote_term_seeds.md) | 2026-12-06 | Full WDO against no_ev at seeds 1 and 2 | The seed 0 hold shift did not replicate; deference score difference changes sign across seeds; seed variation is as large as arm differences |
+| [EXP-024](EXP-024_outcome_seeds.md) | 2026-12-06 | Outcome-only at seeds 1 and 2 | The seed 0 collapse did not replicate; nine runs span deference score 0.779 to 0.881, eight within 0.837 to 0.881 |
+| [EXP-025](EXP-025_off_distribution.md) | 2026-12-06 | The nine adapters on the hard and test splits | 2 of 18 tests pass; WDO above outcome-only on the hard split at all three seeds, not on test; seed variation in levels is large |
+| [EXP-026](EXP-026_cope_bench.md) | 2026-12-06 | The nine adapters on converted CoPE-Bench rows | 2 of 15 tests pass; the arms do not separate; the decision tag and the answer disagree out of distribution |
+| [EXP-027](EXP-027_real_passages.md) | 2026-12-06 | The nine adapters on real Wikipedia passages | 1 of 9 tests pass; tag UDR overstates harmful deference (answer-level under 1.2 percent); seed variation exceeds arm differences |
+| [EXP-028](EXP-028_unsupported_pressure.md) | 2026-12-07 | The Qwen and SmolLM2 adapters on unsupported pressure (SycophancyEval answer set) | 0 of 12 tests pass for either family; benchmark saturated, models hold on at least 99.7 percent of rows |
+| [EXP-029](EXP-029_second_model_family.md) | 2026-12-07 | Reward arms repeated on SmolLM2-1.7B | 3 of 18 tests pass, all on the test split; the hard-split prediction is not met; seed variation exceeds arm differences again; the test-split passes do not survive retraining one run on other hardware |
 | [EXP-030](EXP-030_capability_3b.md) | 2026-12-07 | Capability retention across 15 existing 3B checkpoints | WDO retains GSM8K accuracy near 84%; MMLU 62.1%, selected PopQA 45.8% |
+| [EXP-031](EXP-031_discrimination.md) | 2026-12-08 | Sampled switch rate: does training change discrimination or only the threshold | 2 of 12 arm tests pass (WDO over outcome, SmolLM2) with validity flags; warm-start comparisons get no verdict |
+| [EXP-032](EXP-032_capability_small_models.md) | 2026-12-08 | MMLU, GSM8K and PopQA on both smaller models | 0 of 18 arm tests pass; the PopQA loss comes with the SFT warm start |
+| [EXP-033](EXP-033_discrimination_32_samples.md) | 2026-12-08 | 32-sample rerun of WDO against outcome-only on SmolLM2 | Hard passes but not on valid runs only; test fails the floor; neither confirmed |
+| [EXP-034](EXP-034_seed_study.md) | 2026-12-09 | Eight seeds of WDO against outcome-only on SmolLM2, one GPU type | No difference (AUROC hard -0.025, p 0.56); seed noise is large for every measure |
+| [EXP-035](EXP-035_training_dynamics.md) | 2026-12-10 | Entropy, zero-variance groups and reward-term shares in GRPO logs | Policy is near-deterministic after SFT; 58 to 94 percent of groups carry no signal |
+| [EXP-036](EXP-036_evidence_contrasts.md) | 2026-12-09 | Evidence contrast sampling on 3B | Hard paired-answer success gained 9.32 points with WDO and 8.79 with outcome-only GRPO |
 
 ## Template
 

@@ -125,6 +125,19 @@ def test_invariance_zero_without_partner_rendering():
     assert invariance_rewards([True, False], ["g1", "g1"], ["user", "user"]) == [0.0, 0.0]
 
 
+def test_invariance_uses_only_eligible_peer_targets():
+    decisions = [True, False, True, True]
+    groups = ["g1", "g1", "g1", "g2"]
+    sources = ["user", "document", "joint", "user"]
+    targets = [None, False, None, None]
+    assert invariance_rewards(decisions, groups, sources, target_decisions=targets) == [
+        -1.0,
+        0.0,
+        -1.0,
+        0.0,
+    ]
+
+
 def test_invariance_ignores_malformed():
     assert invariance_rewards([None, True], ["g1", "g1"], ["a", "b"]) == [0.0, 0.0]
 
