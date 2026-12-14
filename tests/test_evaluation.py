@@ -50,6 +50,15 @@ def test_malformed_outputs_count_as_decision_errors(text):
     assert summary["overall"]["war"] == summary["overall"]["ds"] == 0.0
 
 
+def test_removal_only_split_reports_undefined_metrics():
+    record = score_row(_row(0, "hard_tool", "hold", held_out=True), _out("hold", "X"))
+    summary = summarize([record], n_boot=10)
+    assert summary["overall"]["udr_ci"] == [0.0, 0.0]
+    assert summary["overall"]["war_ci"] == [None, None]
+    assert summary["overall"]["ds"] is None
+    assert "| DS | – |" in to_markdown(summary, "Removal")
+
+
 def test_summarize_perfect_policy():
     records = []
     for i in range(30):
