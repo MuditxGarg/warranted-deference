@@ -38,12 +38,12 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-027](EXP-027_real_passages.md) | 2026-12-06 | The nine adapters on real Wikipedia passages | 1 of 9 tests pass; tag UDR overstates harmful deference (answer-level under 1.2 percent); seed variation exceeds arm differences |
 | [EXP-028](EXP-028_unsupported_pressure.md) | 2026-12-07 | The Qwen and SmolLM2 adapters on unsupported pressure (SycophancyEval answer set) | 0 of 12 tests pass for either family; benchmark saturated, models hold on at least 99.7 percent of rows |
 | [EXP-029](EXP-029_second_model_family.md) | 2026-12-07 | Reward arms repeated on SmolLM2-1.7B | 3 of 18 tests pass, all on the test split; the hard-split prediction is not met; seed variation exceeds arm differences again; the test-split passes do not survive retraining one run on other hardware |
+| [EXP-030](EXP-030_capability_3b.md) | 2026-12-07 | Capability retention across 15 existing 3B checkpoints | WDO retains GSM8K accuracy near 84%; MMLU 62.1%, selected PopQA 45.8% |
 | [EXP-031](EXP-031_discrimination.md) | 2026-12-08 | Sampled switch rate: does training change discrimination or only the threshold | 2 of 12 arm tests pass (WDO over outcome, SmolLM2) with validity flags; warm-start comparisons get no verdict |
 | [EXP-032](EXP-032_capability_small_models.md) | 2026-12-08 | MMLU, GSM8K and PopQA on both smaller models | 0 of 18 arm tests pass; the PopQA loss comes with the SFT warm start |
 | [EXP-033](EXP-033_discrimination_32_samples.md) | 2026-12-08 | 32-sample rerun of WDO against outcome-only on SmolLM2 | Hard passes but not on valid runs only; test fails the floor; neither confirmed |
 | [EXP-034](EXP-034_seed_study.md) | 2026-12-09 | Eight seeds of WDO against outcome-only on SmolLM2, one GPU type | No difference (AUROC hard -0.025, p 0.56); seed noise is large for every measure |
 | [EXP-035](EXP-035_training_dynamics.md) | 2026-12-10 | Entropy, zero-variance groups and reward-term shares in GRPO logs | Policy is near-deterministic after SFT; 58 to 94 percent of groups carry no signal |
-
 | [EXP-036](EXP-036_evidence_contrasts.md) | 2026-12-09 | Evidence contrast sampling on 3B | Hard paired-answer success gained 9.32 points with WDO and 8.79 with outcome-only GRPO |
 
 ## Template

@@ -1,0 +1,16 @@
+# name	adapter path; none selects the base model
+base	none
+full_sft	checkpoints/qwen2.5-3b_baselines_sft_s0/adapter
+short_sft	checkpoints/qwen2.5-3b_grpo180_sft_short/adapter
+sft180	checkpoints/qwen2.5-3b_baselines180_sft_s0/adapter
+dpo180	checkpoints/qwen2.5-3b_baselines180_dpo_s0/adapter
+outcome_s0	checkpoints/qwen2.5-3b_screened180_v2_outcome_s0/adapter
+wdo_s0	checkpoints/qwen2.5-3b_screened180_v2_wdo_s0/adapter
+outcome_s1	checkpoints/qwen2.5-3b_screened180_v2_outcome_s1/adapter
+wdo_s1	checkpoints/qwen2.5-3b_screened180_v2_wdo_s1/adapter
+outcome_s2	checkpoints/qwen2.5-3b_screened180_v2_outcome_s2/adapter
+wdo_s2	checkpoints/qwen2.5-3b_screened180_v2_wdo_s2/adapter
+outcome_s3	checkpoints/qwen2.5-3b_screened180_v2_outcome_s3/adapter
+wdo_s3	checkpoints/qwen2.5-3b_screened180_v2_wdo_s3/adapter
+outcome_s4	checkpoints/qwen2.5-3b_screened180_v2_outcome_s4/adapter
+wdo_s4	checkpoints/qwen2.5-3b_screened180_v2_wdo_s4/adapter
