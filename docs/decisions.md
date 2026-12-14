@@ -45,6 +45,7 @@ marked *Superseded* and points to its replacement.
 | [D-038](#d-038-capability-retention-on-the-smaller-models) | Capability retention on the smaller models | Proposed |
 | [D-039](#d-039-discrimination-rerun-with-more-samples) | Discrimination rerun with more samples | Proposed |
 | [D-042](#d-042-evidence-contrast-sampling-for-grpo) | Evidence contrast sampling for GRPO | Proposed |
+| [D-043](#d-043-format-only-sft-warm-start) | Format-only SFT warm start | Proposed |
 
 ---
 
@@ -928,3 +929,47 @@ reward-term shares; no new weight sweep is run.
 Before test/stress/hard evaluation, the follow-up required a positive WDO hard-pair gain at every seed, at least 3 points on average, mean test DS loss at most 2 points and malformed share below 1%.
 
 **Outcome.** The pilot misses its gain threshold. The follow-up passes: WDO hard paired success gains 9.32 points with 1.73 points of mean test DS loss. Outcome-only gains 8.79 points. Detailed rollouts distinguish solved ties from failed sampling. Results are in EXP-036.
+
+## D-043 Format-only SFT warm start
+
+**Status.** Proposed December 11, for team review. Experiments completed.
+
+**Context.** EXP-035 observes low entropy and frequent reward ties after oracle SFT. EXP-036 shows
+that most late ties are correct, while failed tied groups often lack a warranted sampled answer.
+The pilot tests whether removing oracle SFT supervision creates more useful exploration and
+increases WDO's advantage over outcome-only GRPO.
+
+**Decision.** Use Qwen2.5-1.5B-Instruct at one pinned revision and one GPU type/software environment.
+Train oracle and format-only starts on the same 1,600 rows for 100 updates. If format-only validation
+parseability is below 95%, make one fresh 200-update attempt for both starts, using new names and
+cosine schedules spanning 200 updates. Select the longer pair only if it reaches 95%; otherwise
+record feasibility failure before GRPO. Selection uses validation formatting alone and is fixed
+before test/hard scoring. Both rewards use the same selected pair. Format targets use
+unfiltered base-model content with loss only on structural tags, whitespace and EOS. Oracle labels
+and answers are excluded from target construction. Assign balanced structural schemas by a fixed
+ID hash independently of base-model decisions. Run both rewards from both starts for 60 GRPO
+updates at seeds 0–2, twelve runs total. See `docs/format_start.md` for the exact construction.
+
+**Criteria.** Gate 1 requires format-start entropy at least 0.10 on a fixed eight-sample training
+probe before GRPO, fewer than 50% zero-variance groups at updates 1–20 and fewer than 70% at
+41–60, and validation parseability at least 95%. Apply training-window and final-parseability
+thresholds to three-seed means separately for each reward. The starting adapter must also meet
+95% parseability. Report correct, wrong and mixed ties and warranted-answer coverage.
+
+Gate 2 requires WDO-minus-outcome hard AUROC gains of at least 0.02 at every seed, with paired
+95% question-bootstrap intervals entirely above zero at two or more seeds. Use 32 samples at
+temperature 1 on 400 ID-hash-selected questions and 2,000 bootstrap draws. Reuse D-037 scoring:
+unparsed decisions are excluded from each switch share; an entirely unparsed row scores 0.5.
+Report greedy DS, UDR and WAR as secondary outcomes, plus the change in the WDO-minus-outcome
+contrast between warm starts. EXP-035 is historical context; the new oracle-start runs are controls.
+Record repeated question text across split-disjoint IDs (D-016). Report secondary hard AUROC and
+test/hard DS after excluding text matches to the training pool, using the same saved outputs.
+
+**Interpretation.** Passing both gates advances the pilot to confirmation. Gate 1 alone supports
+improved measured training conditions. If it fails, separate formatting failure, low initial
+entropy, solved ties, failed ties and reward ties across differing correctness before selecting
+the next intervention. The matched comparison estimates the effect of the warm-start recipe.
+
+**Outcome.** Both starts use the predefined 200-update recovery. Initial format-only entropy reaches
+0.4901, but late WDO ties reach 93.75% and hard WAR is zero at all three seeds. Both gates fail.
+The results and reward breakdown are recorded in [EXP-037](experiments/EXP-037_format_only_sft.md).

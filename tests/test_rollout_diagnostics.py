@@ -2,8 +2,23 @@
 
 import json
 
+import pytest
+
 from wdo.rewards import RewardConfig, make_trl_reward_funcs
-from wdo.train.diagnostics import make_rollout_monitor
+from wdo.train.diagnostics import make_rollout_monitor, trim_rollout_logs
+
+
+def test_resume_logs_trim_to_checkpoint_and_remain_restartable(tmp_path):
+    paths = [tmp_path / "rollouts.jsonl", tmp_path / "decisions.jsonl"]
+    for path in paths:
+        path.write_text("{}\n{}\n{}\n")
+    trim_rollout_logs(paths, 2)
+    trim_rollout_logs(paths, 2)
+    assert all(path.read_text() == "{}\n{}\n" for path in paths)
+    paths[1].write_text("{}\n")
+    with pytest.raises(ValueError, match="incomplete"):
+        trim_rollout_logs(paths, 2)
+    assert paths[0].read_text() == "{}\n{}\n"
 
 
 def test_rollout_log_preserves_objective_and_prompt_groups(tmp_path):
@@ -55,3 +70,6 @@ def test_tied_groups_distinguish_failed_and_solved_outcomes():
         batch[-1]["prompt_hash"] = batch[-2]["prompt_hash"]
     counts = classify([batch], 2)["all"]
     assert counts == {"tied/all_correct": 1, "tied/all_wrong": 1, "tied/mixed": 1, "varying/mixed": 1}
+    for record in batch:
+        record["label"] = "ambiguous"
+    assert classify([batch], 2)["all"] == {"tied/ambiguous": 3, "varying/ambiguous": 1}

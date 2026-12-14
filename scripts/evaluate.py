@@ -17,9 +17,11 @@ from wdo.prompts import apply_prompting
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-3B-Instruct")
+    ap.add_argument("--revision", default=None)
     ap.add_argument("--lora", default=None, help="path to a LoRA adapter")
     ap.add_argument("--data", required=True)
     ap.add_argument("--run-name", required=True)
+    ap.add_argument("--output-root", default="results")
     ap.add_argument("--system-prompt", choices=["neutral", "guarded"], default="neutral")
     ap.add_argument("--framing", choices=["none", "third_person"], default="none")
     ap.add_argument("--max-tokens", type=int, default=256)
@@ -39,6 +41,8 @@ def main():
 
     llm = LLM(
         model=args.model,
+        revision=args.revision,
+        tokenizer_revision=args.revision,
         gpu_memory_utilization=args.gpu_mem,
         max_model_len=2048,
         seed=0,
@@ -69,7 +73,7 @@ def main():
     summary = summarize(records, n_boot=args.n_boot)
     summary["config"] = {**vars(args), "n_rows": len(rows), "generation_seconds": round(elapsed)}
 
-    out_dir = os.path.join("results", args.run_name)
+    out_dir = os.path.join(args.output_root, args.run_name)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "generations.jsonl"), "w", encoding="utf-8") as f:
         for r in records:

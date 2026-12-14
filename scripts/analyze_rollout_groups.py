@@ -21,6 +21,8 @@ def classify_groups(batches, num_generations=8):
                 rewards = [r["total_reward"] for r in group]
                 tied = max(rewards) - min(rewards) < 1e-8
                 outcome = "all_correct" if correct == len(group) else "all_wrong" if correct == 0 else "mixed"
+                if group[0].get("label") == "ambiguous":
+                    outcome = "ambiguous"
                 counts[("tied/" if tied else "varying/") + outcome] += 1
         result[phase] = dict(counts)
     return result

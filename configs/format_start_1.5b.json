@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "steps": 60,
+  "groups_per_step": 4,
+  "rows_per_group": 4,
+  "switch_share": 0.5,
+  "num_generations": 8,
+  "micro_batch": 16,
+  "lr": 0.00002,
+  "lora_r": 16,
+  "beta": 0.0,
+  "w_inv": 0.2,
+  "max_completion": 192,
+  "vllm_mem": 0.35,
+  "generation_backend": "vllm",
+  "loss_type": "dapo",
+  "scale_rewards": "group",
+  "aggregation": "sum_then_normalize",
+  "save_steps": 20,
+  "save_total_limit": 2
+}

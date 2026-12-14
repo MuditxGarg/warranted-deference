@@ -40,7 +40,13 @@ def latest_checkpoint(out_dir: Path) -> str | None:
         if p.is_dir() and p.name.removeprefix("checkpoint-").isdigit():
             required = ("trainer_state.json", "optimizer.pt", "scheduler.pt", "rng_state.pth")
             if all((p / name).is_file() for name in required) and any(p.glob("*.safetensors")):
-                candidates.append(p)
+                # Trainer state is written after weights, optimizer and RNG state.
+                try:
+                    state = json.loads((p / "trainer_state.json").read_text())
+                except json.JSONDecodeError:
+                    continue
+                if state.get("global_step") == int(p.name.split("-")[-1]):
+                    candidates.append(p)
     return str(max(candidates, key=lambda p: int(p.name.split("-")[-1]))) if candidates else None
 
 
@@ -96,6 +102,11 @@ def check_lengths(examples: list[dict], tokenizer, max_length: int = 1024):
 
 
 def finish_run(trainer, out_dir: Path, args: dict, counts: dict):
+    from wdo.train.runtime import check_finite
+
+    check_finite(
+        ((n, p) for n, p in trainer.model.named_parameters() if p.requires_grad), "completed adapter"
+    )
     adapter = out_dir / "adapter"
     trainer.save_model(str(adapter))
     trainer.processing_class.save_pretrained(str(adapter))
