@@ -1,7 +1,7 @@
 """Re-score saved GRPO rollouts with a different invalid-quote reward.
 
-Static replay: the sampled completions are fixed, so this shows the learning signal the first updates would have
-received, not the policy that training would reach.
+Static replay: the sampled completions are fixed, so this shows the learning signal the first updates
+would have received, not the policy that training would reach.
 """
 
 import argparse
