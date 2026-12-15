@@ -47,6 +47,7 @@ marked *Superseded* and points to its replacement.
 | [D-042](#d-042-evidence-contrast-sampling-for-grpo) | Evidence contrast sampling for GRPO | Proposed |
 | [D-043](#d-043-format-only-sft-warm-start) | Format-only SFT warm start | Proposed |
 | [D-044](#d-044-invalid-quote-penalty-on-the-format-only-start) | Invalid-quote penalty on the format-only start | Proposed |
+| [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Proposed |
 
 ---
 
@@ -1022,3 +1023,30 @@ reported as a result.
 **Outcome.** The format-only start failed the warm-start gate under both prefixes (best 88.7%), so D-044 ends as
 a feasibility failure and no GRPO run was trained. Identical repeats differed by up to 57 points in validation
 parseability. Details are in [EXP-038](experiments/EXP-038_invalid_quote_penalty.md).
+
+## D-045 Invalid-quote penalty from the EXP-037 start
+
+**Status.** Proposed December 15, before any run. Tracked in issue #37.
+
+**Context.** D-044 could not test the penalty because format-only starts trained on A100 failed the warm-start
+gate, and identical repeats differed by up to 57 points (EXP-038). The start that collapsed in EXP-037 is saved.
+Training all arms from that exact adapter removes warm-start variation and tests the penalty where the collapse
+was observed.
+
+**Decision.** Start from the EXP-037 format-only adapter `format60_h100_format_sft200`. The D-043 data is rebuilt
+with `scripts/run_format_start.sh prepare`, and the data files and adapter are checked against
+`configs/d045_start.sha256` before any training. Train `wdo_q0`, `wdo` and `outcome` for 60 GRPO updates with
+`configs/format_start_1.5b.json` at seeds 0 to 2 (nine runs), on one Google Cloud Spot A100 80 GB with the D-044
+runtime (EXP-038). Evaluation follows D-043. The `wdo` and `outcome` runs here are the controls; the EXP-037 runs
+from the same adapter on H100 are reported beside them as a hardware comparison, without a gate. Seeds are fixed:
+a preempted run resumes at the same seed. VM time is capped at 14 hours.
+
+**Criteria, fixed now.** As D-044. P1: `wdo_q0` minus `wdo` hard AUROC is at least 0.02 at every seed, with the
+paired 95% question-bootstrap interval above zero at two or more seeds. P2: a run is collapsed if greedy hard WAR
+is below 5%; the penalty explains the collapse if `wdo` collapses at two or more seeds and `wdo_q0` at none. If
+`wdo` collapses at fewer than two seeds, P2 is not testable. Secondary, no gate: `wdo_q0` minus `outcome` hard
+AUROC under the P1 rule; greedy DS, UDR and WAR on test and hard; tied groups in updates 1-20 and 41-60; the
+share of declared training switches with a valid quote.
+
+**Interpretation.** As D-044.
+
