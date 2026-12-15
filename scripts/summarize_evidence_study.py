@@ -9,13 +9,15 @@ from statistics import mean, stdev
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results-dir", default="results")
+    ap.add_argument("--prefix", default="evidence60")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     args = ap.parse_args()
     root = Path(args.results_dir)
     runs = {}
-    for seed in (0, 1, 2):
+    for seed in args.seeds:
         for mode in ("ordinary", "contrast"):
             for arm in ("outcome", "wdo"):
-                name = f"evidence60_{mode}_{arm}_s{seed}"
+                name = f"{args.prefix}_{mode}_{arm}_s{seed}"
                 scores = {}
                 for split in ("test", "stress", "hard"):
                     folder = root / f"{name}_{split}"
@@ -32,9 +34,9 @@ def main():
     changes = {}
     for arm in ("outcome", "wdo"):
         differences, test_changes = [], []
-        for seed in (0, 1, 2):
-            a = runs[f"evidence60_contrast_{arm}_s{seed}"]
-            b = runs[f"evidence60_ordinary_{arm}_s{seed}"]
+        for seed in args.seeds:
+            a = runs[f"{args.prefix}_contrast_{arm}_s{seed}"]
+            b = runs[f"{args.prefix}_ordinary_{arm}_s{seed}"]
             differences.append(a["hard_pair_success"] - b["hard_pair_success"])
             test_changes.append(a["test"]["ds"] - b["test"]["ds"])
         changes[arm] = {
