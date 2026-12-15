@@ -1050,3 +1050,11 @@ share of declared training switches with a valid quote.
 
 **Interpretation.** As D-044.
 
+
+**Outcome.** P1 and P2 both fail. All six `wdo_q0` and `wdo` runs collapse to holding (hard WAR 0.00%, hard
+AUROC 49.93-50.12%), so the P1 differences (+0.12, -0.07, +0.00 points) compare constant policies. `outcome`
+collapses at seed 0 and learns at seeds 1 and 2 (83.60 and 85.90), as in EXP-037. The penalty does not explain
+the collapse. A diagnosis made after scoring finds that this start never produces a quote that earns +1, so the
+evidence term rewards nothing, and that without the penalty the invariance term alone makes switching
+disadvantaged, because it favors the start's majority decision. Details are in
+[EXP-039](experiments/EXP-039_penalty_from_exp037_start.md).
