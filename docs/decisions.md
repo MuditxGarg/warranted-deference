@@ -1009,3 +1009,12 @@ a preempted run resumes at the same seed and no seeds are added. VM time is capp
 **Interpretation.** P1 and P2 together support the penalty as the cause. P2 alone means removing the penalty
 restores switching but not discrimination. If neither passes, the penalty is not the sole cause, and the
 invariance and decision terms remain to be separated.
+
+**Amendment, December 14 (after the warm-start gate, before any GRPO run).** On the A100 80 GB the format-only
+start reached 27.8% validation parseability after 100 updates and 88.7% after 200 (prefix `d044b`), so the
+D-043 rule stopped the study before GRPO. EXP-037 reached 12.0% and 96.3% on H100. One further attempt is added:
+both starts are trained fresh for 300 updates with a cosine schedule over 300, under a new prefix that repeats
+the 100- and 200-update attempts. The 300-update pair is selected only if format-only validation parseability
+reaches 95%; otherwise D-044 ends as a feasibility failure with no GRPO runs. The selected start then differs
+from the EXP-037 recipe, so the `wdo` arm of this study, not EXP-037, is the control. The `d044b` attempts are
+reported as a result.

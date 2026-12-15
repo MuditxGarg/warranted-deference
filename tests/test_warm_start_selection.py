@@ -112,3 +112,27 @@ def test_mismatched_settings_and_changed_selected_evidence_are_rejected(tmp_path
     validation.write_text("changed")
     with pytest.raises(ValueError, match="selection evidence changed"):
         select_warm_starts(root, "pilot", 100, checkpoints)
+
+
+def test_extension_allows_one_300_update_attempt_after_failed_recovery(tmp_path):
+    root, checkpoints = tmp_path / "study", tmp_path / "checkpoints"
+    make_pair(root, checkpoints, 100, 5)
+    select_warm_starts(root, "pilot", 100, checkpoints, extend=True)
+    make_pair(root, checkpoints, 200, 17)
+    assert select_warm_starts(root, "pilot", 200, checkpoints, extend=True)["status"] == "format_failed"
+    make_pair(root, checkpoints, 300, 19)
+    assert select_warm_starts(root, "pilot", 300, checkpoints)["status"] == "format_failed"
+    chosen = select_warm_starts(root, "pilot", 300, checkpoints, extend=True)
+    assert chosen["status"] == "selected"
+    assert chosen["sft_steps"] == 300
+    assert set(chosen["attempts"]) == {"100", "200", "300"}
+    assert select_warm_starts(root, "pilot", 300, checkpoints, extend=True) == chosen
+
+
+def test_extension_is_refused_without_a_failed_200_attempt(tmp_path):
+    root, checkpoints = tmp_path / "study", tmp_path / "checkpoints"
+    make_pair(root, checkpoints, 100, 5)
+    select_warm_starts(root, "pilot", 100, checkpoints)
+    make_pair(root, checkpoints, 300, 19)
+    with pytest.raises(ValueError, match="100 updates first"):
+        select_warm_starts(root, "pilot", 300, checkpoints, extend=True)

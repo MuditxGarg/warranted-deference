@@ -114,14 +114,15 @@ def main():
     ap.add_argument("--command", nargs=argparse.REMAINDER, default=[])
     ap.add_argument("--select-starts", action="store_true")
     ap.add_argument("--prefix", default="format60")
-    ap.add_argument("--sft-steps", type=int, choices=(100, 200))
+    ap.add_argument("--sft-steps", type=int, choices=(100, 200, 300))
+    ap.add_argument("--extend", action="store_true", help="allow the D-044 300-update attempt")
     args = ap.parse_args()
     if args.select_starts:
         if not (args.root and args.sft_steps):
             ap.error("warm-start selection requires root and sft-steps")
         from wdo.train.warm_start import select_warm_starts
 
-        selected = select_warm_starts(args.root, args.prefix, args.sft_steps)
+        selected = select_warm_starts(args.root, args.prefix, args.sft_steps, extend=args.extend)
         print(f"Warm-start selection: {selected['status']}, {selected['sft_steps']} updates")
     elif args.stage:
         if args.artifacts:
