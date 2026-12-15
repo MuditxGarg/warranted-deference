@@ -1018,3 +1018,7 @@ the 100- and 200-update attempts. The 300-update pair is selected only if format
 reaches 95%; otherwise D-044 ends as a feasibility failure with no GRPO runs. The selected start then differs
 from the EXP-037 recipe, so the `wdo` arm of this study, not EXP-037, is the control. The `d044b` attempts are
 reported as a result.
+
+**Outcome.** The format-only start failed the warm-start gate under both prefixes (best 88.7%), so D-044 ends as
+a feasibility failure and no GRPO run was trained. Identical repeats differed by up to 57 points in validation
+parseability. Details are in [EXP-038](experiments/EXP-038_invalid_quote_penalty.md).
