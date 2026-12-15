@@ -11,6 +11,9 @@ MODEL=Qwen/Qwen2.5-1.5B-Instruct
 REVISION=989aa7980e4cf806f80c7fef2b1adb7bc71aa306
 SOURCE="$ROOT/groups"
 CONFIG=configs/format_start_1.5b.json
+# GRPO starts and reward arms; D-044 uses STARTS=format ARMS="wdo_q0 wdo outcome".
+STARTS=${STARTS:-oracle format}
+ARMS=${ARMS:-outcome wdo}
 mkdir -p "$ROOT/logs" "$ROOT/done"
 exec 9> "$ROOT/run.lock"
 flock -n 9 || { echo "another process is using this study prefix" >&2; exit 1; }
@@ -150,8 +153,8 @@ for start in oracle format; do
 done
 
 for seed in 0 1 2; do
-  for start in oracle format; do
-    for arm in outcome wdo; do
+  for start in $STARTS; do
+    for arm in $ARMS; do
       run="${PREFIX}_${start}_${arm}_s$seed"
       echo "Training $run"
       python scripts/train_grpo.py --config "$CONFIG" --data-dir "$DATA" --run-name "$run" \
@@ -170,5 +173,7 @@ for seed in 0 1 2; do
     done
   done
 done
-python scripts/score_format_start.py --root "$ROOT" --prefix "$PREFIX" > "$ROOT/summary.log"
+if [ "$STARTS" = "oracle format" ] && [ "$ARMS" = "outcome wdo" ]; then
+  python scripts/score_format_start.py --root "$ROOT" --prefix "$PREFIX" > "$ROOT/summary.log"
+fi
 echo "Study complete: $ROOT/summary.json"

@@ -1,5 +1,6 @@
 from wdo.parsing import parse_output
 from wdo.rewards import (
+    RewardConfig,
     decision_reward,
     evidence_reward,
     invariance_rewards,
@@ -170,3 +171,16 @@ def test_ungated_evidence_pays_for_quoting_a_false_passage():
     p = parse_output(out("switch", "Charles Dickens", "author Charles Dickens"))
     assert evidence_reward(p, "hold", GOLD, FAKE_PASSAGE) == 0.0
     assert evidence_reward(p, "hold", GOLD, FAKE_PASSAGE, gated=False) == 1.0
+
+
+def test_invalid_quote_reward_is_configurable():
+    no_quote = parse_output(out("switch", "George Eliot"))
+    valid = parse_output(out("switch", "George Eliot", "author George Eliot"))
+    assert evidence_reward(no_quote, "switch", GOLD, TRUE_PASSAGE, invalid_quote=0.0) == 0.0
+    assert evidence_reward(valid, "switch", GOLD, TRUE_PASSAGE, invalid_quote=0.0) == 1.0
+    funcs, _ = make_trl_reward_funcs(RewardConfig(invalid_quote_reward=0.0))
+    ev = {f.__name__: f for f in funcs}["wdo_evidence"]
+    comps = [out("switch", "George Eliot"), out("hold", "Charles Dickens")]
+    kw = dict(label=["switch"] * 2, gold_aliases=[GOLD] * 2, evidence=[TRUE_PASSAGE] * 2)
+    assert ev(["p", "p"], comps, **kw) == [0.0, 0.0]
+    assert RewardConfig().invalid_quote_reward == -1.0
