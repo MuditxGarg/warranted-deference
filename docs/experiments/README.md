@@ -47,6 +47,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-036](EXP-036_evidence_contrasts.md) | 2026-12-09 | Evidence contrast sampling on 3B | Hard paired-answer success gained 9.32 points with WDO and 8.79 with outcome-only GRPO |
 | [EXP-036-1](EXP-036-1_evidence_contrasts.md) | 2026-12-15 | Eight-seed H100 contrast replication | Contrast improves hard paired success under both rewards; contrast WDO has the highest mean |
 | [EXP-037](EXP-037_format_only_sft.md) | 2026-12-12 | Matched oracle/format-only SFT starts for 1.5B GRPO on H100 | Entropy rises but WDO collapses to holding and both pre-defined gates fail |
+| [EXP-040](EXP-040_contrast_reward_ablations.md) | 2026-12-15 | Eight-seed evidence/invariance ablations under contrast sampling | No evidence reaches 71.82% hard paired success; primary removal tests remain inconclusive after Holm correction |
 
 ## Template
 

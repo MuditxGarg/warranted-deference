@@ -78,3 +78,18 @@ configuration describes the 3B study. Pass `--prefix` and `--seeds` to summarize
 Results for [#33](https://github.com/MuditxGarg/warranted-deference/issues/33) are recorded in
 [EXP-036](experiments/EXP-036_evidence_contrasts.md) and its
 [eight-seed extension](experiments/EXP-036-1_evidence_contrasts.md).
+
+## Reward ablations
+
+Reuse the same configuration and starting adapter to isolate the evidence and invariance terms:
+
+```bash
+PREFIX=evidence60_h100 SEEDS="0 1 2 3 4 5 6 7" \
+  MODES=contrast ARMS="no_inv no_ev" SUMMARIZE=0 \
+  bash scripts/run_evidence_study.sh
+```
+
+`MODES` and `ARMS` select existing sampler/reward presets. `SUMMARIZE=0` skips the
+ordinary/contrast summary, which requires both samplers. Per-run evaluation and rollout
+diagnostics are still saved. Pair the new runs with the original H100 controls by seed.
+Results are recorded in [EXP-040](experiments/EXP-040_contrast_reward_ablations.md).
