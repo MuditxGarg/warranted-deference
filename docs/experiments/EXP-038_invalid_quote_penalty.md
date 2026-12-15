@@ -35,8 +35,26 @@ Both prefixes used the same commit content for the SFT stage, data, seed, GPU ty
   a wide distribution, and conclusions drawn from it may not carry over to another start trained the same way.
 - Only the format-only start is unstable; the oracle start parses every row.
 
+## Repeat scoring
+
+To separate training variation from evaluation variation, each saved format-only adapter was scored twice more
+on the same validation rows with greedy decoding on an RTX 4080 Laptop GPU (vLLM 0.31.0, PyTorch 2.13.0,
+Transformers 5.17.0, PEFT 0.21.3; `scripts/evaluate.py`, batch size 128). Validation parseability:
+
+| Adapter | Cloud gate | Local repeat 1 | Local repeat 2 |
+|---|---:|---:|---:|
+| `d044b` 100 updates | 27.8% | 30.6% | 25.9% |
+| `d044b` 200 updates | 88.7% | 85.9% | 88.1% |
+| `d044c` 100 updates | 84.5% | 86.0% | 87.0% |
+| `d044c` 200 updates | 68.9% | 67.2% | 67.9% |
+| `d044c` 300 updates | 81.7% | 81.9% | 81.0% |
+
+Scoring the same adapter again moves parseability by 0.1 to 4.7 points, while adapters trained with identical
+settings differ by up to 57 points. Most of the variation therefore comes from training. The evaluation noise is
+still large next to a 95% threshold: a start measured at 96.3% could score a few points lower on a repeat.
+
 ## Limitations
 
-- Two repeats on one GPU type. The source of the variation (GPU nondeterminism in training or in batched greedy
-  evaluation) was not isolated.
+- Two training repeats on one GPU type; the training-side source (nondeterministic GPU kernels or data order) was
+  not isolated. The local repeats used a different library stack from the gate.
 - The penalty hypothesis from D-044 remains untested.
