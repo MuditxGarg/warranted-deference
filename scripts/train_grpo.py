@@ -30,6 +30,7 @@ COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "
 def parse_args(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen2.5-1.5B-Instruct")
+    ap.add_argument("--backup-command", help="external checkpoint backup executable and arguments")
     ap.add_argument("--revision", default=None, help="pinned base-model revision")
     ap.add_argument("--data-dir", required=True)
     ap.add_argument("--run-name", required=True)
@@ -258,12 +259,17 @@ def main():
             "pool_rows": args.rescreen_pool,
             "log_path": os.path.join(out_dir, "rescreen.jsonl"),
         }
+    callbacks = [finite_training_callback()]
+    if args.backup_command:
+        from wdo.train.runtime import checkpoint_backup_callback
+
+        callbacks.append(checkpoint_backup_callback(args.backup_command))
     trainer = trainer_cls(
         model=model,
         reward_funcs=[f for f, _ in pairs],
         args=cfg,
         train_dataset=ds,
-        callbacks=[finite_training_callback()],
+        callbacks=callbacks,
         **extra,
     )
     write_json(out_dir / "resolved_config.json", cfg.to_dict())

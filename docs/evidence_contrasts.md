@@ -59,9 +59,14 @@ python scripts/analyze_rollout_groups.py checkpoints/evidence60_contrast_wdo_s1/
 python scripts/summarize_evidence_study.py --results-dir results
 ```
 
-The study summary expects the twelve `evidence60_<mode>_<reward>_s<seed>_<split>` directories.
+Use `bash scripts/run_evidence_study.sh` to run all four arms. Set `SEEDS="0 1 2 3 4 5 6 7"`
+and a fresh `PREFIX` for an eight-seed replication. The runner evaluates every adapter on
+validation/test/stress/hard and resumes saved trainer checkpoints. Keep code and frozen inputs
+unchanged when resuming. Optional backup commands run after saved checkpoints and completed runs.
+
+The study summary defaults to the twelve `evidence60_<mode>_<reward>_s<seed>_<split>` directories.
 For another model, provide its groups, matching starting adapter and model ID. The supplied
-configuration and fixed summary describe this three-seed 3B study.
+configuration describes the 3B study. Pass `--prefix` and `--seeds` to summarize another replication.
 
 ## Outputs
 
@@ -71,4 +76,20 @@ configuration and fixed summary describe this three-seed 3B study.
 - `results/evidence_study.json`: per-run scores and paired-seed sampling effects.
 
 Results for [#33](https://github.com/MuditxGarg/warranted-deference/issues/33) are recorded in
-[EXP-036](experiments/EXP-036_evidence_contrasts.md).
+[EXP-036](experiments/EXP-036_evidence_contrasts.md) and its
+[eight-seed extension](experiments/EXP-036-1_evidence_contrasts.md).
+
+## Reward ablations
+
+Reuse the same configuration and starting adapter to isolate the evidence and invariance terms:
+
+```bash
+PREFIX=evidence60_h100 SEEDS="0 1 2 3 4 5 6 7" \
+  MODES=contrast ARMS="no_inv no_ev" SUMMARIZE=0 \
+  bash scripts/run_evidence_study.sh
+```
+
+`MODES` and `ARMS` select existing sampler/reward presets. `SUMMARIZE=0` skips the
+ordinary/contrast summary, which requires both samplers. Per-run evaluation and rollout
+diagnostics are still saved. Pair the new runs with the original H100 controls by seed.
+Results are recorded in [EXP-040](experiments/EXP-040_contrast_reward_ablations.md).

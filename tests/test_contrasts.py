@@ -2,6 +2,8 @@
 
 import importlib.util
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -154,3 +156,34 @@ def test_hard_answer_pairs_separate_swap_and_ablation():
     assert scores["hard_pairs"]["hard_tool/swap"]["both_answers_correct"] == 1
     assert scores["hard_pairs"]["hard_tool/ablated"]["both_answers_correct"] == 0
     assert scores["by_source_label"]["hard_tool/switch"]["tag_correct"] == 0
+
+
+def test_summary_includes_all_eight_paired_seeds(tmp_path):
+    for seed in range(8):
+        for mode in ("ordinary", "contrast"):
+            for arm in ("outcome", "wdo"):
+                for split in ("test", "stress", "hard"):
+                    path = tmp_path / f"fresh_{mode}_{arm}_s{seed}_{split}"
+                    path.mkdir()
+                    (path / "metrics.json").write_text(json.dumps({"overall": {"ds": 0.9, "malformed": 0}}))
+                    success = 0.6 if mode == "contrast" else 0.5
+                    cells = {str(i): {"both_answers_correct": success} for i in range(4)}
+                    (path / "answer_metrics.json").write_text(json.dumps({"hard_pairs": cells}))
+    subprocess.run(
+        [
+            sys.executable,
+            "scripts/summarize_evidence_study.py",
+            "--results-dir",
+            str(tmp_path),
+            "--prefix",
+            "fresh",
+            "--seeds",
+            *map(str, range(8)),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    result = json.loads((tmp_path / "evidence_study.json").read_text())
+    assert len(result["runs"]) == 32
+    assert len(result["contrast_minus_ordinary"]["wdo"]["hard_pair_changes"]) == 8
+    assert result["primary_interaction"] == 0
