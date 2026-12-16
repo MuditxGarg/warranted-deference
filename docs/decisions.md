@@ -1090,3 +1090,10 @@ difference noted.
 **Interpretation.** If the gain replicates, the improvement under contrast sampling comes from the invariance term
 together with the decision reward, not from the evidence term, and the report states that. If it does not, the
 EXP-040 secondary result is treated as unconfirmed.
+
+**Outcome.** P1 fails and P2 passes, so the gain does not replicate. Over seeds 8 to 15 `no_ev` minus `outcome`
+hard paired success is +2.52 points, positive at 4 of 8 seeds, p=0.664 (64.63% against 62.11%). Test DS differs
+by +0.45 and no run exceeds 0.18% malformed. `wdo` minus `outcome` is -1.93 (p=0.719). Per-seed differences range
+from -19.61 to +23.67 points while question-bootstrap intervals within a seed are about ±2.5, so training-seed
+variance dominates the arm comparison. The EXP-040 secondary result is unconfirmed. Details are in
+[EXP-041](experiments/EXP-041_no_ev_replication.md).
