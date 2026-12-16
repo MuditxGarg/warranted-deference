@@ -11,6 +11,11 @@ MODEL=Qwen/Qwen2.5-1.5B-Instruct
 REVISION=989aa7980e4cf806f80c7fef2b1adb7bc71aa306
 SOURCE="$ROOT/groups"
 CONFIG=configs/format_start_1.5b.json
+# GRPO starts and reward arms; D-044 uses STARTS=format ARMS="wdo_q0 wdo outcome".
+STARTS=${STARTS:-oracle format}
+ARMS=${ARMS:-outcome wdo}
+# SFT attempts; D-044 adds a 300-update attempt after a failed 200-update recovery.
+SFT_ATTEMPTS=${SFT_ATTEMPTS:-100 200}
 mkdir -p "$ROOT/logs" "$ROOT/done"
 exec 9> "$ROOT/run.lock"
 flock -n 9 || { echo "another process is using this study prefix" >&2; exit 1; }
@@ -114,16 +119,22 @@ if [ "$PHASE" = smoke ]; then
 fi
 
 # A longer attempt always trains both starts from the base with a fresh shared schedule.
-for steps in 100 200; do
+extend=()
+[ "$SFT_ATTEMPTS" = "100 200" ] || extend=(--extend)
+for steps in $SFT_ATTEMPTS; do
   for start in oracle format; do
     run="${PREFIX}_${start}_sft$steps"
     train_start "$start" "$steps" "$run"
     evaluate "$run" val
   done
-  python scripts/check_format_start.py --select-starts --root "$ROOT" --prefix "$PREFIX" --sft-steps "$steps"
+  python scripts/check_format_start.py --select-starts --root "$ROOT" --prefix "$PREFIX" --sft-steps "$steps" \
+    "${extend[@]}"
   status=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$ROOT/warm_start_selection.json")
   if [ "$status" = selected ]; then
     break
+  fi
+  if [ "$status" = format_failed ] && [ "$steps" = 200 ] && [ "$SFT_ATTEMPTS" = "100 200 300" ]; then
+    continue
   fi
   if [ "$status" = format_failed ]; then
     echo "Both 100- and 200-update attempts are saved; format-only validation remains below 95%."
@@ -150,8 +161,8 @@ for start in oracle format; do
 done
 
 for seed in 0 1 2; do
-  for start in oracle format; do
-    for arm in outcome wdo; do
+  for start in $STARTS; do
+    for arm in $ARMS; do
       run="${PREFIX}_${start}_${arm}_s$seed"
       echo "Training $run"
       python scripts/train_grpo.py --config "$CONFIG" --data-dir "$DATA" --run-name "$run" \
@@ -170,5 +181,7 @@ for seed in 0 1 2; do
     done
   done
 done
-python scripts/score_format_start.py --root "$ROOT" --prefix "$PREFIX" > "$ROOT/summary.log"
+if [ "$STARTS" = "oracle format" ] && [ "$ARMS" = "outcome wdo" ]; then
+  python scripts/score_format_start.py --root "$ROOT" --prefix "$PREFIX" > "$ROOT/summary.log"
+fi
 echo "Study complete: $ROOT/summary.json"

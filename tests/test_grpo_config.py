@@ -74,3 +74,8 @@ def test_optimiser_defaults_match_trl_defaults():
     assert args.loss_type == default.loss_type
     assert args.scale_rewards == default.scale_rewards
     assert args.aggregation == default.multi_objective_aggregation
+
+
+def test_zero_penalty_arm_uses_all_wdo_terms():
+    script = run_path(str(ROOT / "scripts/train_grpo.py"))
+    assert script["REWARD_SETS"]["wdo_q0"] == script["REWARD_SETS"]["wdo"]

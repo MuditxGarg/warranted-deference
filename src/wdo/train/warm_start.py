@@ -7,15 +7,21 @@ from wdo.parsing import parse_output
 from wdo.train.checkpoint import file_hash, write_json
 
 
-def select_warm_starts(root, prefix, steps, checkpoints=Path("checkpoints")):
+def select_warm_starts(root, prefix, steps, checkpoints=Path("checkpoints"), extend=False):
+    """extend permits one 300-update attempt after a failed 200-update recovery (D-044)."""
     root, checkpoints = Path(root), Path(checkpoints)
     path = root / "warm_start_selection.json"
     saved = json.loads(path.read_text()) if path.exists() else {"attempts": {}, "files": {}}
-    if saved.get("status") in ("selected", "format_failed"):
+    extension = (
+        extend and steps == 300 and saved.get("status") == "format_failed" and saved.get("sft_steps") == 200
+    )
+    if saved.get("status") in ("selected", "format_failed") and not extension:
         if any(not Path(p).is_file() or file_hash(p) != h for p, h in saved["files"].items()):
             raise ValueError("warm-start selection evidence changed; use a new study prefix")
         return saved
-    if steps not in (100, 200) or (steps == 200 and saved.get("status") != "recovery_required"):
+    if not extension and (
+        steps not in (100, 200) or (steps == 200 and saved.get("status") != "recovery_required")
+    ):
         raise ValueError("evaluate 100 updates first, with at most one 200-update recovery")
 
     validation = root / "data" / "val.jsonl"

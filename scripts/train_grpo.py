@@ -22,6 +22,7 @@ REWARD_SETS = {
     "consistency": ("wdo_format", "wdo_invariance"),
     "gated_consistency": ("wdo_format", "wdo_decision", "wdo_invariance"),
     "ungated": ("wdo_format", "wdo_decision", "wdo_evidence", "wdo_invariance"),
+    "wdo_q0": ("wdo_format", "wdo_decision", "wdo_evidence", "wdo_invariance"),
 }
 COLUMNS = ("label", "gold_aliases", "initial_answer", "evidence", "inv_group", "rendering")
 
@@ -164,6 +165,7 @@ def main():
             gated_evidence=args.rewards != "ungated",
             w_inv=args.w_inv,
             gate_invariance_targets=args.rewards == "gated_consistency",
+            invalid_quote_reward=0.0 if args.rewards == "wdo_q0" else -1.0,
         )
     )
     chosen = REWARD_SETS[args.rewards]

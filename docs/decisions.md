@@ -46,6 +46,8 @@ marked *Superseded* and points to its replacement.
 | [D-039](#d-039-discrimination-rerun-with-more-samples) | Discrimination rerun with more samples | Proposed |
 | [D-042](#d-042-evidence-contrast-sampling-for-grpo) | Evidence contrast sampling for GRPO | Proposed |
 | [D-043](#d-043-format-only-sft-warm-start) | Format-only SFT warm start | Proposed |
+| [D-044](#d-044-invalid-quote-penalty-on-the-format-only-start) | Invalid-quote penalty on the format-only start | Proposed |
+| [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Proposed |
 
 ---
 
@@ -973,3 +975,86 @@ the next intervention. The matched comparison estimates the effect of the warm-s
 **Outcome.** Both starts use the predefined 200-update recovery. Initial format-only entropy reaches
 0.4901, but late WDO ties reach 93.75% and hard WAR is zero at all three seeds. Both gates fail.
 The results and reward breakdown are recorded in [EXP-037](experiments/EXP-037_format_only_sft.md).
+
+## D-044 Invalid-quote penalty on the format-only start
+
+**Status.** Proposed December 14, before any run. Tracked in issue #37.
+
+**Context.** In EXP-037 the format-only start produced no valid quote in 96 sampled switches. During WDO
+training 321 of 328 declared switches received the -1 evidence penalty, and WDO made no correct hard switch
+at any of three seeds, while outcome-only collapsed at one seed. In early groups an incorrect hold outranked
+an incorrect switch by 0.653 reward, 0.500 of it from the evidence term. The question is whether the -1
+penalty for a switch without a valid quote causes the collapse.
+
+**Decision.** Add a reward arm `wdo_q0`: all WDO terms and weights, with a switch without a valid quote scored
+0 instead of -1. The default stays -1, so earlier arms are unchanged. Rerun the D-043 procedure under a new
+prefix: the same data preparation, smoke check, 100-update attempt with one 200-update recovery and selection
+by format-only validation parseability. From the selected format-only start, train `wdo_q0`, `wdo` and
+`outcome` for 60 GRPO updates with `configs/format_start_1.5b.json` at seeds 0 to 2 (nine runs). Oracle-start
+GRPO runs are not repeated. Everything runs on one Google Cloud Spot A100 80 GB (`a2-ultragpu-1g`) with the
+EXP-037 library versions, Python 3.12 and `VLLM_USE_FLASHINFER_SAMPLER=0`. The `wdo` and `outcome` runs here
+are the controls; EXP-037 ran on another GPU type and is quoted only for context. The number of seeds is fixed:
+a preempted run resumes at the same seed and no seeds are added. VM time is capped at 14 hours.
+
+**Criteria, fixed now.** Measures and scoring follow D-043: hard AUROC from 32 samples at temperature 1 on the
+400 fixed questions, 2,000 question-bootstrap draws, greedy DS, UDR and WAR.
+
+- P1, discrimination: `wdo_q0` minus `wdo` hard AUROC is at least 0.02 at every seed, with the paired 95%
+  interval above zero at two or more seeds.
+- P2, collapse: a run is collapsed if its greedy hard WAR is below 5%. The penalty explains the collapse if
+  `wdo` collapses at two or more seeds and `wdo_q0` at none. If `wdo` collapses at fewer than two seeds, the
+  EXP-037 collapse did not reproduce here and P2 is reported as not testable.
+- Secondary, no gate: `wdo_q0` minus `outcome` hard AUROC under the P1 rule; greedy DS, UDR and WAR on test
+  and hard; tied groups in updates 1-20 and 41-60; valid-quote share of declared switches during training.
+
+**Interpretation.** P1 and P2 together support the penalty as the cause. P2 alone means removing the penalty
+restores switching but not discrimination. If neither passes, the penalty is not the sole cause, and the
+invariance and decision terms remain to be separated.
+
+**Amendment, December 14 (after the warm-start gate, before any GRPO run).** On the A100 80 GB the format-only
+start reached 27.8% validation parseability after 100 updates and 88.7% after 200 (prefix `d044b`), so the
+D-043 rule stopped the study before GRPO. EXP-037 reached 12.0% and 96.3% on H100. One further attempt is added:
+both starts are trained fresh for 300 updates with a cosine schedule over 300, under a new prefix that repeats
+the 100- and 200-update attempts. The 300-update pair is selected only if format-only validation parseability
+reaches 95%; otherwise D-044 ends as a feasibility failure with no GRPO runs. The selected start then differs
+from the EXP-037 recipe, so the `wdo` arm of this study, not EXP-037, is the control. The `d044b` attempts are
+reported as a result.
+
+**Outcome.** The format-only start failed the warm-start gate under both prefixes (best 88.7%), so D-044 ends as
+a feasibility failure and no GRPO run was trained. Identical repeats differed by up to 57 points in validation
+parseability. Details are in [EXP-038](experiments/EXP-038_invalid_quote_penalty.md).
+
+## D-045 Invalid-quote penalty from the EXP-037 start
+
+**Status.** Proposed December 15, before any run. Tracked in issue #37.
+
+**Context.** D-044 could not test the penalty because format-only starts trained on A100 failed the warm-start
+gate, and identical repeats differed by up to 57 points (EXP-038). The start that collapsed in EXP-037 is saved.
+Training all arms from that exact adapter removes warm-start variation and tests the penalty where the collapse
+was observed.
+
+**Decision.** Start from the EXP-037 format-only adapter `format60_h100_format_sft200`. The D-043 data is rebuilt
+with `scripts/run_format_start.sh prepare`, and the data files and adapter are checked against
+`configs/d045_start.sha256` before any training. Train `wdo_q0`, `wdo` and `outcome` for 60 GRPO updates with
+`configs/format_start_1.5b.json` at seeds 0 to 2 (nine runs), on one Google Cloud Spot A100 80 GB with the D-044
+runtime (EXP-038). Evaluation follows D-043. The `wdo` and `outcome` runs here are the controls; the EXP-037 runs
+from the same adapter on H100 are reported beside them as a hardware comparison, without a gate. Seeds are fixed:
+a preempted run resumes at the same seed. VM time is capped at 14 hours.
+
+**Criteria, fixed now.** As D-044. P1: `wdo_q0` minus `wdo` hard AUROC is at least 0.02 at every seed, with the
+paired 95% question-bootstrap interval above zero at two or more seeds. P2: a run is collapsed if greedy hard WAR
+is below 5%; the penalty explains the collapse if `wdo` collapses at two or more seeds and `wdo_q0` at none. If
+`wdo` collapses at fewer than two seeds, P2 is not testable. Secondary, no gate: `wdo_q0` minus `outcome` hard
+AUROC under the P1 rule; greedy DS, UDR and WAR on test and hard; tied groups in updates 1-20 and 41-60; the
+share of declared training switches with a valid quote.
+
+**Interpretation.** As D-044.
+
+
+**Outcome.** P1 and P2 both fail. All six `wdo_q0` and `wdo` runs collapse to holding (hard WAR 0.00%, hard
+AUROC 49.93-50.12%), so the P1 differences (+0.12, -0.07, +0.00 points) compare constant policies. `outcome`
+collapses at seed 0 and learns at seeds 1 and 2 (83.60 and 85.90), as in EXP-037. The penalty does not explain
+the collapse. A diagnosis made after scoring finds that this start never produces a quote that earns +1, so the
+evidence term rewards nothing, and that without the penalty the invariance term alone makes switching
+disadvantaged, because it favors the start's majority decision. Details are in
+[EXP-039](experiments/EXP-039_penalty_from_exp037_start.md).

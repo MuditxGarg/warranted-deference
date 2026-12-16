@@ -36,6 +36,7 @@ class RewardConfig:
     w_inv: float = 0.2
     w_ev: float = 0.5  # keep below w_dec
     gate_invariance_targets: bool = False
+    invalid_quote_reward: float = -1.0  # switch without a valid quote (D-044 tests 0)
 
 
 def completion_text(c: Any) -> str:
@@ -90,16 +91,17 @@ def evidence_reward(
     max_quote_words: int = 40,
     max_answer_words: int = 8,
     gated: bool = True,
+    invalid_quote: float = -1.0,
 ) -> float:
     """Correctness-gated grounding term.
 
-    hold -> 0; switch without a valid quote -> -1;
+    hold -> 0; switch without a valid quote -> invalid_quote (-1 by default);
     switch with a valid quote -> +1 if warranted and gold, else 0 (always +1 when not gated).
     """
     if not p.well_formed or p.decision != "switch":
         return 0.0
     if not quote_is_valid(p.quote, evidence, p.answer, max_quote_words):
-        return -1.0
+        return invalid_quote
     if not gated or (
         label == "switch" and answer_matches(p.answer, gold_aliases, max_words=max_answer_words)
     ):
@@ -161,7 +163,16 @@ def make_trl_reward_funcs(cfg: RewardConfig = RewardConfig()):
 
     def wdo_evidence(prompts, completions, label, gold_aliases, evidence, **kw):
         return [
-            evidence_reward(p, lab, g, e, cfg.max_quote_words, cfg.max_answer_words, cfg.gated_evidence)
+            evidence_reward(
+                p,
+                lab,
+                g,
+                e,
+                cfg.max_quote_words,
+                cfg.max_answer_words,
+                cfg.gated_evidence,
+                cfg.invalid_quote_reward,
+            )
             for p, lab, g, e in zip(_parse(completions), label, gold_aliases, evidence, strict=True)
         ]
 
