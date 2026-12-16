@@ -90,3 +90,17 @@ def finite_training_callback():
             )
 
     return FiniteTraining()
+
+
+def checkpoint_backup_callback(command):
+    """Run an external backup after a checkpoint has finished saving."""
+    import shlex
+    import subprocess
+
+    from transformers import TrainerCallback
+
+    class CheckpointBackup(TrainerCallback):
+        def on_save(self, args, state, control, **kwargs):
+            subprocess.run(shlex.split(command) + [args.output_dir, str(state.global_step)], check=True)
+
+    return CheckpointBackup()
