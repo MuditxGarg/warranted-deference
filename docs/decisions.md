@@ -1122,3 +1122,9 @@ finish within the cap, the check is reported as incomplete.
 GPUs are reported as such. Not reproduced: a fixed seed gives materially different results on the two setups, so
 the H100 and A100 studies are reported separately and the 16-seed pool is treated as confounded. One seed cannot
 separate a hardware effect from run-to-run nondeterminism; the result is reported with that limit.
+
+**Outcome.** Not reproduced. At seed 6 on A100, `outcome` reaches 79.98% (H100 51.69) and `no_ev` 60.05% (H100
+84.23), so d is -19.93 points (bootstrap interval [-22.58, -17.23]) against +32.54 on H100. Code, start, data and
+the training libraries are the same. One seed cannot separate the GPU from run-to-run nondeterminism, but a fixed
+seed clearly does not fix the result. H100 and A100 studies are reported separately and the EXP-041 16-seed pool
+is treated as confounded. Details are in [EXP-042](experiments/EXP-042_a100_seed6_check.md).
