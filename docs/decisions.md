@@ -48,6 +48,7 @@ marked *Superseded* and points to its replacement.
 | [D-043](#d-043-format-only-sft-warm-start) | Format-only SFT warm start | Proposed |
 | [D-044](#d-044-invalid-quote-penalty-on-the-format-only-start) | Invalid-quote penalty on the format-only start | Proposed |
 | [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Proposed |
+| [D-046](#d-046-no-evidence-against-outcome-only-on-fresh-seeds) | No-evidence against outcome-only on fresh seeds | Proposed |
 
 ---
 
@@ -1058,3 +1059,34 @@ the collapse. A diagnosis made after scoring finds that this start never produce
 evidence term rewards nothing, and that without the penalty the invariance term alone makes switching
 disadvantaged, because it favors the start's majority decision. Details are in
 [EXP-039](experiments/EXP-039_penalty_from_exp037_start.md).
+
+## D-046 No-evidence against outcome-only on fresh seeds
+
+**Status.** Proposed December 16, before any run. Tracked in issue #42.
+
+**Context.** Under contrast sampling, EXP-040 found the highest hard paired success when the evidence term is
+removed (`no_ev`: format, decision and invariance): 71.82% against 56.79% for outcome-only at seeds 0 to 7 on H100,
+positive at 7 of 8 seeds, unadjusted sign-flip p=0.023. That comparison was secondary there, and the primary
+removal tests were not significant after Holm correction. EXP-039 found that from a start that rarely switches the
+invariance term favors holding. Whether the `no_ev` gain holds on new seeds is the question here.
+
+**Decision.** Train `outcome`, `no_ev` and `wdo` with contrast sampling at fresh seeds 8 to 15 (24 runs), with
+`configs/evidence_contrasts_3b.json` and `scripts/run_evidence_study.sh` from EXP-040 unchanged. The start adapter
+`qwen2.5-3b_grpo180_sft_short` and the data `data/groups/qwen2.5-3b_contrasts` are those of EXP-040, checked against
+`configs/d046_start.sha256` before training. Hardware is one Google Cloud Spot A100 80 GB with the EXP-040 library
+versions; runs go seed by seed in the order `outcome`, `no_ev`, `wdo`. A preempted run resumes at the same seed.
+VM time is capped at 14 hours. Hard paired success is the mean of the four tool/agent by swapped/ablated cells of
+`answer_metrics.json`, as in `scripts/summarize_evidence_study.py`.
+
+**Criteria, fixed now.** P1, primary: over seeds 8 to 15, `no_ev` minus `outcome` hard paired success has a mean
+of at least 3 points and an exact two-sided sign-flip p below 0.05 (all 256 within-seed sign assignments). P2,
+guard: mean test DS of `no_ev` is no more than 2 points below `outcome`, and every run has under 1% malformed
+outputs on test, stress and hard. The gain replicates if P1 and P2 both pass. If fewer than eight seeds finish all
+three arms within the cap, the rule is not applied and the result is reported as incomplete. Secondary, no gate:
+`no_ev` minus `wdo` and `wdo` minus `outcome` under the same test; DS, UDR and WAR on every split; the four
+paired-success cells; the 16-seed pooled sign-flip test with EXP-040 seeds 0 to 7, reported with the hardware
+difference noted.
+
+**Interpretation.** If the gain replicates, the improvement under contrast sampling comes from the invariance term
+together with the decision reward, not from the evidence term, and the report states that. If it does not, the
+EXP-040 secondary result is treated as unconfirmed.
