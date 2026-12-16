@@ -49,6 +49,8 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-037](EXP-037_format_only_sft.md) | 2026-12-12 | Matched oracle/format-only SFT starts for 1.5B GRPO on H100 | Entropy rises but WDO collapses to holding and both pre-defined gates fail |
 | [EXP-038](EXP-038_invalid_quote_penalty.md) | 2026-12-14 | Zero invalid-quote penalty from the format-only start on A100 | Stopped at the warm-start gate twice; format-only parseability varies 69-89% across identical repeats |
 | [EXP-039](EXP-039_penalty_from_exp037_start.md) | 2026-12-15 | Zero invalid-quote penalty from the EXP-037 format-only adapter on A100 | Both WDO arms collapse at every seed; the penalty does not explain the collapse |
+| [EXP-040](EXP-040_contrast_reward_ablations.md) | 2026-12-15 | Eight-seed evidence/invariance ablations under contrast sampling | No evidence reaches 71.82% hard paired success; primary removal tests remain inconclusive after Holm correction |
+| [EXP-041](EXP-041_no_ev_replication.md) | 2026-12-16 | No evidence against outcome-only at fresh seeds 8 to 15 on A100 | Does not replicate: +2.52 points, 4/8 seeds, p=0.664; seed variance dominates |
 
 ## Template
 

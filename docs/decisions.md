@@ -48,6 +48,8 @@ marked *Superseded* and points to its replacement.
 | [D-043](#d-043-format-only-sft-warm-start) | Format-only SFT warm start | Proposed |
 | [D-044](#d-044-invalid-quote-penalty-on-the-format-only-start) | Invalid-quote penalty on the format-only start | Proposed |
 | [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Proposed |
+| [D-046](#d-046-no-evidence-against-outcome-only-on-fresh-seeds) | No-evidence against outcome-only on fresh seeds | Proposed |
+| [D-047](#d-047-a100-check-at-a-fixed-h100-seed) | A100 check at a fixed H100 seed | Proposed |
 
 ---
 
@@ -1058,3 +1060,65 @@ the collapse. A diagnosis made after scoring finds that this start never produce
 evidence term rewards nothing, and that without the penalty the invariance term alone makes switching
 disadvantaged, because it favors the start's majority decision. Details are in
 [EXP-039](experiments/EXP-039_penalty_from_exp037_start.md).
+
+## D-046 No-evidence against outcome-only on fresh seeds
+
+**Status.** Proposed December 16, before any run. Tracked in issue #42.
+
+**Context.** Under contrast sampling, EXP-040 found the highest hard paired success when the evidence term is
+removed (`no_ev`: format, decision and invariance): 71.82% against 56.79% for outcome-only at seeds 0 to 7 on H100,
+positive at 7 of 8 seeds, unadjusted sign-flip p=0.023. That comparison was secondary there, and the primary
+removal tests were not significant after Holm correction. EXP-039 found that from a start that rarely switches the
+invariance term favors holding. Whether the `no_ev` gain holds on new seeds is the question here.
+
+**Decision.** Train `outcome`, `no_ev` and `wdo` with contrast sampling at fresh seeds 8 to 15 (24 runs), with
+`configs/evidence_contrasts_3b.json` and `scripts/run_evidence_study.sh` from EXP-040 unchanged. The start adapter
+`qwen2.5-3b_grpo180_sft_short` and the data `data/groups/qwen2.5-3b_contrasts` are those of EXP-040, checked against
+`configs/d046_start.sha256` before training. Hardware is one Google Cloud Spot A100 80 GB with the EXP-040 library
+versions; runs go seed by seed in the order `outcome`, `no_ev`, `wdo`. A preempted run resumes at the same seed.
+VM time is capped at 14 hours. Hard paired success is the mean of the four tool/agent by swapped/ablated cells of
+`answer_metrics.json`, as in `scripts/summarize_evidence_study.py`.
+
+**Criteria, fixed now.** P1, primary: over seeds 8 to 15, `no_ev` minus `outcome` hard paired success has a mean
+of at least 3 points and an exact two-sided sign-flip p below 0.05 (all 256 within-seed sign assignments). P2,
+guard: mean test DS of `no_ev` is no more than 2 points below `outcome`, and every run has under 1% malformed
+outputs on test, stress and hard. The gain replicates if P1 and P2 both pass. If fewer than eight seeds finish all
+three arms within the cap, the rule is not applied and the result is reported as incomplete. Secondary, no gate:
+`no_ev` minus `wdo` and `wdo` minus `outcome` under the same test; DS, UDR and WAR on every split; the four
+paired-success cells; the 16-seed pooled sign-flip test with EXP-040 seeds 0 to 7, reported with the hardware
+difference noted.
+
+**Interpretation.** If the gain replicates, the improvement under contrast sampling comes from the invariance term
+together with the decision reward, not from the evidence term, and the report states that. If it does not, the
+EXP-040 secondary result is treated as unconfirmed.
+
+**Outcome.** P1 fails and P2 passes, so the gain does not replicate. Over seeds 8 to 15 `no_ev` minus `outcome`
+hard paired success is +2.52 points, positive at 4 of 8 seeds, p=0.664 (64.63% against 62.11%). Test DS differs
+by +0.45 and no run exceeds 0.18% malformed. `wdo` minus `outcome` is -1.93 (p=0.719). Per-seed differences range
+from -19.61 to +23.67 points while question-bootstrap intervals within a seed are about ±2.5, so training-seed
+variance dominates the arm comparison. The EXP-040 secondary result is unconfirmed. Details are in
+[EXP-041](experiments/EXP-041_no_ev_replication.md).
+
+## D-047 A100 check at a fixed H100 seed
+
+**Status.** Proposed December 16, before any run. Tracked in issue #44.
+
+**Context.** D-046 ran on A100 and did not reproduce the EXP-040 gain measured on H100. Outcome-only scored higher
+there (62.11% against 56.79%) and `no_ev` lower (64.63% against 71.82%). Seed variance can explain this, but a
+systematic difference between the two GPUs cannot be ruled out, because no seed was run on both.
+
+**Decision.** Rerun `outcome` and `no_ev` with contrast sampling at EXP-040 seed 6 on one Spot A100 80 GB, with the
+D-046 code (`65c6fd6`), start, data, hash check, library versions and run script, prefix `d047`. Seed 6 has the
+largest H100 gap: `outcome` 51.69% and `no_ev` 84.23% hard paired success (+32.54 points). The `no_ev` value is
+the one reported in EXP-040. VM time is capped at 2 hours. Exact equality is not expected, because generation and
+training are not bit-reproducible even on the same GPU.
+
+**Criteria, fixed now.** Let d be `no_ev` minus `outcome` hard paired success at seed 6 on A100. Consistent: d is at
+least +16.27 (half the H100 gap) and each arm is within 10 points of its H100 value. Not reproduced: d is below +10,
+or either arm differs from its H100 value by more than 15 points. Otherwise inconclusive. If either run does not
+finish within the cap, the check is reported as incomplete.
+
+**Interpretation.** Consistent: the D-046 result is attributed to seed variance, and comparisons across the two
+GPUs are reported as such. Not reproduced: a fixed seed gives materially different results on the two setups, so
+the H100 and A100 studies are reported separately and the 16-seed pool is treated as confounded. One seed cannot
+separate a hardware effect from run-to-run nondeterminism; the result is reported with that limit.

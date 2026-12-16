@@ -3,22 +3,23 @@
 set -euo pipefail
 PREFIX=${PREFIX:-evidence60}
 SEEDS=${SEEDS:-0 1 2}
+MODES=${MODES:-ordinary contrast}
+ARMS=${ARMS:-outcome wdo}
+SUMMARIZE=${SUMMARIZE:-1}
 DATA=data/groups/qwen2.5-3b_contrasts
 MODEL=Qwen/Qwen2.5-3B-Instruct
 mkdir -p logs
-BACKUP=()
-if [ -n "${BACKUP_COMMAND:-}" ]; then
-  BACKUP+=(--backup-command "$BACKUP_COMMAND")
-fi
 for SEED in $SEEDS; do
-  for MODE in ordinary contrast; do
-    SAMPLER=()
-    [ "$MODE" != contrast ] || SAMPLER+=(--contrast-pairs)
-    for ARM in outcome wdo; do
+  for MODE in $MODES; do
+    for ARM in $ARMS; do
       RUN="${PREFIX}_${MODE}_${ARM}_s${SEED}"
-      python scripts/train_grpo.py --config configs/evidence_contrasts_3b.json \
-        --run-name "$RUN" --seed "$SEED" --rewards "$ARM" "${SAMPLER[@]}" \
-        "${BACKUP[@]}" --log-rollouts --resume > "logs/${RUN}_train.log" 2>&1
+      TRAIN_ARGS=(--config configs/evidence_contrasts_3b.json
+        --run-name "$RUN" --seed "$SEED" --rewards "$ARM" --log-rollouts --resume)
+      [ "$MODE" != contrast ] || TRAIN_ARGS+=(--contrast-pairs)
+      if [ -n "${BACKUP_COMMAND:-}" ]; then
+        TRAIN_ARGS+=(--backup-command "$BACKUP_COMMAND")
+      fi
+      python scripts/train_grpo.py "${TRAIN_ARGS[@]}" > "logs/${RUN}_train.log" 2>&1
       python scripts/analyze_rollout_groups.py "checkpoints/$RUN/rollouts.jsonl" \
         > "logs/${RUN}_groups.log"
       for SPLIT in val test stress hard; do
@@ -38,4 +39,6 @@ for SEED in $SEEDS; do
     done
   done
 done
-python scripts/summarize_evidence_study.py --prefix "$PREFIX" --seeds $SEEDS > "logs/${PREFIX}_summary.log"
+if [ "$SUMMARIZE" = 1 ]; then
+  python scripts/summarize_evidence_study.py --prefix "$PREFIX" --seeds $SEEDS > "logs/${PREFIX}_summary.log"
+fi
