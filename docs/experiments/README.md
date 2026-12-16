@@ -51,6 +51,7 @@ Results come from real runs only. Each log names the hardware it ran on and wher
 | [EXP-039](EXP-039_penalty_from_exp037_start.md) | 2026-12-15 | Zero invalid-quote penalty from the EXP-037 format-only adapter on A100 | Both WDO arms collapse at every seed; the penalty does not explain the collapse |
 | [EXP-040](EXP-040_contrast_reward_ablations.md) | 2026-12-15 | Eight-seed evidence/invariance ablations under contrast sampling | No evidence reaches 71.82% hard paired success; primary removal tests remain inconclusive after Holm correction |
 | [EXP-041](EXP-041_no_ev_replication.md) | 2026-12-16 | No evidence against outcome-only at fresh seeds 8 to 15 on A100 | Does not replicate: +2.52 points, 4/8 seeds, p=0.664; seed variance dominates |
+| [EXP-042](EXP-042_a100_seed6_check.md) | 2026-12-16 | EXP-040 seed 6 rerun on A100 (outcome, no evidence) | Not reproduced: no evidence minus outcome -19.93 points against +32.54 on H100 |
 
 ## Template
 
