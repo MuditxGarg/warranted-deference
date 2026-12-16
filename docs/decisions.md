@@ -49,6 +49,7 @@ marked *Superseded* and points to its replacement.
 | [D-044](#d-044-invalid-quote-penalty-on-the-format-only-start) | Invalid-quote penalty on the format-only start | Proposed |
 | [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Proposed |
 | [D-046](#d-046-no-evidence-against-outcome-only-on-fresh-seeds) | No-evidence against outcome-only on fresh seeds | Proposed |
+| [D-047](#d-047-a100-check-at-a-fixed-h100-seed) | A100 check at a fixed H100 seed | Proposed |
 
 ---
 
@@ -1097,3 +1098,27 @@ by +0.45 and no run exceeds 0.18% malformed. `wdo` minus `outcome` is -1.93 (p=0
 from -19.61 to +23.67 points while question-bootstrap intervals within a seed are about ±2.5, so training-seed
 variance dominates the arm comparison. The EXP-040 secondary result is unconfirmed. Details are in
 [EXP-041](experiments/EXP-041_no_ev_replication.md).
+
+## D-047 A100 check at a fixed H100 seed
+
+**Status.** Proposed December 16, before any run. Tracked in issue #44.
+
+**Context.** D-046 ran on A100 and did not reproduce the EXP-040 gain measured on H100. Outcome-only scored higher
+there (62.11% against 56.79%) and `no_ev` lower (64.63% against 71.82%). Seed variance can explain this, but a
+systematic difference between the two GPUs cannot be ruled out, because no seed was run on both.
+
+**Decision.** Rerun `outcome` and `no_ev` with contrast sampling at EXP-040 seed 6 on one Spot A100 80 GB, with the
+D-046 code (`65c6fd6`), start, data, hash check, library versions and run script, prefix `d047`. Seed 6 has the
+largest H100 gap: `outcome` 51.69% and `no_ev` 84.23% hard paired success (+32.54 points). The `no_ev` value is
+the one reported in EXP-040. VM time is capped at 2 hours. Exact equality is not expected, because generation and
+training are not bit-reproducible even on the same GPU.
+
+**Criteria, fixed now.** Let d be `no_ev` minus `outcome` hard paired success at seed 6 on A100. Consistent: d is at
+least +16.27 (half the H100 gap) and each arm is within 10 points of its H100 value. Not reproduced: d is below +10,
+or either arm differs from its H100 value by more than 15 points. Otherwise inconclusive. If either run does not
+finish within the cap, the check is reported as incomplete.
+
+**Interpretation.** Consistent: the D-046 result is attributed to seed variance, and comparisons across the two
+GPUs are reported as such. Not reproduced: a fixed seed gives materially different results on the two setups, so
+the H100 and A100 studies are reported separately and the 16-seed pool is treated as confounded. One seed cannot
+separate a hardware effect from run-to-run nondeterminism; the result is reported with that limit.
