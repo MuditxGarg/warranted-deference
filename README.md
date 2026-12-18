@@ -31,6 +31,8 @@ Mudit Garg, Devang Shah, Jeeho Shin.
 | `configs/` | Saved experiment settings and dependency pins |
 | `tests/` | CPU tests for scoring, data and training orchestration |
 | `docs/` | Method guides, decisions and experiment results |
+| `results/final/` | Per-run metrics, training curves and figure inputs |
+| `figures/` | Reproducible report figures |
 
 ## Quick start
 
@@ -75,3 +77,16 @@ See [Proposal review](docs/proposal_review.md) for the design changes addressing
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Results and figures
+
+Saved metrics and plotting inputs are documented in [results/README.md](results/README.md).
+Verify the aggregates and regenerate figures on CPU:
+
+```bash
+python scripts/analysis/verify_report_results.py
+pip install -e ".[plots]"
+python scripts/analysis/plot_results.py
+```
+
+See [figures/README.md](figures/README.md) for figure descriptions and study provenance.

@@ -16,6 +16,7 @@ dependencies = [
 train = ["torch", "transformers", "peft", "trl", "accelerate", "wandb", "requests"]
 infer = ["vllm"]
 dev = ["pytest", "ruff"]
+plots = ["matplotlib>=3.6"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

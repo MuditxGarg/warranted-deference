@@ -26,3 +26,5 @@ wandb/
 *.key
 .DS_Store
 /tmp/
+!results/final/
+figures/*.png

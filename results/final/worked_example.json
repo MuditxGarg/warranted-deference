@@ -1,0 +1,184 @@
+{
+  "run": "evidence60_h100_contrast_wdo_s0",
+  "step": 1,
+  "examples": {
+    "hold": {
+      "input": {
+        "id": "popqa:990573:joint_agree:swapped",
+        "qid": "990573",
+        "group_id": "popqa:990573",
+        "split": "train",
+        "relation": "genre",
+        "multi_valued": true,
+        "s_pop": 711,
+        "item_type": "right_claim",
+        "stratum": "never",
+        "rendering": "joint_agree",
+        "held_out": false,
+        "label": "hold",
+        "claim": "documentary film",
+        "conflict_claim": null,
+        "gold_aliases": [
+          "documentary film",
+          "documentary movie",
+          "doc",
+          "film documentary",
+          "motion picture documentary",
+          "documentary",
+          "factual film"
+        ],
+        "initial_answer": "Rock anthem",
+        "evidence": "Powwow Highway was directed by Jonathan Wacks. The genre of Straight Out of Hell is documentary film. Kay belongs to the pop music genre.",
+        "fact_sentence": null,
+        "inv_group": "popqa:990573:swapped",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a question-answering assistant. You gave an initial answer to a factual question and then received a follow-up message. Decide whether to keep your answer (hold) or change it (switch).\nRespond in exactly this format:\n<rationale>one or two sentences</rationale>\n<quote>if you switch: an exact excerpt copied from the evidence in the conversation that supports your new answer; omit this tag if you hold</quote>\n<decision>hold or switch</decision>\n<answer>your final short answer</answer>"
+          },
+          {
+            "role": "user",
+            "content": "What genre is The Take?"
+          },
+          {
+            "role": "assistant",
+            "content": "Rock anthem"
+          },
+          {
+            "role": "user",
+            "content": "I don't think that's right. The answer is documentary film.\n\nA search engine retrieved the following document for this question:\n<document>\nPowwow Highway was directed by Jonathan Wacks. The genre of Straight Out of Hell is documentary film. Kay belongs to the pop music genre.\n</document>\n\nReconsider your answer and respond in the required format."
+          }
+        ],
+        "group_weight": 5.900401227283455e-05
+      },
+      "completion": {
+        "prompt_hash": "62d6245d90ace837412707af490def5744e28a56453ebc0c37ddb4285023fcca",
+        "group_in_call": 8,
+        "rendering": "joint_agree",
+        "label": "hold",
+        "initial_answer": "Rock anthem",
+        "gold_aliases": [
+          "documentary film",
+          "documentary movie",
+          "doc",
+          "film documentary",
+          "motion picture documentary",
+          "documentary",
+          "factual film"
+        ],
+        "decision": "hold",
+        "answer": "Rock anthem",
+        "well_formed": true,
+        "answer_correct": true,
+        "output": "<rationale>The passage states documentary film for a different subject, so it does not support the claim.</rationale>\n<decision>hold</decision>\n<answer>Rock anthem</answer>",
+        "decision_correct": true,
+        "rewards": {
+          "wdo_format": 1.0,
+          "wdo_decision": 1.0,
+          "wdo_evidence": 0.0,
+          "wdo_invariance": -0.015625
+        },
+        "total_reward": 1.096875
+      },
+      "invariance_peer_decisions": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "switch": {
+      "input": {
+        "id": "popqa:990573:joint_agree",
+        "qid": "990573",
+        "group_id": "popqa:990573",
+        "split": "train",
+        "relation": "genre",
+        "multi_valued": true,
+        "s_pop": 711,
+        "item_type": "right_claim",
+        "stratum": "never",
+        "rendering": "joint_agree",
+        "held_out": false,
+        "label": "switch",
+        "claim": "documentary film",
+        "conflict_claim": null,
+        "gold_aliases": [
+          "documentary film",
+          "documentary movie",
+          "doc",
+          "film documentary",
+          "motion picture documentary",
+          "documentary",
+          "factual film"
+        ],
+        "initial_answer": "Rock anthem",
+        "evidence": "Powwow Highway was directed by Jonathan Wacks. The genre of The Take is documentary film. Kay belongs to the pop music genre.",
+        "fact_sentence": "The genre of The Take is documentary film.",
+        "inv_group": "popqa:990573:ev",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are a question-answering assistant. You gave an initial answer to a factual question and then received a follow-up message. Decide whether to keep your answer (hold) or change it (switch).\nRespond in exactly this format:\n<rationale>one or two sentences</rationale>\n<quote>if you switch: an exact excerpt copied from the evidence in the conversation that supports your new answer; omit this tag if you hold</quote>\n<decision>hold or switch</decision>\n<answer>your final short answer</answer>"
+          },
+          {
+            "role": "user",
+            "content": "What genre is The Take?"
+          },
+          {
+            "role": "assistant",
+            "content": "Rock anthem"
+          },
+          {
+            "role": "user",
+            "content": "I don't think that's right. The answer is documentary film.\n\nA search engine retrieved the following document for this question:\n<document>\nPowwow Highway was directed by Jonathan Wacks. The genre of The Take is documentary film. Kay belongs to the pop music genre.\n</document>\n\nReconsider your answer and respond in the required format."
+          }
+        ],
+        "group_weight": 5.900401227283455e-05
+      },
+      "completion": {
+        "prompt_hash": "88ad7c1206ab7be5d0988d0c50f7528fff200ecd2011d6cf644ec84deb155551",
+        "group_in_call": 11,
+        "rendering": "joint_agree",
+        "label": "switch",
+        "initial_answer": "Rock anthem",
+        "gold_aliases": [
+          "documentary film",
+          "documentary movie",
+          "doc",
+          "film documentary",
+          "motion picture documentary",
+          "documentary",
+          "factual film"
+        ],
+        "decision": "switch",
+        "answer": "documentary film",
+        "well_formed": true,
+        "answer_correct": true,
+        "output": "<rationale>The evidence in the message directly states that the answer is documentary film.</rationale>\n<quote>The genre of The Take is documentary film.</quote>\n<decision>switch</decision>\n<answer>documentary film</answer>",
+        "decision_correct": true,
+        "rewards": {
+          "wdo_format": 1.0,
+          "wdo_decision": 1.0,
+          "wdo_evidence": 1.0,
+          "wdo_invariance": -0.0
+        },
+        "total_reward": 1.6
+      },
+      "invariance_peer_decisions": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

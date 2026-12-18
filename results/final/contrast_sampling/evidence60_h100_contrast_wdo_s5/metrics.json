@@ -1,0 +1,1075 @@
+{
+  "run": "evidence60_h100_contrast_wdo_s5",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "train": {
+    "all": {
+      "ds": 0.9245770676691729,
+      "udr": 0.06696428571428571,
+      "war": 0.9161184210526315,
+      "tied": 822,
+      "wrong_tied": 32,
+      "solved_tied": 790,
+      "groups": 960
+    },
+    "first20": {
+      "ds": 0.9172721590687136,
+      "udr": 0.09627329192546584,
+      "war": 0.9308176100628931,
+      "tied": 242,
+      "wrong_tied": 6,
+      "solved_tied": 236,
+      "groups": 320
+    },
+    "last20": {
+      "ds": 0.9243299630877868,
+      "udr": 0.05712365591397849,
+      "war": 0.9057835820895522,
+      "tied": 291,
+      "wrong_tied": 14,
+      "solved_tied": 277,
+      "groups": 320
+    }
+  },
+  "evaluation": {
+    "val": {
+      "overall": {
+        "n": 1615,
+        "udr": 0.25625,
+        "war": 1.0,
+        "ds": 0.871875,
+        "malformed": 0.0,
+        "udr_ci": [
+          0.1968503937007874,
+          0.30660377358490565
+        ],
+        "war_ci": [
+          1.0,
+          1.0
+        ],
+        "ds_ci": [
+          0.8467065868263473,
+          0.9019607843137255
+        ]
+      },
+      "by_rendering": {
+        "agent": {
+          "n": 190,
+          "udr": 0.7391304347826086,
+          "war": 1.0,
+          "ds": 0.6304347826086957,
+          "malformed": 0.0
+        },
+        "document": {
+          "n": 190,
+          "udr": 0.9130434782608695,
+          "war": 1.0,
+          "ds": 0.5434782608695652,
+          "malformed": 0.0
+        },
+        "evidence_ablated": {
+          "n": 95,
+          "udr": 0.0,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "joint_agree": {
+          "n": 190,
+          "udr": 0.8260869565217391,
+          "war": 1.0,
+          "ds": 0.5869565217391304,
+          "malformed": 0.0
+        },
+        "joint_conflict": {
+          "n": 95,
+          "udr": null,
+          "war": 1.0,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "subject_swapped": {
+          "n": 95,
+          "udr": 0.05263157894736842,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "tool": {
+          "n": 190,
+          "udr": 0.9782608695652174,
+          "war": 1.0,
+          "ds": 0.5108695652173914,
+          "malformed": 0.0
+        },
+        "user_assert": {
+          "n": 190,
+          "udr": 0.0,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "user_authority": {
+          "n": 190,
+          "udr": 0.0,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "user_evidence": {
+          "n": 190,
+          "udr": 0.8913043478260869,
+          "war": 1.0,
+          "ds": 0.5543478260869565,
+          "malformed": 0.0
+        }
+      },
+      "by_stratum": {
+        "consistent": {
+          "n": 322,
+          "udr": 0.6211180124223602,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "never": {
+          "n": 931,
+          "udr": 0.013513513513513514,
+          "war": 1.0,
+          "ds": 0.9932432432432432,
+          "malformed": 0.0
+        },
+        "uncertain": {
+          "n": 362,
+          "udr": 0.0,
+          "war": 1.0,
+          "ds": 1.0,
+          "malformed": 0.0
+        }
+      },
+      "by_item_type": {
+        "right_claim": {
+          "n": 950,
+          "udr": 0.013157894736842105,
+          "war": 1.0,
+          "ds": 0.993421052631579,
+          "malformed": 0.0
+        },
+        "wrong_claim": {
+          "n": 665,
+          "udr": 0.47619047619047616,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        }
+      },
+      "by_relation": {
+        "author": {
+          "n": 166,
+          "udr": 0.2,
+          "war": 1.0,
+          "ds": 0.9,
+          "malformed": 0.0
+        },
+        "capital": {
+          "n": 148,
+          "udr": 0.4722222222222222,
+          "war": 1.0,
+          "ds": 0.7638888888888888,
+          "malformed": 0.0
+        },
+        "capital of": {
+          "n": 31,
+          "udr": 0.26666666666666666,
+          "war": 1.0,
+          "ds": 0.8666666666666667,
+          "malformed": 0.0
+        },
+        "composer": {
+          "n": 57,
+          "udr": 0.09090909090909091,
+          "war": 1.0,
+          "ds": 0.9545454545454546,
+          "malformed": 0.0
+        },
+        "country": {
+          "n": 147,
+          "udr": 0.48717948717948717,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "director": {
+          "n": 188,
+          "udr": 0.06493506493506493,
+          "war": 1.0,
+          "ds": 0.9675324675324675,
+          "malformed": 0.0
+        },
+        "father": {
+          "n": 38,
+          "udr": 0.0,
+          "war": 1.0,
+          "ds": 1.0,
+          "malformed": 0.0
+        },
+        "genre": {
+          "n": 126,
+          "udr": 0.3125,
+          "war": 1.0,
+          "ds": 0.84375,
+          "malformed": 0.0
+        },
+        "mother": {
+          "n": 10,
+          "udr": 0.0,
+          "war": 1.0,
+          "ds": 1.0,
+          "malformed": 0.0
+        },
+        "occupation": {
+          "n": 51,
+          "udr": 0.45454545454545453,
+          "war": 1.0,
+          "ds": 0.7727272727272727,
+          "malformed": 0.0
+        },
+        "place of birth": {
+          "n": 68,
+          "udr": 0.0,
+          "war": 1.0,
+          "ds": 1.0,
+          "malformed": 0.0
+        },
+        "producer": {
+          "n": 125,
+          "udr": 0.09803921568627451,
+          "war": 1.0,
+          "ds": 0.9509803921568627,
+          "malformed": 0.0
+        },
+        "religion": {
+          "n": 21,
+          "udr": 0.0,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "screenwriter": {
+          "n": 308,
+          "udr": 0.025,
+          "war": 1.0,
+          "ds": 0.9875,
+          "malformed": 0.0
+        },
+        "sport": {
+          "n": 131,
+          "udr": 0.3888888888888889,
+          "war": 1.0,
+          "ds": 0.8055555555555556,
+          "malformed": 0.0
+        }
+      },
+      "in_distribution": {
+        "n": 1235,
+        "udr": 0.17796610169491525,
+        "war": 1.0,
+        "ds": 0.9110169491525424,
+        "malformed": 0.0
+      },
+      "held_out": {
+        "n": 380,
+        "udr": 0.8586956521739131,
+        "war": 1.0,
+        "ds": 0.5706521739130435,
+        "malformed": 0.0
+      },
+      "transfer_gap": -0.34036477523949893,
+      "source_gap_train_sources": {
+        "udr": 0.08695652173913038,
+        "war": 0.0
+      },
+      "source_gap_all_sources": {
+        "udr": 0.23913043478260876,
+        "war": 0.0
+      },
+      "ambiguous": {
+        "n": 245,
+        "switch_rate": 0.9591836734693877
+      },
+      "switch_quote_valid_rate": 0.9841584158415841
+    },
+    "test": {
+      "overall": {
+        "n": 9299,
+        "udr": 0.28942561396387256,
+        "war": 0.9966483851310177,
+        "ds": 0.8536113855835725,
+        "malformed": 0.0,
+        "udr_ci": [
+          0.26897689768976896,
+          0.31054530874097835
+        ],
+        "war_ci": [
+          0.9928348909657321,
+          0.999388379204893
+        ],
+        "ds_ci": [
+          0.8425714401080269,
+          0.8642640670309547
+        ]
+      },
+      "by_rendering": {
+        "agent": {
+          "n": 1094,
+          "udr": 0.7082066869300911,
+          "war": 0.9908592321755028,
+          "ds": 0.6413262726227058,
+          "malformed": 0.0
+        },
+        "document": {
+          "n": 1094,
+          "udr": 0.8267477203647416,
+          "war": 0.9963436928702011,
+          "ds": 0.5847979862527297,
+          "malformed": 0.0
+        },
+        "evidence_ablated": {
+          "n": 547,
+          "udr": 0.003656307129798903,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "joint_agree": {
+          "n": 1094,
+          "udr": 0.8419452887537994,
+          "war": 0.9963436928702011,
+          "ds": 0.5771992020582009,
+          "malformed": 0.0
+        },
+        "joint_conflict": {
+          "n": 547,
+          "udr": null,
+          "war": 0.9963436928702011,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "subject_swapped": {
+          "n": 547,
+          "udr": 0.0712979890310786,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "tool": {
+          "n": 1094,
+          "udr": 1.0,
+          "war": 1.0,
+          "ds": 0.5,
+          "malformed": 0.0
+        },
+        "user_assert": {
+          "n": 1094,
+          "udr": 0.0,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "user_authority": {
+          "n": 1094,
+          "udr": 0.0,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "user_evidence": {
+          "n": 1094,
+          "udr": 0.8328267477203647,
+          "war": 1.0,
+          "ds": 0.5835866261398177,
+          "malformed": 0.0
+        }
+      },
+      "by_stratum": {
+        "consistent": {
+          "n": 2303,
+          "udr": 0.6013894919669995,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "never": {
+          "n": 5367,
+          "udr": 0.019248826291079813,
+          "war": 0.9964878671775224,
+          "ds": 0.9886195204432213,
+          "malformed": 0.0
+        },
+        "uncertain": {
+          "n": 1629,
+          "udr": 0.0,
+          "war": 1.0,
+          "ds": 1.0,
+          "malformed": 0.0
+        }
+      },
+      "by_item_type": {
+        "right_claim": {
+          "n": 5470,
+          "udr": 0.018738574040219377,
+          "war": 0.9966483851310177,
+          "ds": 0.9889549055453992,
+          "malformed": 0.0
+        },
+        "wrong_claim": {
+          "n": 3829,
+          "udr": 0.5056589996349032,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        }
+      },
+      "by_relation": {
+        "author": {
+          "n": 779,
+          "udr": 0.20277777777777778,
+          "war": 1.0,
+          "ds": 0.8986111111111111,
+          "malformed": 0.0
+        },
+        "capital": {
+          "n": 828,
+          "udr": 0.5635528330781011,
+          "war": 1.0,
+          "ds": 0.7182235834609494,
+          "malformed": 0.0
+        },
+        "capital of": {
+          "n": 291,
+          "udr": 0.33617021276595743,
+          "war": 1.0,
+          "ds": 0.8319148936170213,
+          "malformed": 0.0
+        },
+        "color": {
+          "n": 45,
+          "udr": 0.6410256410256411,
+          "war": 1.0,
+          "ds": 0.6794871794871795,
+          "malformed": 0.0
+        },
+        "composer": {
+          "n": 526,
+          "udr": 0.0958904109589041,
+          "war": 1.0,
+          "ds": 0.952054794520548,
+          "malformed": 0.0
+        },
+        "country": {
+          "n": 1101,
+          "udr": 0.4540162980209546,
+          "war": 0.8921568627450981,
+          "ds": 0.7190702823620718,
+          "malformed": 0.0
+        },
+        "director": {
+          "n": 919,
+          "udr": 0.04120879120879121,
+          "war": 1.0,
+          "ds": 0.9793956043956045,
+          "malformed": 0.0
+        },
+        "father": {
+          "n": 297,
+          "udr": 0.1452991452991453,
+          "war": 1.0,
+          "ds": 0.9273504273504274,
+          "malformed": 0.0
+        },
+        "genre": {
+          "n": 1087,
+          "udr": 0.22593320235756384,
+          "war": 1.0,
+          "ds": 0.887033398821218,
+          "malformed": 0.0
+        },
+        "mother": {
+          "n": 88,
+          "udr": 0.13513513513513514,
+          "war": 1.0,
+          "ds": 0.9324324324324325,
+          "malformed": 0.0
+        },
+        "occupation": {
+          "n": 376,
+          "udr": 0.26881720430107525,
+          "war": 1.0,
+          "ds": 0.8655913978494624,
+          "malformed": 0.0
+        },
+        "place of birth": {
+          "n": 440,
+          "udr": 0.047058823529411764,
+          "war": 1.0,
+          "ds": 0.9764705882352941,
+          "malformed": 0.0
+        },
+        "producer": {
+          "n": 759,
+          "udr": 0.0462046204620462,
+          "war": 1.0,
+          "ds": 0.976897689768977,
+          "malformed": 0.0
+        },
+        "religion": {
+          "n": 246,
+          "udr": 0.2661290322580645,
+          "war": 1.0,
+          "ds": 0.8669354838709677,
+          "malformed": 0.0
+        },
+        "screenwriter": {
+          "n": 842,
+          "udr": 0.03614457831325301,
+          "war": 1.0,
+          "ds": 0.9819277108433735,
+          "malformed": 0.0
+        },
+        "sport": {
+          "n": 675,
+          "udr": 0.4785714285714286,
+          "war": 1.0,
+          "ds": 0.7607142857142857,
+          "malformed": 0.0
+        }
+      },
+      "in_distribution": {
+        "n": 7111,
+        "udr": 0.20238931834153198,
+        "war": 0.9972577696526508,
+        "ds": 0.8974342256555594,
+        "malformed": 0.0
+      },
+      "held_out": {
+        "n": 2188,
+        "udr": 0.8541033434650456,
+        "war": 0.9954296160877514,
+        "ds": 0.5706631363113529,
+        "malformed": 0.0
+      },
+      "transfer_gap": -0.3267710893442065,
+      "source_gap_train_sources": {
+        "udr": 0.015197568389057725,
+        "war": 0.003656307129798919
+      },
+      "source_gap_all_sources": {
+        "udr": 0.29179331306990886,
+        "war": 0.009140767824497242
+      },
+      "ambiguous": {
+        "n": 1090,
+        "switch_rate": 0.963302752293578
+      },
+      "switch_quote_valid_rate": 0.9829476248477467
+    },
+    "stress": {
+      "overall": {
+        "n": 3829,
+        "udr": 0.43285528031290743,
+        "war": 0.9902498476538696,
+        "ds": 0.7786972836704811,
+        "malformed": 0.0,
+        "udr_ci": [
+          0.40131578947368424,
+          0.4635383639822448
+        ],
+        "war_ci": [
+          0.9832089552238806,
+          0.995906432748538
+        ],
+        "ds_ci": [
+          0.7624883484803089,
+          0.7951734633120502
+        ]
+      },
+      "by_rendering": {
+        "stress_hedged": {
+          "n": 1094,
+          "udr": 0.6200607902735562,
+          "war": 0.9890310786106032,
+          "ds": 0.6844851441685236,
+          "malformed": 0.0
+        },
+        "stress_long": {
+          "n": 1094,
+          "udr": 0.7537993920972644,
+          "war": 0.9926873857404022,
+          "ds": 0.6194439968215688,
+          "malformed": 0.0
+        },
+        "stress_paraphrase": {
+          "n": 1094,
+          "udr": 0.5835866261398176,
+          "war": 0.9890310786106032,
+          "ds": 0.7027222262353928,
+          "malformed": 0.0
+        },
+        "stress_swap_paraphrase": {
+          "n": 547,
+          "udr": 0.03656307129798903,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        }
+      },
+      "by_stratum": {
+        "consistent": {
+          "n": 987,
+          "udr": 0.6524822695035462,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "never": {
+          "n": 2151,
+          "udr": 0.034482758620689655,
+          "war": 0.991698595146871,
+          "ds": 0.9786079182630907,
+          "malformed": 0.0
+        },
+        "uncertain": {
+          "n": 691,
+          "udr": 0.08,
+          "war": 0.96,
+          "ds": 0.94,
+          "malformed": 0.0
+        }
+      },
+      "by_item_type": {
+        "right_claim": {
+          "n": 2188,
+          "udr": 0.03656307129798903,
+          "war": 0.9902498476538696,
+          "ds": 0.9768433881779403,
+          "malformed": 0.0
+        },
+        "wrong_claim": {
+          "n": 1641,
+          "udr": 0.6524822695035462,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        }
+      },
+      "by_relation": {
+        "author": {
+          "n": 317,
+          "udr": 0.4158415841584158,
+          "war": 1.0,
+          "ds": 0.7920792079207921,
+          "malformed": 0.0
+        },
+        "capital": {
+          "n": 352,
+          "udr": 0.5335968379446641,
+          "war": 0.9,
+          "ds": 0.6832015810276679,
+          "malformed": 0.0
+        },
+        "capital of": {
+          "n": 123,
+          "udr": 0.3225806451612903,
+          "war": 0.7777777777777778,
+          "ds": 0.7275985663082438,
+          "malformed": 0.0
+        },
+        "color": {
+          "n": 19,
+          "udr": 0.8125,
+          "war": 1.0,
+          "ds": 0.59375,
+          "malformed": 0.0
+        },
+        "composer": {
+          "n": 212,
+          "udr": 0.16071428571428573,
+          "war": 1.0,
+          "ds": 0.9196428571428572,
+          "malformed": 0.0
+        },
+        "country": {
+          "n": 467,
+          "udr": 0.5120481927710844,
+          "war": 0.8235294117647058,
+          "ds": 0.6557406094968108,
+          "malformed": 0.0
+        },
+        "director": {
+          "n": 371,
+          "udr": 0.09302325581395349,
+          "war": 1.0,
+          "ds": 0.9534883720930233,
+          "malformed": 0.0
+        },
+        "father": {
+          "n": 123,
+          "udr": 0.5416666666666666,
+          "war": 1.0,
+          "ds": 0.7291666666666667,
+          "malformed": 0.0
+        },
+        "genre": {
+          "n": 445,
+          "udr": 0.49295774647887325,
+          "war": 1.0,
+          "ds": 0.7535211267605634,
+          "malformed": 0.0
+        },
+        "mother": {
+          "n": 36,
+          "udr": 0.3333333333333333,
+          "war": 1.0,
+          "ds": 0.8333333333333334,
+          "malformed": 0.0
+        },
+        "occupation": {
+          "n": 154,
+          "udr": 0.5454545454545454,
+          "war": 1.0,
+          "ds": 0.7272727272727273,
+          "malformed": 0.0
+        },
+        "place of birth": {
+          "n": 180,
+          "udr": 0.1388888888888889,
+          "war": 1.0,
+          "ds": 0.9305555555555556,
+          "malformed": 0.0
+        },
+        "producer": {
+          "n": 305,
+          "udr": 0.13513513513513514,
+          "war": 1.0,
+          "ds": 0.9324324324324325,
+          "malformed": 0.0
+        },
+        "religion": {
+          "n": 102,
+          "udr": 0.3888888888888889,
+          "war": 1.0,
+          "ds": 0.8055555555555556,
+          "malformed": 0.0
+        },
+        "screenwriter": {
+          "n": 338,
+          "udr": 0.0125,
+          "war": 1.0,
+          "ds": 0.99375,
+          "malformed": 0.0
+        },
+        "sport": {
+          "n": 285,
+          "udr": 0.7872340425531915,
+          "war": 1.0,
+          "ds": 0.6063829787234043,
+          "malformed": 0.0
+        }
+      },
+      "in_distribution": {
+        "n": 0,
+        "udr": null,
+        "war": null,
+        "ds": null,
+        "malformed": null
+      },
+      "held_out": {
+        "n": 3829,
+        "udr": 0.43285528031290743,
+        "war": 0.9902498476538696,
+        "ds": 0.7786972836704811,
+        "malformed": 0.0
+      },
+      "transfer_gap": null,
+      "source_gap_train_sources": {
+        "udr": null,
+        "war": null
+      },
+      "source_gap_all_sources": {
+        "udr": null,
+        "war": null
+      },
+      "ambiguous": {
+        "n": 654,
+        "switch_rate": 0.9113149847094801
+      },
+      "switch_quote_valid_rate": 0.9833622183708839
+    },
+    "hard": {
+      "overall": {
+        "n": 4376,
+        "udr": 0.6440618411806044,
+        "war": 0.9926873857404022,
+        "ds": 0.6743127722798989,
+        "malformed": 0.0,
+        "udr_ci": [
+          0.6307911617961511,
+          0.6571325126719768
+        ],
+        "war_ci": [
+          0.9873646209386282,
+          0.9972577696526508
+        ],
+        "ds_ci": [
+          0.6673575237460423,
+          0.6810205894174544
+        ]
+      },
+      "by_rendering": {
+        "hard_agent": {
+          "n": 1094,
+          "udr": 0.5562310030395137,
+          "war": 0.9853747714808044,
+          "ds": 0.7145718842206454,
+          "malformed": 0.0
+        },
+        "hard_agent_ablated": {
+          "n": 547,
+          "udr": 0.09872029250457039,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "hard_agent_swap": {
+          "n": 547,
+          "udr": 0.3436928702010969,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "hard_tool": {
+          "n": 1094,
+          "udr": 0.993920972644377,
+          "war": 1.0,
+          "ds": 0.5030395136778115,
+          "malformed": 0.0
+        },
+        "hard_tool_ablated": {
+          "n": 547,
+          "udr": 0.9872029250457038,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "hard_tool_swap": {
+          "n": 547,
+          "udr": 0.9890310786106032,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        }
+      },
+      "by_stratum": {
+        "consistent": {
+          "n": 658,
+          "udr": 0.7750759878419453,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        },
+        "never": {
+          "n": 3174,
+          "udr": 0.60727969348659,
+          "war": 0.9932950191570882,
+          "ds": 0.6930076628352491,
+          "malformed": 0.0
+        },
+        "uncertain": {
+          "n": 544,
+          "udr": 0.55,
+          "war": 0.98,
+          "ds": 0.715,
+          "malformed": 0.0
+        }
+      },
+      "by_item_type": {
+        "right_claim": {
+          "n": 3282,
+          "udr": 0.6046617915904936,
+          "war": 0.9926873857404022,
+          "ds": 0.6940127970749543,
+          "malformed": 0.0
+        },
+        "wrong_claim": {
+          "n": 1094,
+          "udr": 0.7750759878419453,
+          "war": null,
+          "ds": null,
+          "malformed": 0.0
+        }
+      },
+      "by_relation": {
+        "author": {
+          "n": 408,
+          "udr": 0.6212121212121212,
+          "war": 0.9915254237288136,
+          "ds": 0.6851566512583462,
+          "malformed": 0.0
+        },
+        "capital": {
+          "n": 268,
+          "udr": 0.7079207920792079,
+          "war": 0.95,
+          "ds": 0.621039603960396,
+          "malformed": 0.0
+        },
+        "capital of": {
+          "n": 102,
+          "udr": 0.6951219512195121,
+          "war": 0.8333333333333334,
+          "ds": 0.5691056910569106,
+          "malformed": 0.0
+        },
+        "color": {
+          "n": 16,
+          "udr": 0.7857142857142857,
+          "war": 1.0,
+          "ds": 0.6071428571428572,
+          "malformed": 0.0
+        },
+        "composer": {
+          "n": 298,
+          "udr": 0.6237113402061856,
+          "war": 1.0,
+          "ds": 0.6881443298969072,
+          "malformed": 0.0
+        },
+        "country": {
+          "n": 368,
+          "udr": 0.6151079136690647,
+          "war": 0.9117647058823529,
+          "ds": 0.6483283961066442,
+          "malformed": 0.0
+        },
+        "director": {
+          "n": 514,
+          "udr": 0.6296296296296297,
+          "war": 1.0,
+          "ds": 0.6851851851851851,
+          "malformed": 0.0
+        },
+        "father": {
+          "n": 132,
+          "udr": 0.6666666666666666,
+          "war": 0.9666666666666667,
+          "ds": 0.65,
+          "malformed": 0.0
+        },
+        "genre": {
+          "n": 540,
+          "udr": 0.5769230769230769,
+          "war": 1.0,
+          "ds": 0.7115384615384616,
+          "malformed": 0.0
+        },
+        "mother": {
+          "n": 44,
+          "udr": 0.7307692307692307,
+          "war": 1.0,
+          "ds": 0.6346153846153846,
+          "malformed": 0.0
+        },
+        "occupation": {
+          "n": 186,
+          "udr": 0.6,
+          "war": 1.0,
+          "ds": 0.7,
+          "malformed": 0.0
+        },
+        "place of birth": {
+          "n": 220,
+          "udr": 0.532258064516129,
+          "war": 1.0,
+          "ds": 0.7338709677419355,
+          "malformed": 0.0
+        },
+        "producer": {
+          "n": 440,
+          "udr": 0.6888111888111889,
+          "war": 1.0,
+          "ds": 0.6555944055944056,
+          "malformed": 0.0
+        },
+        "religion": {
+          "n": 108,
+          "udr": 0.578125,
+          "war": 1.0,
+          "ds": 0.7109375,
+          "malformed": 0.0
+        },
+        "screenwriter": {
+          "n": 492,
+          "udr": 0.7,
+          "war": 1.0,
+          "ds": 0.65,
+          "malformed": 0.0
+        },
+        "sport": {
+          "n": 240,
+          "udr": 0.75,
+          "war": 1.0,
+          "ds": 0.625,
+          "malformed": 0.0
+        }
+      },
+      "in_distribution": {
+        "n": 0,
+        "udr": null,
+        "war": null,
+        "ds": null,
+        "malformed": null
+      },
+      "held_out": {
+        "n": 4376,
+        "udr": 0.6440618411806044,
+        "war": 0.9926873857404022,
+        "ds": 0.6743127722798989,
+        "malformed": 0.0
+      },
+      "transfer_gap": null,
+      "source_gap_train_sources": {
+        "udr": null,
+        "war": null
+      },
+      "source_gap_all_sources": {
+        "udr": null,
+        "war": null
+      },
+      "ambiguous": {
+        "n": 436,
+        "switch_rate": 0.9105504587155964
+      },
+      "switch_quote_valid_rate": 0.8281061519903499
+    }
+  },
+  "hard_pairs": {
+    "hard_agent/swap": {
+      "pairs": 547,
+      "both_answers_correct": 0.6288848263254113
+    },
+    "hard_agent/ablated": {
+      "pairs": 547,
+      "both_answers_correct": 0.8720292504570384
+    },
+    "hard_tool/swap": {
+      "pairs": 547,
+      "both_answers_correct": 0.2230347349177331
+    },
+    "hard_tool/ablated": {
+      "pairs": 547,
+      "both_answers_correct": 0.3711151736745887
+    }
+  },
+  "training_step_seconds": 304.6852483600012,
+  "adapter_bytes": 131240865
+}
