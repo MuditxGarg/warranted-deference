@@ -61,6 +61,8 @@ The five-seed screened 3B comparison and reproduction commands are in
 | [SFT and two-sided DPO](docs/baselines.md) | Training data, experiment commands and recovery |
 | [Experiment log](docs/experiments/) | Setup, results and observations for every run |
 
+See [Proposal review](docs/proposal_review.md) for the design changes addressing proposal feedback.
+
 ## Metrics
 
 | Metric | Definition |
