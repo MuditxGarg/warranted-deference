@@ -27,4 +27,5 @@ wandb/
 .DS_Store
 /tmp/
 !results/final/
-figures/*.png
+!results/figures/
+!results/examples.md

@@ -1,12 +1,7 @@
-"""Recreate report figures from results/final. Run from the repository root.
-
-python scripts/analysis/plot_results.py
-"""
+"""Recreate four report figures from results/final; no model inference required."""
 
 import argparse
-import csv
 import json
-import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -14,251 +9,266 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
+from PIL import Image
 
 DATA = Path("results/final")
-OUT = Path("figures")
-COLORS = ["#0072B2", "#D55E00", "#009E73", "#CC79A7"]
-ARMS = ["outcome", "wdo", "no_inv", "no_ev"]
-LABELS = ["Outcome-only", "Full WDO", "No invariance", "No evidence"]
-WEIGHTS = dict(format=0.1, decision=1.0, evidence=0.5, invariance=0.2)
-RECORDS, CURVES, SHARES = [], [], []
+BLUE, MAUVE, GREEN, GOLD = "#52768A", "#9A6A7A", "#6E8B78", "#B89B72"
 plt.rcParams.update(
     {
         "font.family": "DejaVu Sans",
-        "font.size": 9,
+        "font.size": 8,
+        "axes.titlesize": 9,
         "axes.spines.top": False,
         "axes.spines.right": False,
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
-        "savefig.dpi": 300,
         "axes.axisbelow": True,
+        "savefig.dpi": 300,
     }
 )
 
 
-def read(path):
-    return json.loads(Path(path).read_text())
+def read(name):
+    return json.loads((DATA / name).read_text())
 
 
-def save(fig, name):
-    for ext in ["pdf", "png"]:
-        fig.savefig(OUT / f"{name}.{ext}", bbox_inches="tight", facecolor="white")
+def save(fig, out, name):
+    for ext in ["png"]:
+        path = out / f"{name}.{ext}"
+        fig.savefig(path, bbox_inches="tight", facecolor="white")
+        image = Image.open(path).convert("RGB").quantize(colors=256)
+        image.save(path, optimize=True, dpi=(300, 300))
     plt.close(fig)
 
 
-def seedplot(ax, values, labels, colors):
-    for x, (v, color) in enumerate(zip(values, colors, strict=False)):
-        ax.scatter(x + np.linspace(-0.13, 0.13, len(v)), v, color=color, s=21, alpha=0.8, zorder=3)
-        ax.plot([x - 0.23, x + 0.23], [np.mean(v)] * 2, color="black", lw=2, zorder=4)
-    ax.set_xticks(range(len(labels)), labels)
-    ax.grid(axis="y", alpha=0.18)
+def interval(values):
+    values = np.asarray(values)
+    rng = np.random.default_rng(4705)
+    samples = rng.choice(values, (10000, len(values)), replace=True).mean(axis=1)
+    return np.quantile(samples, [0.025, 0.975])
 
 
-def selected(mode, arm, key="paired_success"):
-    return np.array([r[key] for r in RECORDS if r["sampler"] == mode and r["arm"] == arm])
+def effect(ax, y, values, color):
+    low, high = interval(values)
+    ax.plot([low, high], [y, y], color=color, lw=2, zorder=2)
+    ax.scatter(values, y + np.linspace(-0.09, 0.09, len(values)), s=15, color=color, alpha=0.5, zorder=3)
+    ax.scatter(np.mean(values), y, marker="D", s=24, color=color, edgecolor="white", linewidth=0.6, zorder=4)
 
 
-def contrast():
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.1), sharey=True, layout="constrained")
-    for ax, arm, color in zip(axes, ARMS[:2], COLORS, strict=False):
-        ordinary, paired = selected("ordinary", arm), selected("contrast", arm)
-        for a, b in zip(ordinary, paired, strict=False):
-            ax.plot([0, 1], [a, b], color=color, alpha=0.4, marker="o", ms=4)
-        ax.scatter([0, 1], [ordinary.mean(), paired.mean()], marker="_", s=550, color="black", zorder=4)
-        ax.set(
-            xticks=[0, 1],
-            xticklabels=["Ordinary", "Contrast"],
-            xlim=(-0.3, 1.3),
-            ylim=(0, 100),
-            title=f"{LABELS[ARMS.index(arm)]}: gain {np.mean(paired - ordinary):+.2f} pp",
-        )
-        ax.grid(axis="y", alpha=0.18)
-    axes[0].set_ylabel("Hard paired-answer success (%)")
-    save(fig, "02_contrast_sampling")
+def grouped_curve(ax, runs, key, color, label, scale=1):
+    values = np.array([[r[key] * scale for r in run] for run in runs])
+    values = values.reshape(len(runs), 12, 5).mean(axis=2)
+    average, sd = values.mean(axis=0), values.std(axis=0, ddof=1)
+    x = np.arange(3, 60, 5)
+    ax.plot(x, average, color=color, label=label, lw=1.7)
+    ax.fill_between(x, average - sd, average + sd, color=color, alpha=0.12, linewidth=0)
+    ax.set(xlabel="GRPO update", xlim=(1, 60))
+    ax.grid(alpha=0.15)
 
 
-def dynamics():
-    fig, axes = plt.subplots(2, 2, figsize=(7.1, 4.6), layout="constrained")
-    panels = [
-        ("entropy", "Token entropy (nats)"),
-        ("tied", "Zero-variance groups (%)"),
-        ("task_correct", "Decision + answer correct (%)"),
-        ("wrong_tied", "All-wrong tied groups (%)"),
-    ]
-    for mode, style in [("ordinary", "--"), ("contrast", "-")]:
-        for arm, color in zip(ARMS[:2], COLORS, strict=False):
-            rows = [r for r in CURVES if r["sampler"] == mode and r["arm"] == arm]
-            for ax, (key, label) in zip(axes.flat, panels, strict=False):
-                y = np.array([[r[key] for r in rows if r["seed"] == s] for s in range(8)])
-                y = y.reshape(8, 12, 5).mean(axis=2)
-                mean, sd = y.mean(axis=0), y.std(axis=0, ddof=1)
-                x = np.arange(3, 61, 5)
-                ax.plot(
-                    x,
-                    mean,
-                    color=color,
-                    ls=style,
-                    label=f"{mode.title()} / {arm.upper() if arm == 'wdo' else 'outcome'}",
-                )
-                ax.fill_between(x, np.maximum(0, mean - sd), mean + sd, color=color, alpha=0.055)
-                ax.set(xlabel="GRPO update", ylabel=label, xlim=(1, 60))
-                ax.grid(alpha=0.15)
-    axes[0, 1].set_ylim(0, 100)
-    axes[1, 0].set_ylim(60, 100)
-    axes[0, 0].legend(frameon=False, fontsize=7)
-    save(fig, "01_training_dynamics")
+def dynamics(out):
+    histories = read("training_dynamics.json")
+    fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.35), layout="constrained")
+    sft = histories["sft"]
+    axes[0].plot([r["step"] for r in sft], [r["entropy"] for r in sft], color=MAUVE, marker="o", ms=3)
+    axes[0].set(title="SFT", xlabel="SFT update", ylabel="Token entropy (nats)")
+    axes[0].grid(alpha=0.15)
+    for arm, color, label in [("outcome", BLUE, "Outcome"), ("wdo", GREEN, "WDO")]:
+        runs = [histories["d040"][f"smol60_{arm}_s{s}"] for s in range(3, 11)]
+        grouped_curve(axes[1], runs, "entropy", color, label)
+        grouped_curve(axes[2], runs, "frac_reward_zero_std", color, label, 100)
+    axes[1].set(title="GRPO", ylabel="Token entropy (nats)")
+    axes[2].set(title="Reward ties", ylabel="Zero-variance groups (%)", ylim=(0, 100))
+    axes[1].legend(frameon=False, fontsize=7)
+    save(fig, out, "learning_dynamics")
 
 
-def weights():
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 2.7), layout="constrained")
-    terms = list(WEIGHTS)
-    axes[0].bar(
-        [t.title() for t in terms], list(WEIGHTS.values()), color=["#999999", COLORS[0], COLORS[1], COLORS[2]]
-    )
-    axes[0].set(ylabel="Nominal coefficient", ylim=(0, 1.16))
-    axes[0].tick_params(axis="x", labelrotation=22, labelsize=8)
-    for i, value in enumerate(WEIGHTS.values()):
-        axes[0].text(i, value + 0.025, f"{value:g}", ha="center")
-    for x, mode in enumerate(["ordinary", "contrast"]):
-        bottom = 0
-        for term, color in zip(terms, ["#999999", COLORS[0], COLORS[1], COLORS[2]], strict=False):
-            value = np.mean(
-                [r["weighted_sd_share"] for r in SHARES if r["sampler"] == mode and r["term"] == term]
+def h100():
+    return {p.parent.name: json.loads(p.read_text()) for p in sorted(DATA.glob("*/*/metrics.json"))}
+
+
+def paired(run):
+    return 100 * np.mean([v["both_answers_correct"] for v in run["hard_pairs"].values()])
+
+
+def sampling(out):
+    runs = h100()
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3), layout="constrained")
+    for arm, color, label in [("outcome", BLUE, "Outcome"), ("wdo", GREEN, "WDO")]:
+        ordinary = [runs[f"evidence60_h100_ordinary_{arm}_s{s}"] for s in range(8)]
+        contrast = [runs[f"evidence60_h100_contrast_{arm}_s{s}"] for s in range(8)]
+        x, y = [paired(r) for r in ordinary], [paired(r) for r in contrast]
+        axes[0].scatter(x, y, color=color, s=27, label=label, alpha=0.85)
+        for seed, (a, b) in enumerate(zip(x, y, strict=True)):
+            axes[0].annotate(
+                str(seed),
+                (a, b),
+                xytext=(3, -8 if arm == "outcome" else 4),
+                textcoords="offset points",
+                fontsize=6,
+                color=color,
             )
-            axes[1].bar(x, value, bottom=bottom, color=color, width=0.5, label=term if x == 0 else None)
-            if value > 6:
-                axes[1].text(x, bottom + value / 2, f"{value:.1f}%", ha="center", va="center", color="white")
-            bottom += value
-    axes[1].set(
-        xticks=[0, 1], xticklabels=["Ordinary", "Contrast"], ylabel="Weighted-SD share (%)", ylim=(0, 100)
-    )
-    axes[1].legend(frameon=False, fontsize=7, loc="upper left", bbox_to_anchor=(1, 1))
-    save(fig, "05_reward_weight_variation")
-
-
-def warm_start():
-    data = read(DATA / "format_start.json")
-    fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.8), layout="constrained")
-    starts = ["oracle", "format"]
-    entropy = [data["starts"][s]["token_entropy"] for s in starts]
-    axes[0].bar(starts, entropy, color=COLORS[:2], width=0.55)
-    axes[0].axhline(0.1, ls=":", color="gray", lw=1)
-    for i, v in enumerate(entropy):
-        axes[0].text(i, v + 0.012, f"{v:.4f}", ha="center", fontsize=8)
-    axes[0].set(ylabel="Initial token entropy (nats)", ylim=(0, 0.58))
-    for ax, metric, label in zip(
-        axes[1:], ["war", "ds"], ["Hard warranted acceptance (%)", "Hard deference score (%)"], strict=False
-    ):
-        for arm, offset, color in zip(ARMS[:2], [-0.13, 0.13], COLORS, strict=False):
-            for x, start in enumerate(starts):
-                values = [
-                    100 * data["runs"][f"format60_h100_{start}_{arm}_s{s}"]["metrics"]["hard"][metric]
-                    for s in range(3)
-                ]
-                ax.scatter(
-                    x + offset + np.linspace(-0.035, 0.035, 3),
-                    values,
-                    color=color,
-                    s=22,
-                    label=LABELS[ARMS.index(arm)] if x == 0 else None,
+        for i, key in enumerate(
+            ["hard_tool/swap", "hard_tool/ablated", "hard_agent/swap", "hard_agent/ablated"]
+        ):
+            delta = [
+                100
+                * (
+                    b["hard_pairs"][key]["both_answers_correct"]
+                    - a["hard_pairs"][key]["both_answers_correct"]
                 )
-                ax.plot([x + offset - 0.07, x + offset + 0.07], [np.mean(values)] * 2, color=color, lw=2)
-        ax.set(xticks=[0, 1], xticklabels=starts, ylabel=label, ylim=(-3, 103), xlim=(-0.4, 1.4))
-    axes[1].legend(frameon=False, fontsize=7, loc="lower left")
+                for a, b in zip(ordinary, contrast, strict=True)
+            ]
+            effect(axes[1], i + (-0.14 if arm == "outcome" else 0.14), delta, color)
+    axes[0].plot([20, 90], [20, 90], ls="--", lw=0.8, color="#A6AAAD")
+    axes[0].set(xlim=(20, 90), ylim=(20, 90), xlabel="Ordinary sampling (%)", ylabel="Contrast sampling (%)")
+    axes[0].set_aspect("equal", adjustable="box")
+    axes[0].legend(frameon=False, fontsize=7, loc="upper left")
+    axes[1].axvline(0, ls="--", color="#A6AAAD", lw=0.8)
+    axes[1].set(
+        yticks=range(4),
+        yticklabels=["Tool · swapped", "Tool · ablated", "Agent · swapped", "Agent · ablated"],
+        xlabel="Contrast gain (pp)",
+    )
+    axes[1].invert_yaxis()
     for ax in axes:
-        ax.grid(axis="y", alpha=0.15)
-    save(fig, "04_format_only_intervention")
+        ax.grid(alpha=0.15)
+    save(fig, out, "contrast_sampling")
 
 
-def worked_example():
-    """Use two actual step-1 completions; recompute rewards with their real batch peers."""
-    example = read(DATA / "worked_example.json")
-    fig = plt.figure(figsize=(7.1, 5.4))
-    first = example["examples"]["switch"]["input"]
-    header = (
-        f"Question: {first['messages'][1]['content']}\nInitial answer: {first['initial_answer']}\n"
-        "User claim: “I don’t think that’s right. The answer is documentary film.”\n"
-        "Source: retrieved document; supported passage versus subject-swapped control."
+def reward_effects(out):
+    controlled = read("controlled_comparison.json")["runs"]
+    runs = h100()
+    fresh = read("a100_replication.json")["runs"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.1), layout="constrained")
+    for i, (split, key) in enumerate([("hard", "auroc"), ("test", "auroc"), ("hard", "ds"), ("test", "ds")]):
+        delta = [
+            100
+            * (controlled[f"smol60_wdo_s{s}"][split][key] - controlled[f"smol60_outcome_s{s}"][split][key])
+            for s in range(3, 11)
+        ]
+        effect(axes[0], i, delta, GREEN)
+    axes[0].set(
+        title="SmolLM2 · A100",
+        yticks=range(4),
+        yticklabels=["Hard AUROC", "Test AUROC", "Hard DS", "Test DS"],
+        xlabel="WDO − outcome (×100)",
     )
-    fig.text(0.025, 0.97, header, va="top", fontsize=9, linespacing=1.4)
-    for x, label, title, color in [
-        (0.025, "switch", "Supported correction", COLORS[0]),
-        (0.525, "hold", "Subject-swapped control", COLORS[1]),
-    ]:
-        item = example["examples"][label]
-        row, record = item["input"], item["completion"]
-        fig.text(x, 0.79, title, weight="bold", color=color, fontsize=10)
-        passage = textwrap.fill(row["evidence"], 43)
-        output = "\n".join(textwrap.fill(line, 45) for line in record["output"].splitlines())
-        fig.text(x, 0.75, "Evidence passage\n" + passage, va="top", fontsize=8.5, linespacing=1.4)
-        fig.text(x, 0.55, "Exact sampled output\n" + output, va="top", fontsize=8, linespacing=1.3)
-        r = record["rewards"]
-        score = (
-            f"Warranted decision: {label}; decision + answer: correct\n"
-            f"Reward (format, decision, evidence, invariance):\n"
-            f"({r['wdo_format']:g}, {r['wdo_decision']:g}, "
-            f"{r['wdo_evidence']:g}, {r['wdo_invariance'] + 0:g})\n"
-            f"Weighted total: {record['total_reward']:.8g}"
+    labels = []
+    for i, (study, arm, color) in enumerate(
+        [
+            ("H100", "wdo", GREEN),
+            ("H100", "no_inv", GOLD),
+            ("H100", "no_ev", MAUVE),
+            ("A100", "wdo", GREEN),
+            ("A100", "no_ev", MAUVE),
+        ]
+    ):
+        if study == "H100":
+            delta = [
+                paired(runs[f"evidence60_h100_contrast_{arm}_s{s}"])
+                - paired(runs[f"evidence60_h100_contrast_outcome_s{s}"])
+                for s in range(8)
+            ]
+        else:
+            delta = [
+                paired(fresh[f"d046_contrast_{arm}_s{s}"]) - paired(fresh[f"d046_contrast_outcome_s{s}"])
+                for s in range(8, 16)
+            ]
+        effect(axes[1], i, delta, color)
+        labels.append(f"{study} · " + {"wdo": "WDO", "no_inv": "No invariance", "no_ev": "No evidence"}[arm])
+    axes[1].set(
+        title="Qwen 3B · contrast",
+        yticks=range(5),
+        yticklabels=labels,
+        xlabel="Paired-success gain over outcome (pp)",
+    )
+    for ax in axes:
+        ax.axvline(0, ls="--", color="#A6AAAD", lw=0.8)
+        ax.invert_yaxis()
+        ax.grid(axis="x", alpha=0.15)
+    save(fig, out, "reward_effects")
+
+
+def switch_advantages(out):
+    data = read("penalty_analysis.json")
+    warm = read("format_start.json")["runs"]
+    matrix, labels, points = [], [], []
+    groups = [("outcome", "Outcome", BLUE), ("wdo", "WDO", GREEN), ("wdo_q0", "No penalty", MAUVE)]
+    for arm, label, color in groups:
+        for seed in range(3):
+            name = f"d045_{arm}_s{seed}"
+            values = data["advantages"][name]["advantages_first_updates"]["switch"]
+            matrix.append(
+                [values.get(k, 0) for k in ["format", "decision", "evidence", "invariance", "total"]]
+            )
+            labels.append(f"{label} {seed}")
+            points.append(
+                (values["total"], 100 * data["summary"]["runs"][name]["hard_war"], color, label, seed)
+            )
+    for seed in range(3):
+        name = f"format60_h100_oracle_wdo_s{seed}"
+        values = data["advantages"][name]["advantages_first_updates"]["switch"]
+        matrix.append([values.get(k, 0) for k in ["format", "decision", "evidence", "invariance", "total"]])
+        labels.append(f"Oracle WDO {seed}")
+        points.append((values["total"], 100 * warm[name]["metrics"]["hard"]["war"], GOLD, "Oracle WDO", seed))
+    fig, axes = plt.subplots(
+        1, 2, figsize=(7.1, 4), layout="constrained", gridspec_kw={"width_ratios": [1.3, 1]}
+    )
+    cmap = LinearSegmentedColormap.from_list("advantage", [MAUVE, "#FAFAF8", BLUE])
+    norm = TwoSlopeNorm(vmin=-1.6, vcenter=0, vmax=1.6)
+    axes[0].imshow(matrix, cmap=cmap, norm=norm, aspect="auto")
+    for i, row in enumerate(matrix):
+        for j, v in enumerate(row):
+            axes[0].text(
+                j,
+                i,
+                f"{v:+.3f}" if v else "0",
+                ha="center",
+                va="center",
+                fontsize=6.5,
+                color="white" if abs(v) > 1 else "#30363A",
+            )
+    axes[0].set(
+        yticks=range(len(labels)),
+        yticklabels=labels,
+        xticks=range(5),
+        xticklabels=["Format", "Decision", "Evidence", "Invariance", "Total"],
+        title="Switch advantage",
+    )
+    axes[0].tick_params(axis="x", labelrotation=30)
+    for boundary in [2.5, 5.5, 8.5]:
+        axes[0].axhline(boundary, color="white", lw=2)
+    seen = set()
+    for x, y, color, label, _seed in points:
+        axes[1].scatter(
+            x,
+            y,
+            color=color,
+            s=30,
+            marker="^" if label == "Oracle WDO" else "o",
+            label=label if label not in seen else None,
         )
-        fig.text(x, 0.23, score, va="top", fontsize=8, linespacing=1.4)
-    fig.text(
-        0.025,
-        0.035,
-        "These two items: UDR = 0%, WAR = 100%, DS = 100%; both warranted answers are correct.\n"
-        "Reward = 0.1 format + decision + 0.5 evidence + 0.2 invariance (actual batch peers).",
-        fontsize=8,
-    )
-    save(fig, "00_worked_example")
 
-
-def replication():
-    with (DATA / "a100_documented_scores.csv").open() as file:
-        replication_rows = list(csv.DictReader(file))
-    for row in replication_rows:
-        row["paired_success"] = float(row["paired_success"])
-    fig, axes = plt.subplots(1, 2, figsize=(7.1, 3.2), sharey=True, layout="constrained")
-    seedplot(
-        axes[0], [selected("contrast", a) for a in ARMS], ["Outcome", "WDO", "No inv.", "No ev."], COLORS
-    )
-    groups = [
-        [r["paired_success"] for r in replication_rows if r["arm"] == a] for a in ["outcome", "wdo", "no_ev"]
-    ]
-    seedplot(axes[1], groups, ["Outcome", "WDO", "No ev."], [COLORS[i] for i in [0, 1, 3]])
-    axes[0].set(title="H100 · seeds 0–7", ylabel="Hard paired-answer success (%)", ylim=(0, 100))
-    axes[1].set_title("A100 · fresh seeds 8–15")
-    save(fig, "03_reward_ablation_replication")
-    return replication_rows
+        seen.add(label)
+    axes[1].axvline(0, ls="--", color="#A6AAAD", lw=0.8)
+    axes[1].set(xlabel="Early switch advantage", ylabel="Final hard WAR (%)", ylim=(-4, 104))
+    axes[1].legend(frameon=False, fontsize=7, loc="center left")
+    axes[1].grid(alpha=0.15)
+    save(fig, out, "switch_advantages")
 
 
 def main():
-    global OUT
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out-dir", type=Path, default=OUT)
+    parser.add_argument("--out-dir", type=Path, default=Path("results/figures"))
     args = parser.parse_args()
-    OUT = args.out_dir
-    OUT.mkdir(parents=True, exist_ok=True)
-    with (DATA / "h100_per_seed.csv").open() as file:
-        for row in csv.DictReader(file):
-            RECORDS.append({k: v if k in ["study", "sampler", "arm"] else float(v) for k, v in row.items()})
-    for path in sorted(DATA.glob("*/*/training.json")):
-        name = path.parent.name
-        mode = name.removeprefix("evidence60_h100_").split("_", 1)[0]
-        arm = None
-        for candidate in ARMS:
-            if name.endswith(tuple(f"_{candidate}_s{s}" for s in range(8))):
-                arm = candidate
-        seed = int(name.rsplit("_s", 1)[1])
-        CURVES.extend(dict(r, run=name, sampler=mode, arm=arm, seed=seed) for r in read(path))
-    with (DATA / "reward_signal_shares.csv").open() as file:
-        for row in csv.DictReader(file):
-            SHARES.append({k: v if k in ["sampler", "term"] else float(v) for k, v in row.items()})
-    worked_example()
-    dynamics()
-    contrast()
-    replication()
-    warm_start()
-    weights()
-    print(f"Six figures written to {OUT}")
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    dynamics(args.out_dir)
+    sampling(args.out_dir)
+    reward_effects(args.out_dir)
+    switch_advantages(args.out_dir)
+    print(f"Four figures written to {args.out_dir}")
 
 
 if __name__ == "__main__":

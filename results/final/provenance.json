@@ -568,13 +568,7 @@
     "H100_no_ev_minus_outcome": {
       "mean_points": 15.03085009140768,
       "exact_sign_flip_p": 0.0234375
-    },
-    "A100_no_ev_minus_outcome_documented": {
-      "mean_points": 2.51875,
-      "exact_sign_flip_p": 0.6640625,
-      "precision": "published scores rounded to 0.01 percentage points"
     }
   },
-  "verification": "48 H100 runs: four split DS/UDR/WAR values rescored from generations; hard pairs rescored; 60 rollout batches checked per run. EXP-037 probes and hard DS/WAR checked from saved artifacts.",
-  "a100_source": "EXP-041 table, rounded scores; not independently rescored."
+  "verification": "48 H100 runs: four split DS/UDR/WAR values rescored from generations; hard pairs rescored; 60 rollout batches checked per run. EXP-037 probes and hard DS/WAR checked from saved artifacts."
 }

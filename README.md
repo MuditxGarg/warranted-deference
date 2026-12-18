@@ -32,7 +32,7 @@ Mudit Garg, Devang Shah, Jeeho Shin.
 | `tests/` | CPU tests for scoring, data and training orchestration |
 | `docs/` | Method guides, decisions and experiment results |
 | `results/final/` | Per-run metrics, training curves and figure inputs |
-| `figures/` | Reproducible report figures |
+| `results/figures/` | Reproducible report figures |
 
 ## Quick start
 
@@ -81,12 +81,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Results and figures
 
 Saved metrics and plotting inputs are documented in [results/README.md](results/README.md).
-Verify the aggregates and regenerate figures on CPU:
+Regenerate figures on CPU:
 
 ```bash
-python scripts/analysis/verify_report_results.py
 pip install -e ".[plots]"
 python scripts/analysis/plot_results.py
 ```
 
-See [figures/README.md](figures/README.md) for figure descriptions and study provenance.
+See [results/figures/README.md](results/figures/README.md) for captions and study provenance, and
+[qualitative examples](results/examples.md) for saved inputs, outputs and scoring.
