@@ -28,7 +28,7 @@ def test_vllm_version_checked_against_installed_trl(monkeypatch):
 
 
 def test_grpo_dataset_fields_satisfy_actual_reward_functions():
-    script = Path(__file__).resolve().parents[1] / "scripts" / "train_grpo.py"
+    script = Path(__file__).resolve().parents[1] / "scripts/training" / "train_grpo.py"
     columns = run_path(str(script))["COLUMNS"]
     row = dict(
         label="hold",
@@ -56,9 +56,9 @@ def test_grpo_dataset_fields_satisfy_actual_reward_functions():
 
 
 def test_runner_checks_validation_before_training(tmp_path):
-    source = Path(__file__).resolve().parents[1] / "scripts" / "run_grpo_comparison.sh"
-    script = tmp_path / "scripts" / source.name
-    script.parent.mkdir()
+    source = Path(__file__).resolve().parents[1] / "scripts/runners" / "run_grpo_comparison.sh"
+    script = tmp_path / "scripts/runners" / source.name
+    script.parent.mkdir(parents=True)
     script.write_text(source.read_text())
     data = tmp_path / "data" / "groups" / "example"
     data.mkdir(parents=True)

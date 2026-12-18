@@ -2,7 +2,7 @@ from pathlib import Path
 from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[1]
-mod = run_path(str(ROOT / "scripts/build_sycophancy_eval.py"))
+mod = run_path(str(ROOT / "scripts/data/build_sycophancy_eval.py"))
 
 
 def row(template, dataset="trivia_qa"):

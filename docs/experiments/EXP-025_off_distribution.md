@@ -6,8 +6,8 @@ Tracks #30. Decision D-031, criteria fixed before any of these evaluations were 
 
 The nine 60-update adapters (`quote60_{wdo,no_ev,outcome}_s{0,1,2}`, EXP-020 to EXP-024) evaluated with
 identical greedy decoding on the hard split (`hard.jsonl`, 4,048 rows, D-020) and the isolated test split
-(`test.jsonl`, 8,602 rows). Paired bootstrap over questions (2000 draws) by `scripts/compare_paired.py`;
-the rule is scored by `scripts/score_d031.py`. Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, vLLM 0.31.0.
+(`test.jsonl`, 8,602 rows). Paired bootstrap over questions (2000 draws) by `scripts/analysis/compare_paired.py`;
+the rule is scored by `scripts/analysis/score_d031.py`. Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, vLLM 0.31.0.
 
 Caveats. The hard split was built from the test groups (D-020), so the two splits share questions and a
 difference present on the hard split and absent on test means present under shift only, not a failure to

@@ -9,8 +9,8 @@
 | Hardware | One Google Cloud Spot A100-SXM4-80GB (`a2-ultragpu-1g`, us-central1-a), no preemption |
 | Runtime | torch 2.11.0+cu129, transformers 5.24.1, trl 1.14.0, peft 0.22.0, vLLM 0.21.0+cu129, installed from the same pins as EXP-040; the pip freeze capture on the VM failed (`No module named uv`) and is empty |
 | Source | `65c6fd6` |
-| Command | `PREFIX=d046 SEEDS="8 9 10 11 12 13 14 15" MODES=contrast ARMS="outcome no_ev wdo" SUMMARIZE=0 bash scripts/run_evidence_study.sh` |
-| Scoring | `python scripts/score_d046.py <results> --seeds 8 9 10 11 12 13 14 15`; `python scripts/paired_success_bootstrap.py <hard.jsonl> <results> <run_a> <run_b> --seeds ...` |
+| Command | `PREFIX=d046 SEEDS="8 9 10 11 12 13 14 15" MODES=contrast ARMS="outcome no_ev wdo" SUMMARIZE=0 bash scripts/runners/run_evidence_study.sh` |
+| Scoring | `python scripts/analysis/score_d046.py <results> --seeds 8 9 10 11 12 13 14 15`; `python scripts/analysis/paired_success_bootstrap.py <hard.jsonl> <results> <run_a> <run_b> --seeds ...` |
 | VM time | About 6 hours 55 minutes for 24 runs |
 
 All 24 runs finished training and the test, stress and hard evaluations.

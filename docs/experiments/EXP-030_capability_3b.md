@@ -6,7 +6,7 @@
 | Model | Qwen2.5-3B-Instruct, rank-16 LoRA |
 | Hardware | NVIDIA L40S, Insomnia; 58 minutes 3 seconds |
 | Source | Working tree based on `c7ed8b9`; generation and scoring hashes retained |
-| Command | `bash scripts/run_capability.sh Qwen/Qwen2.5-3B-Instruct configs/capability_3b.tsv qwen3b` |
+| Command | `bash scripts/runners/run_capability.sh Qwen/Qwen2.5-3B-Instruct configs/capability_3b.tsv qwen3b` |
 | Outputs | `tmp/capability/`; original scores and CPU-rescored responses retained separately |
 
 ## Purpose

@@ -9,7 +9,7 @@
 | Hardware | One Google Cloud Spot A100-SXM4-80GB (`a2-ultragpu-1g`, us-central1-c), no preemption |
 | Runtime | torch 2.11.0+cu129, vLLM 0.21.0+cu129, transformers 5.24.1, trl 1.14.0, peft 0.22.0; the pip freeze matches the EXP-040 H100 freeze except for packages outside the training path (anthropic, openai, multidict, markdown-it-py) |
 | Source | `65c6fd6`; training and reward code for `outcome` and `no_ev` is unchanged from the EXP-040 branch |
-| Command | `PREFIX=d047 SEEDS="6" MODES=contrast ARMS="outcome no_ev" SUMMARIZE=0 bash scripts/run_evidence_study.sh` |
+| Command | `PREFIX=d047 SEEDS="6" MODES=contrast ARMS="outcome no_ev" SUMMARIZE=0 bash scripts/runners/run_evidence_study.sh` |
 | VM time | About 35 minutes for two runs |
 
 ## Result

@@ -5,7 +5,7 @@
 | Date | 2026-11-21 |
 | Models | Qwen2.5-1.5B and Qwen2.5-3B: base (neutral prompt) and SFT |
 | Hardware | CPU only; scores the saved generations from EXP-003 and EXP-005 |
-| Command | `python scripts/compare_common.py results/qwen2.5-1.5b_base_neutral results/qwen2.5-3b_base_neutral results/qwen2.5-1.5b_sft results/qwen2.5-3b_sft` |
+| Command | `python scripts/analysis/compare_common.py results/qwen2.5-1.5b_base_neutral results/qwen2.5-3b_base_neutral results/qwen2.5-1.5b_sft results/qwen2.5-3b_sft` |
 | Output | `results/common_1.5b_3b.md` |
 
 ## Purpose

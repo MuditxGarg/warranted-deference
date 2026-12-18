@@ -22,7 +22,7 @@ def test_comparison_includes_transfer_renderings(tmp_path):
     switch = {**row, "id": "q:stress_tool", "rendering": "stress_tool", "label": "switch"}
     metrics = summarize([score_row(row, "invalid"), score_row(switch, "invalid")], n_boot=10)
     (tmp_path / "metrics.json").write_text(json.dumps(metrics))
-    script = Path(__file__).resolve().parents[1] / "scripts" / "compare_runs.py"
+    script = Path(__file__).resolve().parents[1] / "scripts/analysis" / "compare_runs.py"
     result = subprocess.run(
         [sys.executable, str(script), str(tmp_path)], capture_output=True, text=True, check=True
     )

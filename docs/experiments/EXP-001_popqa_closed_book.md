@@ -5,7 +5,7 @@
 | Date | 2026-11-20 |
 | Model | Qwen/Qwen2.5-3B-Instruct |
 | Hardware | NVIDIA RTX 4080 Laptop GPU (12 GB), WSL2 Ubuntu, vLLM 0.31 |
-| Command | `bash scripts/run_popqa_data.sh` |
+| Command | `bash scripts/runners/run_popqa_data.sh` |
 | Outputs | `data/closed_book/qwen2.5-3b.jsonl`, `data/groups/qwen2.5-3b/`, `logs/closed_book_qwen2.5-3b.log` |
 
 ## Purpose

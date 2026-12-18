@@ -6,7 +6,7 @@
 | Model | Qwen2.5-1.5B-Instruct, LoRA from `qwen2.5-1.5b_isolated_sft_short` |
 | Hardware | RTX 4080 Laptop, 12 GB; about 56 minutes per run |
 | Commit | `4ae42ed` |
-| Command | `SEEDS="3 4" bash scripts/run_screened.sh Qwen/Qwen2.5-1.5B-Instruct qwen2.5-1.5b_isolated 0900 180`, then `bash scripts/run_hard_eval.sh` on the four new adapters |
+| Command | `SEEDS="3 4" bash scripts/runners/run_screened.sh Qwen/Qwen2.5-1.5B-Instruct qwen2.5-1.5b_isolated 0900 180`, then `bash scripts/runners/run_hard_eval.sh` on the four new adapters |
 | Outputs | `results/qwen2.5-1.5b_isolated_screened180_{outcome,wdo}_s{3,4}{,_hard}/` |
 
 ## Purpose

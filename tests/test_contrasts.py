@@ -10,7 +10,7 @@ import pytest
 
 from wdo.train.contrasts import contrast_order, evaluation_pairs, evidence_pairs
 
-spec = importlib.util.spec_from_file_location("pair_score", Path("scripts/score_evidence_pairs.py"))
+spec = importlib.util.spec_from_file_location("pair_score", Path("scripts/analysis/score_evidence_pairs.py"))
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
@@ -172,7 +172,7 @@ def test_summary_includes_all_eight_paired_seeds(tmp_path):
     subprocess.run(
         [
             sys.executable,
-            "scripts/summarize_evidence_study.py",
+            "scripts/analysis/summarize_evidence_study.py",
             "--results-dir",
             str(tmp_path),
             "--prefix",

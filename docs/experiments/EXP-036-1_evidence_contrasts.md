@@ -301,8 +301,8 @@ Use the original EXP-036 short-SFT adapter and frozen splits. Run the same 3B co
 for all four arms with a new prefix and seeds 0–7:
 
 ```bash
-PREFIX=evidence60_h100 SEEDS="0 1 2 3 4 5 6 7" bash scripts/run_evidence_study.sh
-python scripts/summarize_evidence_study.py --prefix evidence60_h100 --seeds 0 1 2 3 4 5 6 7
+PREFIX=evidence60_h100 SEEDS="0 1 2 3 4 5 6 7" bash scripts/runners/run_evidence_study.sh
+python scripts/analysis/summarize_evidence_study.py --prefix evidence60_h100 --seeds 0 1 2 3 4 5 6 7
 ```
 
 See [the run guide](../evidence_contrasts.md). 

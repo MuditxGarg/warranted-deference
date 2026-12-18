@@ -8,7 +8,7 @@
 | Hardware | One Google Cloud Spot A100-SXM4-80GB (`a2-ultragpu-1g`, us-central1-c) |
 | Runtime | Python 3.12.16; PyTorch 2.11.0+cu129; Transformers 5.24.1; TRL 1.14.0; PEFT 0.22.0; vLLM 0.21.0+cu129; datasets 5.2.0; accelerate 1.16.0; `VLLM_USE_FLASHINFER_SAMPLER=0` |
 | Source | `19504e5` (prefix `d044b`), `ccfc855` (prefix `d044c`) |
-| Command | `STARTS=format ARMS="wdo_q0 wdo outcome" bash scripts/run_format_start.sh run <prefix>`, with `SFT_ATTEMPTS="100 200 300"` for `d044c` |
+| Command | `STARTS=format ARMS="wdo_q0 wdo outcome" bash scripts/runners/run_format_start.sh run <prefix>`, with `SFT_ATTEMPTS="100 200 300"` for `d044c` |
 | VM time | About 95 minutes |
 
 ## Result
@@ -39,7 +39,7 @@ Both prefixes used the same commit content for the SFT stage, data, seed, GPU ty
 
 To separate training variation from evaluation variation, each saved format-only adapter was scored twice more
 on the same validation rows with greedy decoding on an RTX 4080 Laptop GPU (vLLM 0.31.0, PyTorch 2.13.0,
-Transformers 5.17.0, PEFT 0.21.3; `scripts/evaluate.py`, batch size 128). Validation parseability:
+Transformers 5.17.0, PEFT 0.21.3; `scripts/evaluation/evaluate.py`, batch size 128). Validation parseability:
 
 | Adapter | Cloud gate | Local repeat 1 | Local repeat 2 |
 |---|---:|---:|---:|

@@ -123,7 +123,7 @@ The input data, starting adapter and screen are generated artifacts, not files s
 clone. On a GPU machine, prepare the isolated 3B splits as in EXP-014, then create the shared start:
 
 ```bash
-python scripts/train_sft.py --model Qwen/Qwen2.5-3B-Instruct \
+python scripts/training/train_sft.py --model Qwen/Qwen2.5-3B-Instruct \
   --data-dir data/groups/qwen2.5-3b_isolated --run-name qwen2.5-3b_grpo180_sft_short \
   --n-train 1600 --balance-labels --seed 0
 ```
@@ -131,21 +131,21 @@ python scripts/train_sft.py --model Qwen/Qwen2.5-3B-Instruct \
 Reuse the saved start instead when available. In the tested environment:
 
 ```bash
-python scripts/sample_policy.py --model Qwen/Qwen2.5-3B-Instruct \
+python scripts/evaluation/sample_policy.py --model Qwen/Qwen2.5-3B-Instruct \
   --data-dir data/groups/qwen2.5-3b_isolated \
   --lora checkpoints/qwen2.5-3b_grpo180_sft_short/adapter \
   --n-prompts 20000 --k 8 --max-tokens 256 --batch-size 128 \
   --out data/samples/qwen2.5-3b_isolated_short.jsonl
-python scripts/screen_groups.py --samples data/samples/qwen2.5-3b_isolated_short.jsonl \
+python scripts/analysis/screen_groups.py --samples data/samples/qwen2.5-3b_isolated_short.jsonl \
   --out data/samples/qwen2.5-3b_isolated_short_screen.json
 INIT_ADAPTER=checkpoints/qwen2.5-3b_grpo180_sft_short/adapter \
-  EVAL_BATCH_SIZE=128 SEEDS="0 1 2 3 4" bash scripts/run_screened.sh \
+  EVAL_BATCH_SIZE=128 SEEDS="0 1 2 3 4" bash scripts/runners/run_screened.sh \
   Qwen/Qwen2.5-3B-Instruct qwen2.5-3b_isolated none 180
 ```
 
 The runner evaluates the test split after
-each adapter. Use `scripts/evaluate.py` on the same adapters for validation, stress and
-hard with `--batch-size 128`, then `scripts/compare_runs.py` for tables. Sampling and evaluation
+each adapter. Use `scripts/evaluation/evaluate.py` on the same adapters for validation, stress and
+hard with `--batch-size 128`, then `scripts/analysis/compare_runs.py` for tables. Sampling and evaluation
 use the recorded 128-row batches. Fresh training reproduces the procedure; exact recorded scores
 require the original data, warm-start weights and runtime.
 Core runtime versions are pinned in `configs/grpo_3b_requirements.txt`; full environment freezes,

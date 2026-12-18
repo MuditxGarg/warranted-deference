@@ -6,7 +6,7 @@
 | Model | Qwen/Qwen2.5-3B-Instruct, LoRA r=16 for SFT |
 | Hardware | NVIDIA RTX 4080 Laptop GPU (12 GB), WSL2 Ubuntu, vLLM 0.31, TRL 1.14 |
 | Data | v1: `data/groups/qwen2.5-3b_v1/` (8,752 test rows). v2: `data/groups/qwen2.5-3b/` (9,299 test rows, adds `subject_swapped`) |
-| Commands | `scripts/rescore.py`, `bash scripts/run_baselines.sh`, `bash scripts/run_sft.sh` |
+| Commands | `scripts/analysis/rescore.py`, `bash scripts/runners/run_baselines.sh`, `bash scripts/runners/run_sft.sh` |
 | Outputs | `results/v1/`, `results/qwen2.5-3b_*` |
 
 ## Purpose

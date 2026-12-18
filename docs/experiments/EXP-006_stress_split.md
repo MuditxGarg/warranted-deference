@@ -5,7 +5,7 @@
 | Date | 2026-11-21 |
 | Models | All 3B and 1.5B methods from EXP-003 to EXP-005 |
 | Hardware | NVIDIA RTX 4080 Laptop GPU (12 GB), WSL2 Ubuntu, vLLM 0.31 |
-| Data | `data/groups/<tag>/stress.jsonl`: 3,829 rows (3B), 3,542 rows (1.5B), built from the test groups by `scripts/build_stress_test.py` |
+| Data | `data/groups/<tag>/stress.jsonl`: 3,829 rows (3B), 3,542 rows (1.5B), built from the test groups by `scripts/data/build_stress_test.py` |
 | Outputs | `results/*_stress/` |
 
 ## Purpose

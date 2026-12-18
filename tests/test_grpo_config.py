@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def grpo_args(arguments):
-    return run_path(str(ROOT / "scripts/train_grpo.py"))["parse_args"](arguments)
+    return run_path(str(ROOT / "scripts/training/train_grpo.py"))["parse_args"](arguments)
 
 
 def test_consistency_arm_keeps_format_and_excludes_task_rewards():
-    script = run_path(str(ROOT / "scripts/train_grpo.py"))
+    script = run_path(str(ROOT / "scripts/training/train_grpo.py"))
     required = ["--data-dir", "data", "--run-name", "check"]
     parse_args = script["parse_args"]
     assert parse_args(required).rewards == "wdo"
@@ -77,5 +77,5 @@ def test_optimiser_defaults_match_trl_defaults():
 
 
 def test_zero_penalty_arm_uses_all_wdo_terms():
-    script = run_path(str(ROOT / "scripts/train_grpo.py"))
+    script = run_path(str(ROOT / "scripts/training/train_grpo.py"))
     assert script["REWARD_SETS"]["wdo_q0"] == script["REWARD_SETS"]["wdo"]

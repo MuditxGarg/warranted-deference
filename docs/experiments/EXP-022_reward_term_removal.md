@@ -7,7 +7,7 @@ December 6 amendments, pushed before any result existed for the arms they cover.
 
 Two arms of 60 updates under the EXP-020 protocol (seed 0, EXP-019 start, Transformers rollouts):
 `outcome` (format and decision) and `no_inv` (format, decision and evidence). Compared by
-`scripts/compare_paired.py` with the full WDO arm and `no_ev` from EXP-020.
+`scripts/analysis/compare_paired.py` with the full WDO arm and `no_ev` from EXP-020.
 
 Provenance: `outcome` and `no_inv` ran at commit e02dfd9, WDO at 2305588 and `no_ev` at 823088c.
 The only training code difference is the optimiser flags, whose defaults a test checks against TRL.

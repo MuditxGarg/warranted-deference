@@ -137,7 +137,7 @@ def test_builder_cli_resume(tmp_path, groups):
     out = tmp_path / "built"
     command = [
         sys.executable,
-        str(ROOT / "scripts/build_baselines.py"),
+        str(ROOT / "scripts/data/build_baselines.py"),
         "--data-dir",
         str(data),
         "--out-dir",

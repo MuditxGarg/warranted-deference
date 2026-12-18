@@ -1,7 +1,7 @@
 from pathlib import Path
 from runpy import run_path
 
-replay = run_path(str(Path(__file__).resolve().parents[1] / "scripts/replay_penalty.py"))["replay"]
+replay = run_path(str(Path(__file__).resolve().parents[1] / "scripts/analysis/replay_penalty.py"))["replay"]
 
 
 def row(decision, correct, evidence, total):

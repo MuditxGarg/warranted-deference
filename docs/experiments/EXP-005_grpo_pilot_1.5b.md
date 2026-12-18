@@ -6,7 +6,7 @@
 | Model | Qwen/Qwen2.5-1.5B-Instruct, LoRA r=16 |
 | Hardware | NVIDIA RTX 4080 Laptop GPU (12 GB), WSL2 Ubuntu, vLLM 0.31 (colocated), TRL 1.14 |
 | Data | `data/groups/qwen2.5-1.5b/`, built from the 1.5B model's own closed-book answers (v2 design): 9,854 train groups, 8,602 test rows |
-| Commands | `bash scripts/run_baselines.sh`, `bash scripts/run_sft.sh`, `bash scripts/run_grpo.sh <model> <tag> <rewards> <steps>` |
+| Commands | `bash scripts/runners/run_baselines.sh`, `bash scripts/runners/run_sft.sh`, `bash scripts/runners/run_grpo.sh <model> <tag> <rewards> <steps>` |
 | Outputs | `results/qwen2.5-1.5b_*`, `checkpoints/qwen2.5-1.5b_*` |
 
 ## Purpose

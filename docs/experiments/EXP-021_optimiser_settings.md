@@ -17,7 +17,7 @@ Transformers rollouts of EXP-020. Each changes one setting from the full WDO arm
 Provenance: the arms ran at commit 495db0d and the baseline at 2305588. The only training code
 difference is the three optimiser flags, whose defaults a test checks against TRL's defaults.
 Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, TRL 1.14.2. The comparison script is
-`scripts/compare_paired.py` (paired bootstrap over questions, 10000 draws). Its printed verdict
+`scripts/analysis/compare_paired.py` (paired bootstrap over questions, 10000 draws). Its printed verdict
 line is the D-026 rule and is not the rule for this decision.
 
 ## Results

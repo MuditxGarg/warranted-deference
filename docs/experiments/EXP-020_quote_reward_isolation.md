@@ -15,7 +15,7 @@ functions.
 | WDO | `quote60_wdo_s0` | 2305588 |
 | no_ev | `quote60_no_ev_s0` | 823088c |
 
-Between the two commits `src` is unchanged and `scripts/train_grpo.py` gained only optimiser flags
+Between the two commits `src` is unchanged and `scripts/training/train_grpo.py` gained only optimiser flags
 whose defaults match TRL, which the no_ev run did not load (it started before they were added).
 The recorded hash of `train_grpo.py` and `checkpoint.py` is the same for both runs.
 
@@ -24,13 +24,13 @@ Hardware: NVIDIA GeForce RTX 4080 Laptop GPU. TRL 1.14.2, transformers 5.17.0, t
 Commands, with `wdo` or `no_ev` as `$arm`:
 
 ```
-python scripts/train_grpo.py --data-dir data/groups/qwen2.5-1.5b_isolated --run-name quote60_${arm}_s0 \
+python scripts/training/train_grpo.py --data-dir data/groups/qwen2.5-1.5b_isolated --run-name quote60_${arm}_s0 \
   --rewards $arm --steps 60 --generation-backend transformers \
   --init-adapter checkpoints/qwen2.5-1.5b_isolated_sft_short/adapter
-python scripts/evaluate.py --model Qwen/Qwen2.5-1.5B-Instruct \
+python scripts/evaluation/evaluate.py --model Qwen/Qwen2.5-1.5B-Instruct \
   --data data/groups/qwen2.5-1.5b_isolated/val.jsonl --run-name quote60_${arm}_s0 \
   --lora checkpoints/quote60_${arm}_s0/adapter
-python scripts/compare_paired.py --a results/quote60_wdo_s0 --b results/quote60_no_ev_s0 \
+python scripts/analysis/compare_paired.py --a results/quote60_wdo_s0 --b results/quote60_no_ev_s0 \
   --label-a wdo --label-b no_ev
 ```
 

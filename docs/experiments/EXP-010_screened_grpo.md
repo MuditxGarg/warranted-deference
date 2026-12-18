@@ -6,7 +6,7 @@
 | Model | Qwen2.5-1.5B-Instruct, LoRA |
 | Hardware | RTX 4080 Laptop, 12 GB |
 | Commit | `a273d1e` |
-| Command | `bash scripts/run_screened.sh`, control: `bash scripts/run_unscreened.sh` |
+| Command | `bash scripts/runners/run_screened.sh`, control: `bash scripts/runners/run_unscreened.sh` |
 | Outputs | `results/qwen2.5-1.5b_isolated_{screened90,screened180,unscreened180}_{outcome,wdo}_s{0,1,2}` |
 
 ## Purpose

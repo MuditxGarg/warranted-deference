@@ -6,7 +6,7 @@
 | Model | Qwen2.5-1.5B-Instruct, LoRA |
 | Hardware | RTX 4080 Laptop, 12 GB |
 | Commit | `16a0636` |
-| Command | `bash scripts/run_warm_start.sh` |
+| Command | `bash scripts/runners/run_warm_start.sh` |
 | Outputs | `results/qwen2.5-1.5b_grpo_{outcome,wdo}_from_{sft_short,sft}`, `results/qwen2.5-1.5b_sft_short` |
 
 ## Purpose

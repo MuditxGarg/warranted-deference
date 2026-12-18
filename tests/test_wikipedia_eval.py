@@ -1,7 +1,7 @@
 from pathlib import Path
 from runpy import run_path
 
-mod = run_path(str(Path(__file__).resolve().parents[1] / "scripts/build_wikipedia_eval.py"))
+mod = run_path(str(Path(__file__).resolve().parents[1] / "scripts/data/build_wikipedia_eval.py"))
 
 
 def test_window_and_ablation_remove_answer_sentences():

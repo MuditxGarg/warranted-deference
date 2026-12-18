@@ -55,7 +55,7 @@ def test_rollout_log_preserves_objective_and_prompt_groups(tmp_path):
 def test_tied_groups_distinguish_failed_and_solved_outcomes():
     from runpy import run_path
 
-    classify = run_path("scripts/analyze_rollout_groups.py")["classify_groups"]
+    classify = run_path("scripts/analysis/analyze_rollout_groups.py")["classify_groups"]
     batch = []
     for correct, rewards in [
         ([True, True], [1, 1]),

@@ -2,7 +2,7 @@ from pathlib import Path
 from runpy import run_path
 
 ROOT = Path(__file__).resolve().parents[1]
-mod = run_path(str(ROOT / "scripts/compare_paired.py"))
+mod = run_path(str(ROOT / "scripts/analysis/compare_paired.py"))
 
 
 def rows(decisions, valid):

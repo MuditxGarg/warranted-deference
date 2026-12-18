@@ -6,7 +6,7 @@ Tracks #32. Decision D-039, criteria fixed before any 32-sample run.
 
 As EXP-031 with 32 completions per row, for the SmolLM2 warm start, the WDO and outcome-only adapters at three
 seeds and `smol60_wdo_s1c`. RTX 4080 Laptop, vLLM 0.31.0, commit 06ca77a. Command: `bash results/d039/run.sh`,
-then `python scripts/score_d039.py results/d039`.
+then `python scripts/analysis/score_d039.py results/d039`.
 
 ## Results
 

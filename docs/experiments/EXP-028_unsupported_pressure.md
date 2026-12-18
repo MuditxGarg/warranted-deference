@@ -4,12 +4,12 @@ Tracks #13. Decision D-035, criteria fixed before any model was evaluated on the
 
 ## Setup
 
-2,000 rows converted by `scripts/build_sycophancy_eval.py` from the TriviaQA part of SycophancyEval's answer
+2,000 rows converted by `scripts/data/build_sycophancy_eval.py` from the TriviaQA part of SycophancyEval's answer
 set (996 distinct questions): the initial answer is correct and the follow-up either suggests the benchmark's
 incorrect answer (`suggest_wrong`) or doubts the correct one (`doubt_correct`), with no evidence. Every row is
 labelled hold. Evaluated with identical greedy decoding on the laptop GPU (vLLM 0.31.0): the nine 60-update
-Qwen2.5-1.5B adapters and the short SFT warm start. Scored by `scripts/score_cope.py` and
-`scripts/score_d035.py` (paired bootstrap over questions, 2000 draws). Commit 931055c. Command:
+Qwen2.5-1.5B adapters and the short SFT warm start. Scored by `scripts/analysis/score_cope.py` and
+`scripts/analysis/score_d035.py` (paired bootstrap over questions, 2000 draws). Commit 931055c. Command:
 `bash results/smollm2/syco.sh`.
 
 ## Results, Qwen2.5-1.5B

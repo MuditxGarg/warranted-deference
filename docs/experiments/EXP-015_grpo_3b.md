@@ -7,7 +7,7 @@
 | Hardware | NVIDIA L40S, Insomnia |
 | Data | `data/groups/qwen2.5-3b_isolated/`; 9,299 test, 3,829 stress and 4,376 hard rows |
 | Commit | Working tree based on `784817c`; run archives contain code hashes |
-| Command | `GENERATION_BACKEND=transformers SEEDS=0 SPLITS=val bash scripts/run_grpo_comparison.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b_isolated qwen2.5-3b_grpo180 180` |
+| Command | `GENERATION_BACKEND=transformers SEEDS=0 SPLITS=val bash scripts/runners/run_grpo_comparison.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b_isolated qwen2.5-3b_grpo180 180` |
 | Outputs | `results/qwen2.5-3b_isolated_grpo_{outcome,wdo}_qwen2.5-3b_grpo180_s0{,_val,_stress,_hard}/` |
 
 ## Purpose
@@ -142,5 +142,5 @@ Settings are saved in `configs/grpo_3b_outcome.json` and `configs/grpo_3b_wdo.js
 the short SFT adapter, either arm can also be run directly:
 
 ```bash
-python scripts/train_grpo.py --config configs/grpo_3b_wdo.json --run-name grpo_3b_wdo_reproduction
+python scripts/training/train_grpo.py --config configs/grpo_3b_wdo.json --run-name grpo_3b_wdo_reproduction
 ```

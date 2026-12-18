@@ -18,7 +18,7 @@ Training hardware differs between runs:
 
 Commit 815ad4c. Commands: `results/smollm2/pipeline.sh` (local stages), `results/smollm2/gcp/startup.sh` (cloud
 arms, same training arguments), `results/smollm2/gcp/pull_eval.sh` (evaluation and paired comparisons),
-`python scripts/score_d031.py results/smollm2 d034`. Each cloud arm took about 750 seconds of training.
+`python scripts/analysis/score_d031.py results/smollm2 d034`. Each cloud arm took about 750 seconds of training.
 
 ## Results
 

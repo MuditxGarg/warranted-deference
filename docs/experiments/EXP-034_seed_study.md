@@ -12,7 +12,7 @@ with `VLLM_USE_FLASHINFER_SAMPLER=0` (D-040 amendment). The warm start was evalu
 launch attempts failed in the first evaluation (missing `ninja` on the path, then the FlashInfer kernels did not
 compile) and were rerun before any training; the VM was also reclaimed once early on and restarted. About 9
 hours of VM time, estimated at 20 USD or less; billing not yet checked.
-Command: `bash results/d040/launch.sh`, `watch.sh`, `pull.sh`, then `python scripts/score_d040.py results/d040/cloud/eval`.
+Command: `bash results/d040/launch.sh`, `watch.sh`, `pull.sh`, then `python scripts/analysis/score_d040.py results/d040/cloud/eval`.
 
 ## Results
 

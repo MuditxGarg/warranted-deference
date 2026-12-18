@@ -246,7 +246,7 @@ exist in `train_grpo.py`; the runner only selects the two additional arms.
 ```bash
 PREFIX=evidence60_h100 SEEDS="0 1 2 3 4 5 6 7" \
   MODES=contrast ARMS="no_inv no_ev" SUMMARIZE=0 \
-  bash scripts/run_evidence_study.sh
+  bash scripts/runners/run_evidence_study.sh
 ```
 
 Keep the baseline control directories for the paired analysis.

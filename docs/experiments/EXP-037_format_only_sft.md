@@ -6,7 +6,7 @@
 | Model | Qwen2.5-1.5B-Instruct |
 | Hardware | NVIDIA H100 80 GB, Google Cloud |
 | Source | `e8c1a82` plus study changes; source hashes saved in the run manifest |
-| Command | `bash scripts/run_format_start.sh run format60_h100` |
+| Command | `bash scripts/runners/run_format_start.sh run format60_h100` |
 | Runs | Oracle/format-only SFT × outcome-only/WDO × seeds 0–2 |
 | Outputs | `tmp/format_start/format60_h100/`; `checkpoints/format60_h100_*` |
 

@@ -27,8 +27,8 @@ the isolated groups and saved adapters from the corresponding training experimen
 if inference uses a separate environment.
 
 ```bash
-python scripts/build_capability.py --popqa-test data/groups/qwen2.5-3b_isolated/test.jsonl
-bash scripts/run_capability.sh Qwen/Qwen2.5-3B-Instruct configs/capability_3b.tsv qwen3b
+python scripts/data/build_capability.py --popqa-test data/groups/qwen2.5-3b_isolated/test.jsonl
+bash scripts/runners/run_capability.sh Qwen/Qwen2.5-3B-Instruct configs/capability_3b.tsv qwen3b
 ```
 
 The runner evaluates each checkpoint and produces a comparison against the base model. Repeating
@@ -68,7 +68,7 @@ Raw evidence and local cluster launchers remain in ignored `tmp/`. To rescore sa
 CPU, write to a fresh destination:
 
 ```bash
-python scripts/rescore_capability.py tmp/capability/results/qwen3b_*/ \
+python scripts/analysis/rescore_capability.py tmp/capability/results/qwen3b_*/ \
   --data-dir tmp/capability/data --out-dir tmp/capability/corrected
 ```
 

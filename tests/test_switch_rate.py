@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts/analysis"))
 
 from sample_switch_rate import question_subset  # noqa: E402
 from score_d037 import auroc, share, verdict  # noqa: E402

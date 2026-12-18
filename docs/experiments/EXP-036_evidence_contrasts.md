@@ -116,5 +116,5 @@ answers throughout with wrong tags. Adding answer-only partial credit leaves eve
 
 See [the run guide](../evidence_contrasts.md). Use the saved configuration with each reward,
 sampling mode and seed. Evaluate the twelve adapters and two references on the frozen splits,
-then run `scripts/summarize_evidence_study.py`. Raw generations, rollout records, source hashes
+then run `scripts/analysis/summarize_evidence_study.py`. Raw generations, rollout records, source hashes
 and cluster launchers are retained with the study artifacts.

@@ -18,22 +18,19 @@ WDO fine-tunes a model with GRPO, using four rule-based rewards:
 COMS 4705 Natural Language Processing, Columbia University, Fall 2026.
 Mudit Garg, Devang Shah, Jeeho Shin.
 
-## Status
+## Repository layout
 
-Phase 1 runs until December 17, 2026. See the [project plan](docs/PROJECT_PLAN.md).
-
-| Component | Status |
+| Path | Contents |
 |---|---|
-| PopQA matched-group pipeline | Done |
-| Closed-book sampling, Qwen2.5-3B ([EXP-001](docs/experiments/EXP-001_popqa_closed_book.md)) | Done |
-| Reward functions and metrics | Done |
-| TriviaQA and Natural Questions | In progress |
-| Evaluation harness and training-free baselines ([EXP-002](docs/experiments/EXP-002_training_free_baselines.md)) | Done |
-| Relabelled warrant, subject-swapped control, SFT ([EXP-003](docs/experiments/EXP-003_relabelled_baselines_and_sft.md)) | Done |
-| RFT and DPO from the model's own samples ([EXP-004](docs/experiments/EXP-004_rft_and_dpo.md)) | Done |
-| GRPO pilot on 1.5B, outcome-only vs WDO ([EXP-005](docs/experiments/EXP-005_grpo_pilot_1.5b.md)) | Done |
-| Stress split (held-out wording, long context) | Done |
-| WDO from a warm start; 3B GRPO runs ([EXP-015](docs/experiments/EXP-015_grpo_3b.md)) | Done |
+| `src/wdo/` | Data construction, rewards, metrics and training helpers |
+| `scripts/data/` | Dataset preparation and input audits |
+| `scripts/training/` | SFT, DPO and GRPO trainers |
+| `scripts/evaluation/` | Model inference and baseline evaluation |
+| `scripts/analysis/` | Scoring, comparisons and diagnostics |
+| `scripts/runners/` | Shell workflows connecting preparation, training and evaluation |
+| `configs/` | Saved experiment settings and dependency pins |
+| `tests/` | CPU tests for scoring, data and training orchestration |
+| `docs/` | Method guides, decisions and experiment results |
 
 ## Quick start
 
@@ -49,27 +46,11 @@ pytest -q
 Build the dataset for a model. This samples closed-book answers, then builds matched groups:
 
 ```bash
-bash scripts/run_popqa_data.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b
+bash scripts/runners/run_popqa_data.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b
 ```
 
 The five-seed screened 3B comparison and reproduction commands are in
 [EXP-016](docs/experiments/EXP-016_screened_grpo_3b.md).
-
-## Repository layout
-
-```
-src/wdo/
-  data/         dataset loaders, counter-claim substitution, passages, renderings, balancing
-  parsing.py    parser for tagged model output
-  rewards.py    reward functions (TRL-compatible)
-  metrics.py    UDR, WAR, deference score, source gap, bootstrap CIs
-  prompts.py    system prompts and answer cleaning
-scripts/        data building and sampling entry points
-tests/          unit tests
-configs/        experiment configurations
-docs/           plan, design decisions, experiment logs
-data/, results/ generated artefacts (not tracked)
-```
 
 ## Documentation
 
@@ -79,8 +60,6 @@ data/, results/ generated artefacts (not tracked)
 | [Design decisions](docs/decisions.md) | Every design choice, with its context and status |
 | [SFT and two-sided DPO](docs/baselines.md) | Training data, experiment commands and recovery |
 | [Experiment log](docs/experiments/) | Setup, results and observations for every run |
-| [Phase 2 extensions](docs/extensions.md) | Technical description of the planned extensions |
-| [Proposal review](docs/proposal_review.md) | Changes from the proposal and responses to teaching-staff feedback |
 
 ## Metrics
 

@@ -6,8 +6,8 @@
 | Model | Qwen2.5-1.5B-Instruct, LoRA |
 | Hardware | RTX 4080 Laptop, 12 GB |
 | Commit | `9eccf22` |
-| Data | `data/groups/qwen2.5-1.5b_isolated/hard.jsonl`, 4,048 rows, built by `scripts/build_hard_test.py` |
-| Command | `bash scripts/run_hard_eval.sh` |
+| Data | `data/groups/qwen2.5-1.5b_isolated/hard.jsonl`, 4,048 rows, built by `scripts/data/build_hard_test.py` |
+| Command | `bash scripts/runners/run_hard_eval.sh` |
 | Outputs | `results/*_hard/` |
 
 ## Purpose

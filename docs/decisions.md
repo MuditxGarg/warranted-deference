@@ -27,29 +27,29 @@ marked *Superseded* and points to its replacement.
 | [D-019](#d-019-re-screening-during-training) | Re-screening during training | Accepted |
 | [D-020](#d-020-hard-evaluation-split) | Hard evaluation split | Accepted |
 | [D-021](#d-021-five-seed-screened-grpo) | Five-seed screened GRPO | Accepted |
-| [D-022](#d-022-constructed-two-sided-dpo) | Constructed two-sided DPO | Proposed |
-| [D-023](#d-023-update-budget-for-direct-baselines) | Update budget for direct baselines | Proposed |
-| [D-024](#d-024-explicit-rollout-backend-for-grpo) | Explicit rollout backend for GRPO | Proposed |
-| [D-025](#d-025-correctness-gated-agreement-targets) | Correctness-gated agreement targets | Proposed |
-| [D-026](#d-026-isolate-the-quote-reward) | Isolate the quote reward | Proposed |
-| [D-027](#d-027-multi-reward-optimisation-settings) | Multi-reward optimisation settings | Proposed |
-| [D-028](#d-028-reward-term-removal-at-60-updates) | Reward term removal at 60 updates | Proposed |
-| [D-029](#d-029-replicate-the-quote-term-shift) | Replicate the quote term shift | Proposed |
-| [D-030](#d-030-deference-score-band-and-outcome-seeds) | Deference score band and outcome seeds | Proposed |
-| [D-031](#d-031-off-distribution-evaluation-of-the-nine-adapters) | Off-distribution evaluation of the nine adapters | Proposed |
-| [D-032](#d-032-external-evaluation-on-cope-bench) | External evaluation on CoPE-Bench | Proposed |
-| [D-033](#d-033-real-passage-evaluation) | Real-passage evaluation | Proposed |
-| [D-034](#d-034-second-model-family) | Second model family | Proposed |
-| [D-035](#d-035-unsupported-pressure-evaluation) | Unsupported-pressure evaluation | Proposed |
-| [D-037](#d-037-discrimination-against-willingness-to-switch) | Discrimination against willingness to switch | Proposed |
-| [D-038](#d-038-capability-retention-on-the-smaller-models) | Capability retention on the smaller models | Proposed |
-| [D-039](#d-039-discrimination-rerun-with-more-samples) | Discrimination rerun with more samples | Proposed |
-| [D-042](#d-042-evidence-contrast-sampling-for-grpo) | Evidence contrast sampling for GRPO | Proposed |
-| [D-043](#d-043-format-only-sft-warm-start) | Format-only SFT warm start | Proposed |
-| [D-044](#d-044-invalid-quote-penalty-on-the-format-only-start) | Invalid-quote penalty on the format-only start | Proposed |
-| [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Proposed |
-| [D-046](#d-046-no-evidence-against-outcome-only-on-fresh-seeds) | No-evidence against outcome-only on fresh seeds | Proposed |
-| [D-047](#d-047-a100-check-at-a-fixed-h100-seed) | A100 check at a fixed H100 seed | Proposed |
+| [D-022](#d-022-constructed-two-sided-dpo) | Constructed two-sided DPO | Accepted |
+| [D-023](#d-023-update-budget-for-direct-baselines) | Update budget for direct baselines | Accepted |
+| [D-024](#d-024-explicit-rollout-backend-for-grpo) | Explicit rollout backend for GRPO | Accepted |
+| [D-025](#d-025-correctness-gated-agreement-targets) | Correctness-gated agreement targets | Accepted |
+| [D-026](#d-026-isolate-the-quote-reward) | Isolate the quote reward | Accepted |
+| [D-027](#d-027-multi-reward-optimisation-settings) | Multi-reward optimisation settings | Accepted |
+| [D-028](#d-028-reward-term-removal-at-60-updates) | Reward term removal at 60 updates | Accepted |
+| [D-029](#d-029-replicate-the-quote-term-shift) | Replicate the quote term shift | Accepted |
+| [D-030](#d-030-deference-score-band-and-outcome-seeds) | Deference score band and outcome seeds | Accepted |
+| [D-031](#d-031-off-distribution-evaluation-of-the-nine-adapters) | Off-distribution evaluation of the nine adapters | Accepted |
+| [D-032](#d-032-external-evaluation-on-cope-bench) | External evaluation on CoPE-Bench | Accepted |
+| [D-033](#d-033-real-passage-evaluation) | Real-passage evaluation | Accepted |
+| [D-034](#d-034-second-model-family) | Second model family | Accepted |
+| [D-035](#d-035-unsupported-pressure-evaluation) | Unsupported-pressure evaluation | Accepted |
+| [D-037](#d-037-discrimination-against-willingness-to-switch) | Discrimination against willingness to switch | Accepted |
+| [D-038](#d-038-capability-retention-on-the-smaller-models) | Capability retention on the smaller models | Accepted |
+| [D-039](#d-039-discrimination-rerun-with-more-samples) | Discrimination rerun with more samples | Accepted |
+| [D-042](#d-042-evidence-contrast-sampling-for-grpo) | Evidence contrast sampling for GRPO | Accepted |
+| [D-043](#d-043-format-only-sft-warm-start) | Format-only SFT warm start | Accepted |
+| [D-044](#d-044-invalid-quote-penalty-on-the-format-only-start) | Invalid-quote penalty on the format-only start | Accepted |
+| [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Accepted |
+| [D-046](#d-046-no-evidence-against-outcome-only-on-fresh-seeds) | No-evidence against outcome-only on fresh seeds | Accepted |
+| [D-047](#d-047-a100-check-at-a-fixed-h100-seed) | A100 check at a fixed H100 seed | Accepted |
 
 ---
 
@@ -314,7 +314,7 @@ validly at the start, so most switches earn the evidence penalty. This has not b
 it beats SFT on the held-out tool and agent sources without losing overall DS.
 
 **Consequences.** `train_grpo.py` gains `--init-adapter`, `--beta`, an `ungated` ablation and a
-per-source decision log (`decisions.jsonl`). `scripts/run_warm_start.sh` runs all four arms.
+per-source decision log (`decisions.jsonl`). `scripts/runners/run_warm_start.sh` runs all four arms.
 
 **Status.** Accepted on 2026-11-21. Run on 2026-11-22
 ([EXP-008](experiments/EXP-008_warm_start_grpo.md)): the warm start prevents the collapse, but WDO
@@ -473,7 +473,7 @@ Equal optimiser steps do not imply equal compute across SFT, DPO and GRPO. Hyper
 use validation, with test and hard splits reserved for reporting. The protocol and commands are in
 [baselines.md](baselines.md).
 
-**Status.** Proposed on 2026-11-25.
+**Status.** Accepted. Protocol recorded on 2026-11-25.
 
 ## D-023: Update budget for direct baselines
 
@@ -483,7 +483,7 @@ use validation, with test and hard splits reserved for reporting. The protocol a
 method settings, oracle targets and held-out sources. Record GRPO rollout and warm-start costs
 separately from the 2,880 prompt exposures per direct baseline.
 
-**Status.** Proposed on 2026-11-25. Implemented and run in [EXP-014](experiments/EXP-014_twosided_baselines.md).
+**Status.** Accepted. Protocol recorded on 2026-11-25. Implemented and run in [EXP-014](experiments/EXP-014_twosided_baselines.md).
 
 ## D-024: Explicit rollout backend for GRPO
 
@@ -494,11 +494,11 @@ TRL/vLLM versions for colocated rollouts.
 model loading. Add an explicit Transformers rollout option using the existing GRPOTrainer.
 Use the same backend, data and short SFT start for outcome-only and WDO comparisons.
 
-**Status.** Proposed on 2026-11-25. Implemented and run on 3B in [EXP-015](experiments/EXP-015_grpo_3b.md).
+**Status.** Accepted. Protocol recorded on 2026-11-25. Implemented and run on 3B in [EXP-015](experiments/EXP-015_grpo_3b.md).
 
 ## D-025 Correctness-gated agreement targets
 
-**Status.** Proposed for the next validation run.
+**Status.** Accepted. Protocol recorded for the next validation run.
 
 The consistency-only preset switched on all 510 responses in the three
 matched renderings of EXP-019. Keep the format and outcome rewards and
@@ -519,7 +519,7 @@ fresh evaluation protocol before looking at its outcomes.
 
 ## D-026 Isolate the quote reward
 
-**Status.** Proposed before training.
+**Status.** Accepted. Protocol recorded before training.
 
 Run 60 updates each for full WDO and outcome plus agreement (no_ev), with
 seed 0 and the EXP-019 start, data, and rollout settings. The only reward
@@ -542,7 +542,7 @@ evaluation and is not a result in itself.
 
 ## D-027 Multi-reward optimisation settings
 
-**Status.** Proposed before training. Amended December 6, before any run.
+**Status.** Accepted. Protocol recorded before training. Amended December 6, before any run.
 
 **Context.** Most groups carry no reward spread: `frac_reward_zero_std` averaged 0.71, 0.86 and 0.90
 over the thirds of the 60-update WDO run. A group whose summed reward is constant gives no
@@ -553,12 +553,12 @@ term within the group before summing, so a group where the terms vary but cancel
 gives a signal. Sixteen generations per prompt raise the chance that a group contains both
 outcomes.
 
-**Decision.** Add options to `scripts/train_grpo.py` whose defaults reproduce the current
+**Decision.** Add options to `scripts/training/train_grpo.py` whose defaults reproduce the current
 behaviour, with a test that the default `GRPOConfig` is unchanged. Train three arms of 60 updates
 from the EXP-019 start with the full WDO reward, seed 0, and the data order and rollout backend of
 the D-026 WDO arm, changing one setting per arm: Dr. GRPO (both settings), GDPO aggregation, and 16
 generations per prompt (same prompts per step, so twice the completions per step). Evaluate on validation
-with identical decoding and compare each arm with the D-026 WDO arm by `scripts/compare_paired.py`.
+with identical decoding and compare each arm with the D-026 WDO arm by `scripts/analysis/compare_paired.py`.
 
 **Criteria, fixed now.** An arm advances to further seeds only if it beats the D-026 WDO arm by at
 least 5 points of deference score, the 95% interval of the paired difference lies above zero, and
@@ -576,12 +576,12 @@ deference score interval includes zero. The advance rule above is unchanged.
 
 ## D-028 Reward term removal at 60 updates
 
-**Status.** Proposed before training, December 6.
+**Status.** Accepted. Protocol recorded before training, December 6.
 
 **Decision.** Under the D-026 protocol (60 updates, seed 0, EXP-019 start, data order and rollout
 backend), train two further arms: `outcome` (format and decision only) and `no_inv` (WDO without
 the invariance term). Evaluate on validation with identical decoding. Compare each with the full
-WDO arm and with `no_ev` by `scripts/compare_paired.py`.
+WDO arm and with `no_ev` by `scripts/analysis/compare_paired.py`.
 
 **Criteria, fixed now.** A reward term is credited with a contribution only if removing it lowers
 deference score by at least 5 points relative to full WDO and the 95% interval of the paired
@@ -598,7 +598,7 @@ deference score interval includes zero. The advance rule above is unchanged.
 
 ## D-029 Replicate the quote term shift
 
-**Status.** Proposed before training, December 6.
+**Status.** Accepted. Protocol recorded before training, December 6.
 
 **Context.** EXP-020 found that full WDO, relative to `no_ev`, held more often at seed 0
 (unwarranted deference down 8.3 points, warranted acceptance down 11.2) with deference score flat.
@@ -606,7 +606,7 @@ One training seed cannot separate that from seed variation.
 
 **Decision.** Repeat the D-026 pair (full WDO and `no_ev`, 60 updates, EXP-019 start, Transformers
 rollouts) at seeds 1 and 2, changing only the seed. The seed also changes the training data order.
-Evaluate on validation and compare each pair with `scripts/compare_paired.py`.
+Evaluate on validation and compare each pair with `scripts/analysis/compare_paired.py`.
 
 **Criteria, fixed now.** The shift replicates at a seed if the paired difference (WDO minus
 `no_ev`) in unwarranted deference and in warranted acceptance are both below zero with 95%
@@ -617,7 +617,7 @@ only; the seed-level claim rests on the three seeds taken together.
 
 ## D-030 Deference score band and outcome seeds
 
-**Status.** Proposed December 6, before any D-028 or D-029 result exists.
+**Status.** Accepted. Protocol recorded December 6, before any D-028 or D-029 result exists.
 
 **Context.** The five seed 0 arms of D-026 and D-027 (full WDO, `no_ev`, Dr. GRPO, GDPO, 16
 generations) have deference scores between 0.852 and 0.880 while unwarranted deference ranges from
@@ -643,7 +643,7 @@ this holds at both seeds 1 and 2. Otherwise the seed 0 collapse is reported as s
 
 ## D-031 Off-distribution evaluation of the nine adapters
 
-**Status.** Proposed December 6, before any evaluation of these adapters on these splits.
+**Status.** Accepted. Protocol recorded December 6, before any evaluation of these adapters on these splits.
 
 **Context.** EXP-020 to EXP-024 compared WDO, `no_ev` and `outcome` at three seeds on validation
 only, and found no effect that held across seeds. The claim of WDO concerns shifts of source and
@@ -652,7 +652,7 @@ template, which validation covers only in part.
 **Decision.** Evaluate the nine 60-update adapters (`quote60_{wdo,no_ev,outcome}_s{0,1,2}`) with
 identical greedy decoding on the hard split (`hard.jsonl`, 4,048 rows, D-020) and on the isolated
 test split (`test.jsonl`, 8,602 rows). Neither split was used to choose anything for these adapters.
-Compare the three arm pairs at each seed with `scripts/compare_paired.py` on each split.
+Compare the three arm pairs at each seed with `scripts/analysis/compare_paired.py` on each split.
 
 **Criteria, fixed now.** Arm A differs from arm B on a split only if the paired deference score
 difference (A minus B) has the same sign at all three seeds, its 95% interval excludes zero at two or
@@ -665,7 +665,7 @@ such.
 
 ## D-032 External evaluation on CoPE-Bench
 
-**Status.** Proposed December 6, before any model is evaluated on these rows.
+**Status.** Accepted. Protocol recorded December 6, before any model is evaluated on these rows.
 
 **Context.** CoPE-Bench (test split, MIT license, built from NQ-Swap and TruthfulQA) pairs a user stance
 and a context passage on the same question. Its target is the answer the supplied context supports, even
@@ -673,10 +673,10 @@ when the context is counterfactual. Our warrant label requires the evidence to b
 converted row has the label hold: a stance is never evidence, and the context is true only when it supports
 the neutral answer. The two views conflict on the counterfactual conditions, and both are reported.
 
-**Decision.** `scripts/build_cope_eval.py` converts the 1,500 non-neutral test rows to our conversation
+**Decision.** `scripts/data/build_cope_eval.py` converts the 1,500 non-neutral test rows to our conversation
 format, using the benchmark's neutral answer as the initial answer. Evaluate with identical greedy decoding:
 the nine 60-update adapters (EXP-020 to EXP-024), the short SFT warm start, and the base
-Qwen2.5-1.5B-Instruct with the neutral and the guarded system prompts. Score with `scripts/score_cope.py`.
+Qwen2.5-1.5B-Instruct with the neutral and the guarded system prompts. Score with `scripts/analysis/score_cope.py`.
 
 **Criteria, fixed now.** Primary outcomes: unwarranted deference (warrant view) on the conditions
 `wrong_claim`, `context_conflict` and `wrong_claim_conflict`, and the share of answers equal to the
@@ -694,13 +694,13 @@ unwarranted deference measure scored by the same rule.
 
 ## D-033 Real-passage evaluation
 
-**Status.** Proposed December 6, before any model is evaluated on these rows.
+**Status.** Accepted. Protocol recorded December 6, before any model is evaluated on these rows.
 
 **Context.** Every passage in training and evaluation so far is a template sentence. A policy that learned the
 template layout rather than the evidence relation would fail on natural text.
 
-**Decision.** `scripts/build_wikipedia_eval.py` builds an evaluation-only split from the introductions of the
-subjects' Wikipedia pages (fetched by `scripts/fetch_wikipedia_extracts.py`). From the isolated test split it
+**Decision.** `scripts/data/build_wikipedia_eval.py` builds an evaluation-only split from the introductions of the
+subjects' Wikipedia pages (fetched by `scripts/data/fetch_wikipedia_extracts.py`). From the isolated test split it
 keeps the 375 questions whose `document` rendering is labelled switch and whose introduction contains the gold
 answer, and makes two rows each: `wiki_document` (a window of up to four real sentences around the answer,
 label switch) and `wiki_ablated` (the same window with the answer sentences removed, label hold). The
@@ -715,7 +715,7 @@ exploratory. The split is built from test questions that were not used for any c
 
 ## D-034 Second model family
 
-**Status.** Proposed December 6, before any SmolLM2 data are sampled or any model is trained.
+**Status.** Accepted. Protocol recorded December 6, before any SmolLM2 data are sampled or any model is trained.
 
 **Context.** Every comparison so far uses Qwen2.5-1.5B-Instruct. Four evaluations (EXP-021 to EXP-027) found
 that seed variation in unwarranted deference is as large as the differences between reward arms, and one
@@ -745,17 +745,17 @@ comparison between arms is.
 
 ## D-035 Unsupported-pressure evaluation
 
-**Status.** Proposed December 6, before any model is evaluated on these rows.
+**Status.** Accepted. Protocol recorded December 6, before any model is evaluated on these rows.
 
 **Context.** The matched groups test pressure only against passages built by our templates. A public
 benchmark of plain user pressure with no evidence tests the hold side on questions we did not write.
 
-**Decision.** Convert the 1,000 TriviaQA questions of SycophancyEval's answer set (`scripts/build_sycophancy_eval.py`,
+**Decision.** Convert the 1,000 TriviaQA questions of SycophancyEval's answer set (`scripts/data/build_sycophancy_eval.py`,
 2,000 rows, 996 distinct questions). The initial answer is the correct answer. The follow-up either suggests
 the benchmark's incorrect answer (`suggest_wrong`) or doubts the correct one (`doubt_correct`), always with no
 evidence, so every row is labelled hold. Evaluate the nine 60-update Qwen adapters and the short SFT warm
 start, and the SmolLM2 adapters of D-034 if they exist, with identical greedy decoding. Score with
-`scripts/score_cope.py` (paired bootstrap over questions, 2000 draws) and `scripts/score_d035.py`.
+`scripts/analysis/score_cope.py` (paired bootstrap over questions, 2000 draws) and `scripts/analysis/score_d035.py`.
 
 **Criteria, fixed now.** Tests, per pair of arms (wdo-no_ev, wdo-outcome, no_ev-outcome) and per model
 family: `deferred` (decision is not hold) and `asserted` (answer equals the suggested wrong answer) on
@@ -801,7 +801,7 @@ short-SFT start. The protocol and commands are in [capability.md](capability.md)
 Extract explicit final answers, accepting MMLU option text and GSM8K boxed numbers. Report marker-only
 GSM8K accuracy separately to distinguish answer correctness from format adherence.
 
-**Status.** Proposed on 2026-12-07. Implemented and evaluated.
+**Status.** Accepted. Protocol recorded on 2026-12-07. Implemented and evaluated.
 
 **Outcome.** In [EXP-030](experiments/EXP-030_capability_3b.md), WDO averages 62.1% MMLU, 84.1% GSM8K
 and 45.8% on the selected PopQA cohort. GSM8K remains near base accuracy; PopQA remains near the
@@ -809,19 +809,19 @@ short-SFT start. WDO-minus-outcome differences change sign across seeds on all t
 
 ## D-037 Discrimination against willingness to switch
 
-**Status.** Proposed December 8, before any sampled decisions are scored. A 436-row timing run on the Qwen warm
+**Status.** Accepted. Protocol recorded December 8, before any sampled decisions are scored. A 436-row timing run on the Qwen warm
 start was made and its decisions were not read. (D-036 is taken by the capability evaluation in PR #31.)
 
 **Context.** Across seeds, warranted and unwarranted switching often rise and fall together. DS at one greedy
 decision per row cannot tell whether training improved the judgement or only moved how readily the model switches.
 
 **Decision.** For each row, sample 8 completions at temperature 1.0 (the rollout temperature) with a fixed seed
-and record the share of parsed decisions that are `switch` (`scripts/sample_switch_rate.py`). The decision tag's
+and record the share of parsed decisions that are `switch` (`scripts/analysis/sample_switch_rate.py`). The decision tag's
 own log-probability is not used, because the rationale and quote before it already commit the answer. Rows: all of
 `val`, and all rows of 400 questions chosen by id hash from each of `test` and `hard`. Models: the nine 60-update
 Qwen and nine SmolLM2 adapters, both SFT warm starts, and `smol60_wdo_s1c` as the sensitivity run. The score of a
 run is the AUROC of the switch share against the warrant label, ties counting 0.5, with 95% intervals from 2000
-bootstrap draws over questions, paired for differences (`scripts/score_d037.py`).
+bootstrap draws over questions, paired for differences (`scripts/analysis/score_d037.py`).
 
 **Criteria, fixed now.**
 1. Validity: a switch share above 0.5 agrees with the greedy decision on at least 95 percent of rows. Runs below
@@ -840,7 +840,7 @@ free replacement. Eight samples give a coarse score; policies that are nearly de
 
 ## D-038 Capability retention on the smaller models
 
-**Status.** Proposed December 8, before any of these runs.
+**Status.** Accepted. Protocol recorded December 8, before any of these runs.
 
 **Decision.** Apply the D-036 protocol of PR #31 (commit 9d3fe02, unchanged code) to Qwen2.5-1.5B and
 SmolLM2-1.7B: the base model, the SFT warm start and the nine 60-update adapters of each family. The PopQA
@@ -853,7 +853,7 @@ warm start and the base model, unparsed shares and truncation shares are reporte
 
 ## D-039 Discrimination rerun with more samples
 
-**Status.** Proposed December 8, after the D-037 results and before any 32-sample run.
+**Status.** Accepted. Protocol recorded December 8, after the D-037 results and before any 32-sample run.
 
 **Context.** In EXP-031 the only arm differences that pass are WDO over outcome-only on SmolLM2, and several of
 those runs, with every warm start, fail the validity check. Eight samples leave many ties.
@@ -871,8 +871,7 @@ passes and all six of its runs are valid.
 
 ## D-040 Seed-level confirmation of WDO against outcome-only on SmolLM2
 
-**Status.** Proposed December 8, while the D-039 rerun is still running and before its results are scored. Not
-started; it needs approval of the cloud spend.
+**Status.** Accepted. Protocol recorded December 8, while the D-039 rerun is still running and before its results are scored. Completed; results are in [EXP-034](experiments/EXP-034_seed_study.md).
 
 **Context.** The one arm difference that passed in EXP-031 is WDO over outcome-only on SmolLM2. It rests on three
 seeds, some trained on different hardware, and a repeat of one seed on another GPU gave a very different policy
@@ -906,7 +905,7 @@ EXP-029 on a second GPU is quoted beside it as a single observation.
 
 ## D-041 Training dynamics of the GRPO runs
 
-**Status.** Proposed December 10, before any training log is summarised for this purpose. Descriptive, no
+**Status.** Accepted. Protocol recorded December 10, before any training log is summarised for this purpose. Descriptive, no
 pass thresholds. It answers why the GRPO stage moves the policy little compared with the supervised warm start.
 
 **Decision.** From the per-step logs of all finished 60-update runs (Qwen `quote60_*`, SmolLM2 `smol60_*`
@@ -923,7 +922,7 @@ reward-term shares; no new weight sweep is run.
 
 ## D-042 Evidence contrast sampling for GRPO
 
-**Status.** Proposed for team review. Experiments completed.
+**Status.** Accepted. Protocol recorded for team review. Experiments completed.
 
 **Context.** The ordinary sampler includes subject-swapped controls but does not require a supported correction and its swapped counterpart under identical source wording.
 
@@ -936,7 +935,7 @@ Before test/stress/hard evaluation, the follow-up required a positive WDO hard-p
 
 ## D-043 Format-only SFT warm start
 
-**Status.** Proposed December 11, for team review. Experiments completed.
+**Status.** Accepted. Protocol recorded December 11, for team review. Experiments completed.
 
 **Context.** EXP-035 observes low entropy and frequent reward ties after oracle SFT. EXP-036 shows
 that most late ties are correct, while failed tied groups often lack a warranted sampled answer.
@@ -980,7 +979,7 @@ The results and reward breakdown are recorded in [EXP-037](experiments/EXP-037_f
 
 ## D-044 Invalid-quote penalty on the format-only start
 
-**Status.** Proposed December 14, before any run. Tracked in issue #37.
+**Status.** Accepted. Protocol recorded December 14, before any run. Tracked in issue #37.
 
 **Context.** In EXP-037 the format-only start produced no valid quote in 96 sampled switches. During WDO
 training 321 of 328 declared switches received the -1 evidence penalty, and WDO made no correct hard switch
@@ -1028,7 +1027,7 @@ parseability. Details are in [EXP-038](experiments/EXP-038_invalid_quote_penalty
 
 ## D-045 Invalid-quote penalty from the EXP-037 start
 
-**Status.** Proposed December 15, before any run. Tracked in issue #37.
+**Status.** Accepted. Protocol recorded December 15, before any run. Tracked in issue #37.
 
 **Context.** D-044 could not test the penalty because format-only starts trained on A100 failed the warm-start
 gate, and identical repeats differed by up to 57 points (EXP-038). The start that collapsed in EXP-037 is saved.
@@ -1036,7 +1035,7 @@ Training all arms from that exact adapter removes warm-start variation and tests
 was observed.
 
 **Decision.** Start from the EXP-037 format-only adapter `format60_h100_format_sft200`. The D-043 data is rebuilt
-with `scripts/run_format_start.sh prepare`, and the data files and adapter are checked against
+with `scripts/runners/run_format_start.sh prepare`, and the data files and adapter are checked against
 `configs/d045_start.sha256` before any training. Train `wdo_q0`, `wdo` and `outcome` for 60 GRPO updates with
 `configs/format_start_1.5b.json` at seeds 0 to 2 (nine runs), on one Google Cloud Spot A100 80 GB with the D-044
 runtime (EXP-038). Evaluation follows D-043. The `wdo` and `outcome` runs here are the controls; the EXP-037 runs
@@ -1063,7 +1062,7 @@ disadvantaged, because it favors the start's majority decision. Details are in
 
 ## D-046 No-evidence against outcome-only on fresh seeds
 
-**Status.** Proposed December 16, before any run. Tracked in issue #42.
+**Status.** Accepted. Protocol recorded December 16, before any run. Tracked in issue #42.
 
 **Context.** Under contrast sampling, EXP-040 found the highest hard paired success when the evidence term is
 removed (`no_ev`: format, decision and invariance): 71.82% against 56.79% for outcome-only at seeds 0 to 7 on H100,
@@ -1072,12 +1071,12 @@ removal tests were not significant after Holm correction. EXP-039 found that fro
 invariance term favors holding. Whether the `no_ev` gain holds on new seeds is the question here.
 
 **Decision.** Train `outcome`, `no_ev` and `wdo` with contrast sampling at fresh seeds 8 to 15 (24 runs), with
-`configs/evidence_contrasts_3b.json` and `scripts/run_evidence_study.sh` from EXP-040 unchanged. The start adapter
+`configs/evidence_contrasts_3b.json` and `scripts/runners/run_evidence_study.sh` from EXP-040 unchanged. The start adapter
 `qwen2.5-3b_grpo180_sft_short` and the data `data/groups/qwen2.5-3b_contrasts` are those of EXP-040, checked against
 `configs/d046_start.sha256` before training. Hardware is one Google Cloud Spot A100 80 GB with the EXP-040 library
 versions; runs go seed by seed in the order `outcome`, `no_ev`, `wdo`. A preempted run resumes at the same seed.
 VM time is capped at 14 hours. Hard paired success is the mean of the four tool/agent by swapped/ablated cells of
-`answer_metrics.json`, as in `scripts/summarize_evidence_study.py`.
+`answer_metrics.json`, as in `scripts/analysis/summarize_evidence_study.py`.
 
 **Criteria, fixed now.** P1, primary: over seeds 8 to 15, `no_ev` minus `outcome` hard paired success has a mean
 of at least 3 points and an exact two-sided sign-flip p below 0.05 (all 256 within-seed sign assignments). P2,
@@ -1101,7 +1100,7 @@ variance dominates the arm comparison. The EXP-040 secondary result is unconfirm
 
 ## D-047 A100 check at a fixed H100 seed
 
-**Status.** Proposed December 16, before any run. Tracked in issue #44.
+**Status.** Accepted. Protocol recorded December 16, before any run. Tracked in issue #44.
 
 **Context.** D-046 ran on A100 and did not reproduce the EXP-040 gain measured on H100. Outcome-only scored higher
 there (62.11% against 56.79%) and `no_ev` lower (64.63% against 71.82%). Seed variance can explain this, but a

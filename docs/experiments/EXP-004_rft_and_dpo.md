@@ -6,7 +6,7 @@
 | Model | Qwen/Qwen2.5-3B-Instruct, LoRA r=16 |
 | Hardware | NVIDIA RTX 4080 Laptop GPU (12 GB), WSL2 Ubuntu, vLLM 0.31, TRL 1.14 |
 | Data | v2: `data/groups/qwen2.5-3b/` (train for sampling, 9,299-row test split) |
-| Command | `bash scripts/run_self_training.sh` |
+| Command | `bash scripts/runners/run_self_training.sh` |
 | Outputs | `data/samples/qwen2.5-3b_base.jsonl`, `data/self/qwen2.5-3b_base/`, `results/qwen2.5-3b_{rft,dpo}/` |
 
 ## Purpose

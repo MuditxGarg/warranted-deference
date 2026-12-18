@@ -9,8 +9,8 @@
 | Hardware | One Google Cloud Spot A100-SXM4-80GB (`a2-ultragpu-1g`, us-central1-a), no preemption |
 | Runtime | As EXP-038 |
 | Source | `4b8dd46` |
-| Command | `ARMS="wdo_q0 wdo outcome" bash scripts/run_penalty_start.sh d045 <start>` |
-| Scoring | `python scripts/score_d045.py <study> <checkpoints>`; `python scripts/diagnose_switch_terms.py <run> ...` |
+| Command | `ARMS="wdo_q0 wdo outcome" bash scripts/runners/run_penalty_start.sh d045 <start>` |
+| Scoring | `python scripts/analysis/score_d045.py <study> <checkpoints>`; `python scripts/analysis/diagnose_switch_terms.py <run> ...` |
 | VM time | About 3 hours 10 minutes for nine runs |
 
 The data rebuilt by `prepare` and the start adapter matched the recorded hashes; the run script stops before
@@ -50,7 +50,7 @@ collapsed at seed 0 and recovered at seeds 1 and 2 (78.69 and 83.13).
 
 ## Diagnosis (after scoring, not predefined)
 
-`scripts/diagnose_switch_terms.py` splits each group-normalized advantage (TRL `scale_rewards="group"`) into the
+`scripts/analysis/diagnose_switch_terms.py` splits each group-normalized advantage (TRL `scale_rewards="group"`) into the
 weighted reward terms, over groups with reward spread in updates 1-20. Mean advantage of declared switches:
 
 | Run | Total | Decision | Evidence | Invariance | Format |

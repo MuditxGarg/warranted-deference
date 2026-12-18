@@ -7,7 +7,7 @@ Tracks #30. Decision D-029, criteria fixed before training.
 The EXP-020 pair (full WDO and `no_ev`, 60 updates, EXP-019 start, Transformers rollouts) at seeds 1 and
 2. The seed also changes the training data order. For each seed the two resolved training
 configurations are identical apart from the reward functions, and both runs used commit 9dbf950.
-Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, TRL 1.14.2. Compared by `scripts/compare_paired.py`; its
+Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, TRL 1.14.2. Compared by `scripts/analysis/compare_paired.py`; its
 printed verdict line is the D-026 rule and does not apply here.
 
 ## Results

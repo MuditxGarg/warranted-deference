@@ -6,7 +6,7 @@
 | Model | Saved generations of Qwen2.5-1.5B and 3B runs from EXP-002 to EXP-013 |
 | Hardware | CPU only; no new generation or training |
 | Commit | `f681998` |
-| Command | `bash scripts/run_report_analyses.sh` |
+| Command | `bash scripts/runners/run_report_analyses.sh` |
 | Outputs | `results/*/metrics_rescored.json`, `results/report_analyses/` |
 
 ## Purpose

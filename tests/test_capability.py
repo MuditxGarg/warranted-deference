@@ -109,9 +109,9 @@ def test_popqa_questions_remove_conflict_and_duplicate_renderings():
 
 def test_runner_accepts_another_model_and_checkpoint_list(tmp_path):
     root = Path(__file__).resolve().parents[1]
-    (tmp_path / "scripts").mkdir()
-    runner = tmp_path / "scripts/run_capability.sh"
-    runner.write_text((root / "scripts/run_capability.sh").read_text())
+    (tmp_path / "scripts/runners").mkdir(parents=True)
+    runner = tmp_path / "scripts/runners/run_capability.sh"
+    runner.write_text((root / "scripts/runners/run_capability.sh").read_text())
     adapter = tmp_path / "adapter"
     adapter.mkdir()
     (adapter / "adapter_config.json").write_text("{}")
@@ -136,7 +136,7 @@ def test_runner_accepts_another_model_and_checkpoint_list(tmp_path):
     assert "--model Example/AnotherModel" in recorded[0]
     assert "--lora" not in recorded[0]
     assert f"--lora {adapter}" in recorded[1]
-    assert recorded[2].startswith("scripts/compare_capability.py")
+    assert recorded[2].startswith("scripts/analysis/compare_capability.py")
 
 
 def test_rescore_preserves_generation_and_rejects_changed_questions(tmp_path):
@@ -174,7 +174,7 @@ def test_rescore_preserves_generation_and_rejects_changed_questions(tmp_path):
     (source / "config.json").write_text(json.dumps({"data_sha256": hashes}))
     command = [
         sys.executable,
-        str(root / "scripts/rescore_capability.py"),
+        str(root / "scripts/analysis/rescore_capability.py"),
         str(source),
         "--data-dir",
         str(data),
@@ -197,7 +197,7 @@ def test_rescore_preserves_generation_and_rejects_changed_questions(tmp_path):
 
 
 def test_evaluator_rejects_cached_scores_from_an_old_scorer(tmp_path, monkeypatch):
-    path = Path(__file__).resolve().parents[1] / "scripts/evaluate_capability.py"
+    path = Path(__file__).resolve().parents[1] / "scripts/evaluation/evaluate_capability.py"
     spec = importlib.util.spec_from_file_location("evaluate_capability", path)
     evaluator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(evaluator)

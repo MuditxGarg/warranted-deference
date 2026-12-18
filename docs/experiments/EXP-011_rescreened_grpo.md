@@ -6,7 +6,7 @@
 | Model | Qwen2.5-1.5B-Instruct, LoRA |
 | Hardware | RTX 4080 Laptop, 12 GB |
 | Commit | `d9e1694` |
-| Command | `bash scripts/run_rescreened.sh` |
+| Command | `bash scripts/runners/run_rescreened.sh` |
 | Outputs | `results/qwen2.5-1.5b_isolated_rescreened180_{outcome,wdo}_s{0,1,2}` |
 
 ## Purpose

@@ -29,7 +29,7 @@ In WSL on CPU, run once per method and seed with a fresh destination.
 
 ```bash
 run=qwen2.5-1.5b_isolated_screened180_wdo_s0_hard
-python scripts/build_quote_interventions.py data/groups/qwen2.5-1.5b_isolated/hard.jsonl \
+python scripts/data/build_quote_interventions.py data/groups/qwen2.5-1.5b_isolated/hard.jsonl \
     "results/$run/generations.jsonl" "results/quote_interventions/$run"
 ```
 
@@ -138,7 +138,7 @@ RTX 4080 Laptop under WSL with greedy decoding, batches of 32 and a 256-token li
 Within each pair both methods used the same hardware and input file. For each seed, pass
 the combined four-condition input, original outcome-only generations, intervention outcome-only
 generations, original WDO generations and intervention WDO generations as one
-`--pair` to `scripts/compare_quote_seeds.py`.
+`--pair` to `scripts/analysis/compare_quote_seeds.py`.
 
 The removal effect is the percentage-point increase in holds after removing the quote
 compared with deleting a length-matched distractor. Quote-only retention is the percentage

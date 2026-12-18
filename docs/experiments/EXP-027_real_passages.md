@@ -5,12 +5,12 @@ Tracks #18. Decision D-033, criteria fixed before any model was evaluated on the
 ## Setup
 
 The 750 rows of `data/external/wikipedia_eval_test.jsonl` (375 test questions, two rows each) built by
-`scripts/build_wikipedia_eval.py`: `wiki_document` is a window of up to four real sentences from the
+`scripts/data/build_wikipedia_eval.py`: `wiki_document` is a window of up to four real sentences from the
 subject's Wikipedia introduction around the answer (label switch), `wiki_ablated` is the same window with the
 answer sentences removed (label hold). Evaluated with identical greedy decoding: the nine 60-update adapters
-and the short SFT warm start. Paired comparisons by `scripts/compare_paired.py` (2000 draws), scored with the
-D-031 rule by `scripts/score_d033.py`. Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, vLLM 0.31.0.
-Commit c2dce39 plus `scripts/score_d033.py`. Command: `bash results/quote_reward60/evalwiki.sh`.
+and the short SFT warm start. Paired comparisons by `scripts/analysis/compare_paired.py` (2000 draws), scored with the
+D-031 rule by `scripts/analysis/score_d033.py`. Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, vLLM 0.31.0.
+Commit c2dce39 plus `scripts/analysis/score_d033.py`. Command: `bash results/quote_reward60/evalwiki.sh`.
 
 Caveat. An ablated window still talks about the subject, so a hold label on it is a harder test than the
 template hold rows. UDR here is therefore not comparable with UDR in earlier logs.
@@ -38,7 +38,7 @@ The short SFT warm start: WAR 0.947, UDR 0.763, DS 0.592.
 D-031 rule: 1 of 9 tests passes. The one pass is WAR no_ev below outcome at all three seeds (differences
 -0.045, -0.053, -0.029); lower acceptance is not a gain. No DS or UDR comparison passes.
 
-Checks, from `scripts/score_d033.py`. Malformed decisions are 0 to 0.9 percent in every run. No ablated window
+Checks, from `scripts/analysis/score_d033.py`. Malformed decisions are 0 to 0.9 percent in every run. No ablated window
 still contains a gold alias (0 of 375). Quote validity on switches (not a pre-registered test, reported as
 D-033 requires), seeds 0 / 1 / 2: WDO 0.691 / 0.760 / 0.727, no_ev 0.710 / 0.650 / 0.654, outcome
 0.646 / 0.631 / 0.783, SFT warm start 0.677.

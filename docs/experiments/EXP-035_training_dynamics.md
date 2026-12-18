@@ -1,6 +1,6 @@
 # EXP-035 Training dynamics of the GRPO runs (D-041)
 
-Decision D-041, descriptive, no thresholds. Command: `python scripts/analyze_training.py <train logs>` on the
+Decision D-041, descriptive, no thresholds. Command: `python scripts/analysis/analyze_training.py <train logs>` on the
 per-step logs of the finished 60-update runs. Runs: SmolLM2 WDO 12 (seeds 0 to 2, `s1c`, 3 to 10), outcome-only
 11, no_ev 3; Qwen WDO 2, outcome-only 3, no_ev 2. Left out: Qwen seed 0 runs and several variant runs whose logs
 have other names or 30 updates, and the SFT log (different format; read by hand). Mixed hardware, as in EXP-029.

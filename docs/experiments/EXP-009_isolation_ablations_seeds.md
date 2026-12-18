@@ -5,7 +5,7 @@
 | Date | 2026-11-22 |
 | Model | Qwen2.5-1.5B-Instruct, LoRA |
 | Hardware | RTX 4080 Laptop, 12 GB |
-| Commands | `scripts/audit_leakage.py`, `scripts/run_inv_sweep.sh`, `scripts/run_multiseed.sh` |
+| Commands | `scripts/data/audit_leakage.py`, `scripts/runners/run_inv_sweep.sh`, `scripts/runners/run_multiseed.sh` |
 | Outputs | `results/qwen2.5-1.5b_isolated_*`, `results/qwen2.5-1.5b_sft_*`, `results/leakage_audit_1.5b.json` |
 
 ## Purpose

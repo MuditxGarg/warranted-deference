@@ -27,9 +27,9 @@ Use a Linux CUDA environment with native BF16 and compatible training/inference 
 EXP-037 records the versions used on H100. Run CPU preparation before allocating the GPU.
 
 ```bash
-bash scripts/run_format_start.sh prepare format60
-bash scripts/run_format_start.sh smoke format60
-bash scripts/run_format_start.sh run format60
+bash scripts/runners/run_format_start.sh prepare format60
+bash scripts/runners/run_format_start.sh smoke format60
+bash scripts/runners/run_format_start.sh run format60
 ```
 
 Smoke checks both SFT modes, two colocated-vLLM GRPO updates, adapter inference and the entropy
@@ -58,3 +58,11 @@ are saved under `checkpoints/<run>/`.
 For another model, rebuild its closed-book groups and update the model ID and pinned revision in
 both the runner and configuration. The current settings and pass rule describe this 1.5B study.
 Results are recorded in [EXP-037](experiments/EXP-037_format_only_sft.md).
+
+## Completed follow-ups
+
+EXP-037 records the matched warm-start intervention. The subsequent invalid-quote studies are
+[EXP-038](experiments/EXP-038_invalid_quote_penalty.md) and
+[EXP-039](experiments/EXP-039_penalty_from_exp037_start.md); removing the penalty from the exact
+selected start did not prevent collapse. Contrast-sampling reward ablations and fresh-seed
+replication are documented separately in the [contrast guide](evidence_contrasts.md).

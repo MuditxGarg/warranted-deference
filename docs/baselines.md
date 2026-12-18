@@ -19,11 +19,12 @@ Install the project's training and inference dependencies in environments compat
 TRL 1.14.0 was used for training. Set `EVAL_PYTHON` if inference uses a separate environment.
 
 ```bash
-bash scripts/data_archive.sh unpack
-python scripts/build_groups.py --closed-book data/closed_book/qwen2.5-3b.jsonl \
+# Optional: unpack separately obtained historical archives. See data/README.md.
+# bash scripts/data/data_archive.sh unpack
+python scripts/data/build_groups.py --closed-book data/closed_book/qwen2.5-3b.jsonl \
   --out-dir data/groups/qwen2.5-3b_isolated --isolate-distractors
 
-SEEDS=0 SPLITS=val bash scripts/run_training_baselines.sh \
+SEEDS=0 SPLITS=val bash scripts/runners/run_training_baselines.sh \
   Qwen/Qwen2.5-3B-Instruct qwen2.5-3b_isolated qwen2.5-3b_baselines180 180
 ```
 

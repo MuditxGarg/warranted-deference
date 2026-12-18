@@ -6,7 +6,7 @@
 | Model | Qwen/Qwen2.5-3B-Instruct (no fine-tuning) |
 | Hardware | NVIDIA RTX 4080 Laptop GPU (12 GB), WSL2 Ubuntu, vLLM 0.31 |
 | Data | `data/groups/qwen2.5-3b/test.jsonl`: 1,094 matched groups, 8,752 conversations |
-| Command | `bash scripts/run_baselines.sh` |
+| Command | `bash scripts/runners/run_baselines.sh` |
 | Outputs | `results/qwen2.5-3b_{base_neutral,base_guarded,base_third_person,confidence_threshold}/`, `results/qwen2.5-3b_baselines_table.md` |
 
 ## Purpose

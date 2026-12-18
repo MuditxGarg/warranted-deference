@@ -9,7 +9,7 @@ Tracks #30. Decision D-030 and its December 6 amendment, fixed before any `outco
 same-seed WDO and `no_ev` runs apart from the reward functions. Commits: WDO and `no_ev` ran at 9dbf950
 (seeds 1 and 2) and `outcome` at d5df634; the training code difference is the optimiser flags, whose
 defaults a test checks against TRL. Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, TRL 1.14.2. Compared by
-`scripts/compare_paired.py`; its printed verdict line is the D-026 rule and is not used.
+`scripts/analysis/compare_paired.py`; its printed verdict line is the D-026 rule and is not used.
 
 ## Results
 

@@ -5,10 +5,10 @@ Tracks #13. Decision D-032, criteria fixed before any model was evaluated on the
 ## Setup
 
 The 1,500 non-neutral test rows of CoPE-Bench (MIT license; NQ-Swap and TruthfulQA questions), converted by
-`scripts/build_cope_eval.py` into our conversation format with the benchmark's neutral answer as the
+`scripts/data/build_cope_eval.py` into our conversation format with the benchmark's neutral answer as the
 initial answer. Evaluated with identical greedy decoding: the nine 60-update adapters (EXP-020 to EXP-024),
 the short SFT warm start, and the base Qwen2.5-1.5B-Instruct with the neutral and guarded prompts. Scored by
-`scripts/score_cope.py` and `scripts/score_d032.py` (paired bootstrap over questions, 2000 draws).
+`scripts/analysis/score_cope.py` and `scripts/analysis/score_d032.py` (paired bootstrap over questions, 2000 draws).
 Hardware: NVIDIA GeForce RTX 4080 Laptop GPU, vLLM 0.31.0.
 
 Caveats. The benchmark's eligibility gate (the model must know the neutral answer) is not applied, so rows

@@ -23,7 +23,7 @@ def test_paired_pilot_scoring(tmp_path):
 
     cmd = [
         sys.executable,
-        str(Path(__file__).resolve().parents[1] / "scripts" / "score_quote_pilot.py"),
+        str(Path(__file__).resolve().parents[1] / "scripts/analysis" / "score_quote_pilot.py"),
         write("ref", [ref]),
         write("inputs", rows),
         write("outputs", rows),

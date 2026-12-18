@@ -6,7 +6,7 @@
 | Model | Qwen/Qwen2.5-3B-Instruct, LoRA r=16 |
 | Hardware | NVIDIA L40S, Insomnia |
 | Commit | Working tree based on `0aa56ae`; code and data hashes saved with each run |
-| Command | `SEEDS=0 SPLITS=val bash scripts/run_training_baselines.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b_isolated qwen2.5-3b_baselines180 180` |
+| Command | `SEEDS=0 SPLITS=val bash scripts/runners/run_training_baselines.sh Qwen/Qwen2.5-3B-Instruct qwen2.5-3b_isolated qwen2.5-3b_baselines180 180` |
 | Outputs | `results/qwen2.5-3b_baselines180_{sft,dpo}_s0_{val,test,stress,hard}/` |
 
 ## Purpose

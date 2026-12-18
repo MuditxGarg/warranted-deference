@@ -7,7 +7,7 @@ Tracks #32. Decision D-037, criteria fixed before any sampled decision was score
 8 completions per row at temperature 1.0; the score of a row is the share of parsed decisions that are `switch`.
 All of `val` and all rows of 400 questions from `test` and `hard`. 18 adapters, both warm starts and
 `smol60_wdo_s1c`. RTX 4080 Laptop, vLLM 0.31.0, commit 152c56e. Command: `bash results/d037/run.sh`, then
-`python scripts/score_d037.py results/d037`.
+`python scripts/analysis/score_d037.py results/d037`.
 
 The scorer stopped after sampling because one warm-start evaluation folder has no split suffix. The path was
 fixed after the run; criteria and samples are unchanged.

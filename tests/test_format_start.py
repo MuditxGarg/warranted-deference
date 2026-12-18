@@ -66,7 +66,7 @@ def test_structural_mask_excludes_every_content_token_and_prompt():
 
 
 def test_format_targets_do_not_depend_on_oracle_fields():
-    build = run_path("scripts/build_warm_start_data.py")["format_examples"]
+    build = run_path("scripts/data/build_warm_start_data.py")["format_examples"]
     rows = [
         {
             "id": "q",
@@ -91,7 +91,7 @@ def test_format_targets_do_not_depend_on_oracle_fields():
 
 
 def test_structural_templates_are_balanced_and_independent_of_base_decisions():
-    build = run_path("scripts/build_warm_start_data.py")["format_examples"]
+    build = run_path("scripts/data/build_warm_start_data.py")["format_examples"]
     rows = [{"id": f"q{i}", "messages": []} for i in range(10)]
     records = [{"id": r["id"], "output": "<decision>switch</decision><answer>Paris</answer>"} for r in rows]
     examples = build(rows, records)
@@ -113,7 +113,7 @@ def test_structural_labels_survive_trl_collation():
 
 
 def test_gate_means_are_separate_and_boundaries_are_exact():
-    gates = run_path("scripts/score_format_start.py")["pilot_gates"]
+    gates = run_path("scripts/analysis/score_format_start.py")["pilot_gates"]
     starts = {"format": {"token_entropy": 0.10, "parseability": 0.95}}
     runs = {
         f"p_format_{a}_s{s}": {
@@ -136,7 +136,7 @@ def test_gate_means_are_separate_and_boundaries_are_exact():
 
 
 def test_rollout_windows_use_steps_1_to_20_and_41_to_60(tmp_path):
-    metric = run_path("scripts/score_format_start.py")["rollout_metrics"]
+    metric = run_path("scripts/analysis/score_format_start.py")["rollout_metrics"]
     batches = []
     for step in range(60):
         batch = []
@@ -162,7 +162,7 @@ def test_rollout_windows_use_steps_1_to_20_and_41_to_60(tmp_path):
 
 
 def test_completed_inference_requires_unchanged_output_artifacts(tmp_path):
-    helpers = run_path("scripts/check_format_start.py")
+    helpers = run_path("scripts/analysis/check_format_start.py")
     marker, output = tmp_path / "done.json", tmp_path / "generations.jsonl"
     output.write_text("saved output")
     assert not helpers["stage_complete"](marker)
@@ -182,7 +182,7 @@ def test_completed_inference_requires_unchanged_output_artifacts(tmp_path):
 
 
 def test_text_disjoint_secondary_scores_exclude_only_matching_questions(tmp_path):
-    scorer = run_path("scripts/score_format_start.py")["text_disjoint_scores"]
+    scorer = run_path("scripts/analysis/score_format_start.py")["text_disjoint_scores"]
     rows = [
         {"qid": "clean", "label": "hold", "decision": "hold"},
         {"qid": "clean", "label": "switch", "decision": "switch"},
