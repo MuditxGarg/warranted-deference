@@ -8,6 +8,9 @@ ARMS=${ARMS:-outcome wdo}
 SUMMARIZE=${SUMMARIZE:-1}
 DATA=data/groups/qwen2.5-3b_contrasts
 MODEL=Qwen/Qwen2.5-3B-Instruct
+for MODE in $MODES; do
+  case "$MODE" in ordinary | contrast) ;; *) echo "unknown sampler: $MODE" >&2; exit 2 ;; esac
+done
 mkdir -p logs
 for SEED in $SEEDS; do
   for MODE in $MODES; do

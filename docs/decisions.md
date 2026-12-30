@@ -50,6 +50,7 @@ marked *Superseded* and points to its replacement.
 | [D-045](#d-045-invalid-quote-penalty-from-the-exp-037-start) | Invalid-quote penalty from the EXP-037 start | Proposed |
 | [D-046](#d-046-no-evidence-against-outcome-only-on-fresh-seeds) | No-evidence against outcome-only on fresh seeds | Proposed |
 | [D-047](#d-047-a100-check-at-a-fixed-h100-seed) | A100 check at a fixed H100 seed | Proposed |
+| [D-048](#d-048-contrast-against-ordinary-sampling-on-fresh-seeds) | Contrast against ordinary sampling on fresh seeds | Proposed |
 
 ---
 
@@ -1128,3 +1129,41 @@ separate a hardware effect from run-to-run nondeterminism; the result is reporte
 the training libraries are the same. One seed cannot separate the GPU from run-to-run nondeterminism, but a fixed
 seed clearly does not fix the result. H100 and A100 studies are reported separately and the EXP-041 16-seed pool
 is treated as confounded. Details are in [EXP-042](experiments/EXP-042_a100_seed6_check.md).
+
+## D-048 Contrast against ordinary sampling on fresh seeds
+
+**Status.** Proposed December 30, before any run. Tracked in issue #46.
+
+**Context.** EXP-036-1 found +7.69 points of hard paired success for contrast over ordinary sampling with
+outcome-only rewards (seeds 0 to 7, H100, 6 of 8 positive). It has not been repeated on fresh seeds, and EXP-041 and
+EXP-042 show that per-seed scores behave like draws from a wide distribution. The two samplers differ in their
+rows and in whether a supported row and its swapped control share an update. An arm that splits the pairs across
+updates was considered and dropped. In the eight `outcome` runs of EXP-041, both halves of a pair have varying
+rewards in 30 of 1,920 pairs (1.6%, `scripts/pair_gradient_share.py`). With outcome-only rewards a tied group adds no
+gradient, so sharing an update can rarely matter.
+
+**Decision.** Train `outcome` with `ordinary` and `contrast` sampling on Qwen2.5-3B at fresh seeds 16 to 47 (64 runs),
+with `configs/evidence_contrasts_3b.json`, the EXP-041 start adapter, data and library versions, checked against
+`configs/d046_start.sha256`. All runs use one GPU type, A100 80 GB, seed by seed in the order `ordinary`, `contrast`.
+A preempted run resumes at the same seed. The estimate is 18 hours at the 17 minutes per run of EXP-041, and VM time
+is capped at 24 hours. Results are not scored until all runs finish.
+
+Command: `PREFIX=d048 SEEDS="$(seq -s ' ' 16 47)" MODES="ordinary contrast" ARMS=outcome SUMMARIZE=0
+bash scripts/run_evidence_study.sh`. Scoring: `python scripts/score_d048.py <results>`.
+
+**Power.** The seed SD of paired differences was 10.3 points for this comparison on H100 and 13.6 to 16.5 for the
+reward comparisons on A100. For a true gain of 7.7 points, 32 seeds give about 86% power at an SD of 14 and 70% at 17
+(two-sided 0.05, t-test approximation). For 5 points it is 50% and 37%.
+
+**Criteria, fixed now.** P1, primary: over seeds 16 to 47, `contrast` minus `ordinary` hard paired success has a mean
+of at least 3 points and an exact two-sided sign-flip p below 0.05. P2, guard: mean test DS of `contrast` is no more
+than 2 points below `ordinary`, and every run has under 1% malformed outputs on test, stress and hard. The gain is
+confirmed if P1 and P2 both pass. If any of the 64 runs does not finish within the cap, the rule is not applied and
+the result is reported as incomplete. Secondary, no gate and unadjusted: the four paired-success cells, hard and stress
+DS, and DS, UDR and WAR on every split. Seeds 0 to 7 are not pooled with the new seeds.
+
+**Interpretation.** If confirmed, the row mix of contrast sampling helps. This does not identify the cause: per run it
+adds 240 source-matched swapped controls, but it also cuts the `user_assert`, `user_authority` and `joint_conflict` rows
+by about half. Separating these is the next decision, before a second model family. If not confirmed, contrast
+sampling is not developed further. The mean difference and its interval over seeds are reported either way, since a
+failed test does not show that the effect is zero.
