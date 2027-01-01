@@ -1167,3 +1167,8 @@ adds 240 source-matched swapped controls, but it also cuts the `user_assert`, `u
 by about half. Separating these is the next decision, before a second model family. If not confirmed, contrast
 sampling is not developed further. The mean difference and its interval over seeds are reported either way, since a
 failed test does not show that the effect is zero.
+
+**Outcome.** Confirmed. All 64 runs finished within the cap. `contrast` minus `ordinary` hard paired success is +10.58
+points (95% seed interval [6.39, 14.66], 25 of 32 seeds positive, exact p = 5.7e-5). Mean test DS changes by -0.54 and
+the largest malformed rate is 0.46%. The gain is concentrated in the hard-tool cells, and hard WAR falls by 4.26
+points alongside a 13.03-point fall in UDR. Details are in [EXP-043](experiments/EXP-043_contrast_confirmation.md).
